@@ -2,7 +2,9 @@ site_name: NeNe Documentation
 site_description: >-
   HOW-TO guides, tutorial, and overview for NeNe — a tiny renovated
   legacy-style PHP framework for reviewable small services.
-site_url: https://docs.nene-php.com/
+site_url: https://ayane.co.jp/en/docs/nene/
+# The published site is built by the ayane.co.jp site build (it reads this file and docs/.pages for the
+# title and navigation). `mkdocs serve` still works for a local preview; docs.nene-php.com only redirects.
 site_author: hideyukiMORI
 
 repo_url: https://github.com/hideyukiMORI/NeNe

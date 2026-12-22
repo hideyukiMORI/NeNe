@@ -1,22 +1,21 @@
 name: docs
 
-# Build the MkDocs documentation site and publish it to GitHub Pages.
-# Requires Pages to be enabled with "Source: GitHub Actions" (Settings → Pages),
-# and a DNS CNAME record: docs.nene-php.com → hideyukimori.github.io.
+# Publish docs.nene-php.com as redirect pages: the documentation now lives at
+# https://ayane.co.jp/en/docs/nene/ (built from this repository's docs/ by the ayane.co.jp site build).
+# Each old URL opens the same page there; pages that were never in the navigation open on GitHub.
+# Requires Pages with "Source: GitHub Actions" and the DNS CNAME docs.nene-php.com → hideyukimori.github.io.
 
 on:
   push:
     branches: [main]
     paths:
       - 'docs/**'
-      - 'mkdocs.yml'
-      - 'requirements-docs.txt'
+      - 'tools/pages-redirect.mjs'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
       - 'docs/**'
-      - 'mkdocs.yml'
-      - 'requirements-docs.txt'
+      - 'tools/pages-redirect.mjs'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -35,16 +34,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.x'
-          cache: pip
-          cache-dependency-path: requirements-docs.txt
-      - run: pip install -r requirements-docs.txt
-      - run: mkdocs build --clean
+          node-version: '22'
+      - name: Build redirect pages to ayane.co.jp
+        run: node tools/pages-redirect.mjs _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
 
   deploy:
     needs: build
