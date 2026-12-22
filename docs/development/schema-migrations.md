@@ -44,7 +44,7 @@ ADR-0009 deliberately chose **operator-applied** migrations. The framework will 
 | --- | --- |
 | Add column | `ALTER TABLE <t> ADD COLUMN <c> <type> NOT NULL DEFAULT <d>;` |
 | Add table | `CREATE TABLE IF NOT EXISTS <t> (…) ENGINE=InnoDB …;` (MySQL) or `CREATE TABLE IF NOT EXISTS <t> (…);` (SQLite) |
-| Add index | (not yet — see #421 follow-up; works as part of "add table" but standalone index addition is queued) |
+| Add index | `CREATE INDEX <i> ON <t> (<c>, …);` |
 
 | Change | CLI behavior |
 | --- | --- |
@@ -148,4 +148,4 @@ The `SchemaDiffer` engine is covered by `tests/Unit/Xion/SchemaDifferTest.php` (
 - `class/xion/SchemaDiffer.php` — diff engine (testable in isolation).
 - `docs/field-trials/2026-05-field-trial-17.md` — the implementation trial.
 - `REPORT_commercial_feasibility.md` — the external evaluation that triggered ADR-0009.
-- Issue #421 — follow-up for the add-index path (currently not auto-detected when added to an existing table).
+- Issue #421 — follow-up that added the add-index path (indexes added to an existing table).

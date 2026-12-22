@@ -172,7 +172,7 @@ public function itemGetRest(): array
 
 ## Size limits
 
-PHP defaults are `upload_max_filesize = 2M` / `post_max_size = 8M`. A 3 MB file is rejected with a 413 *before* the controller sees the request, and the response does not follow the ADR-0003 shape. Override via env:
+PHP defaults are `upload_max_filesize = 2M` / `post_max_size = 8M`. PHP itself drops a 3 MB file (`UPLOAD_ERR_INI_SIZE`), so the controller sees a failed upload and answers `UPLOAD-FILE-REQUIRED` (400), not `UPLOAD-TOO-LARGE` (413). Override via env:
 
 ```yaml
 # compose.prod.yaml (or .env at the project root)

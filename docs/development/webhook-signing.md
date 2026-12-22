@@ -6,7 +6,7 @@ NeNe provides `WebhookSigner` for both sending and receiving HMAC-signed webhook
 
 | Method | Description |
 |--------|-------------|
-| `sign(string $body, ?int $ts): string` | Generate `X-Webhook-Signature` header value |
+| `sign(string $body, ?int $ts = null): string` | Generate `X-Webhook-Signature` header value |
 | `verify(string $body, string $header): bool` | Verify inbound signature |
 | `static generateSecret(): string` | Generate a 256-bit random secret |
 
@@ -57,13 +57,13 @@ signature.
 ```php
 // Generate and store once (show to owner only once)
 $secret = WebhookSigner::generateSecret();  // 64-char hex
-// Store hash('sha256', $secret) in DB; send $secret to the endpoint owner
+// Store $secret encrypted in DB (signing needs the raw value); send $secret to the endpoint owner
 ```
 
 ## Security notes
 
 - `verify()` uses `hash_equals()` (constant-time comparison) — never use `===`.
 - Default tolerance: ±300 seconds. `verify()` rejects requests outside this window.
-- Never expose the raw secret in API responses (store only the hash in DB).
+- Never expose the raw secret in API responses after it is first shown. Store it encrypted, not hashed: signing needs the raw value.
 - SSRF: validate webhook destination URLs against private IP ranges before sending.
   See `docs/development/idor-prevention.md` for general defence patterns.

@@ -67,7 +67,7 @@ $sh = new SearchHistory($pdo, maxEntries: 10);
 - **Upsert**: `INSERT OR REPLACE` (SQLite) / `INSERT … ON DUPLICATE KEY UPDATE` (MySQL).
 - **Whitespace trim**: `push()` strips leading/trailing whitespace from the query.
 - **Empty guard**: throws `InvalidArgumentException` for empty/whitespace-only queries.
-- **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
+- **PDO injection**: `__construct(?PDO $db = null, string $table = 'search_history', int $maxEntries = 20)`.
 
 ## Test patterns
 

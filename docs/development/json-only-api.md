@@ -4,7 +4,7 @@ NeNe is a JSON-first framework. This page documents the concrete behavior of NeN
 
 ## Response: always JSON (no content negotiation)
 
-NeNe does not implement `Accept` header content negotiation. Every response is sent with this header:
+NeNe does not implement `Accept` header content negotiation for REST (`*Rest`) handlers. Every JSON response is sent with this header:
 
 ```
 Content-Type: application/json; charset=utf-8
@@ -20,7 +20,7 @@ This holds regardless of which `Accept` header the client sends:
 | `text/html` | `application/json; charset=utf-8` |
 | `application/xml` | `application/json; charset=utf-8` |
 
-NeNe does **not** return `406 Not Acceptable` — even if the client's `Accept` list has no overlap with `application/json`. This is a deliberate design choice for simplicity: NeNe serves JSON and only JSON.
+NeNe does **not** return `406 Not Acceptable` — even if the client's `Accept` list has no overlap with `application/json`. This is a deliberate design choice for simplicity: a REST handler answers with JSON and only JSON.
 
 ## Request body: JSON required for POST/PUT/PATCH
 
@@ -30,9 +30,9 @@ NeNe reads request bodies using `JsonResponder`, which calls `json_decode()` on 
 |---|---|
 | `Content-Type: application/json` + valid JSON body | ✅ 200 / parsed correctly |
 | No `Content-Type` header + valid JSON body | ✅ parsed correctly (liberal input) |
-| `Content-Type: application/x-www-form-urlencoded` + form body | ❌ 400 (JSON parse failure) |
-| `Content-Type: application/json` + empty body | ⚠️ depends — `null` from `json_decode('')` |
-| Empty body, no `Content-Type` header | ⚠️ `json_decode('')` returns `null` |
+| `Content-Type: application/x-www-form-urlencoded` + form body | ⚠️ not parsed as JSON; `$this->REQUEST_JSON` is `[]` |
+| `Content-Type: application/json` + empty body | ⚠️ `$this->REQUEST_JSON` is `[]` |
+| Empty body, no `Content-Type` header | ⚠️ `$this->REQUEST_JSON` is `[]` |
 
 **Practical rules for API clients:**
 - Always send `Content-Type: application/json` (NeNe does not enforce it, but it is good practice and documents intent).
@@ -72,7 +72,7 @@ NeNe's `JsonResponder::encode()` uses `JSON_UNESCAPED_UNICODE`, so Japanese, Chi
 Not as escaped sequences:
 
 ```json
-{ "name": "田中 太郎", "emoji": "🎉" }
+{ "name": "\u7530\u4e2d \u592a\u90ce", "emoji": "\ud83c\udf89" }
 ```
 
 > **Exception:** `View::encodeScriptJson()` — used for JSON embedded in HTML `<script>` tags — intentionally keeps `JSON_HEX_TAG` and similar flags and does **not** apply `JSON_UNESCAPED_UNICODE`. The HTML context requires XSS-safe escaping.

@@ -179,8 +179,10 @@ public function summaryGetRest(int $itemId): array
 
 ```json
 {
-    "status": "success",
+    "Result": true,
     "Data": {
+        "status": "success",
+        "errorCode": "",
         "average": 4.25,
         "count": 8,
         "distribution": { "1": 0, "2": 1, "3": 0, "4": 3, "5": 4 }

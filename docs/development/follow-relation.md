@@ -60,7 +60,7 @@ $fr->unfollow('user:1', 'user:2');  // false — not following
 - **Idempotent follow**: `INSERT OR IGNORE` / `INSERT IGNORE` — a duplicate follow is a no-op that returns `false`.
 - **Directional**: A→B does not imply B→A. `isFollowing` reflects only the stated direction.
 - **`isMutual` symmetry**: `isMutual(A, B) === isMutual(B, A)`.
-- **No framework dependency**: The constructor accepts `?PDO` and falls back to `PdoConnection::getInstance()`.
+- **PDO dependency injection**: The constructor accepts `?PDO` and falls back to `PdoConnection::getInstance()`.
 
 ## Test patterns
 

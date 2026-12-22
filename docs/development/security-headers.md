@@ -94,9 +94,9 @@ public function testFoo(): void
 - [ ] `NENE_SECURITY_HSTS` is set **only after** HTTPS termination is verified end-to-end.
 - [ ] `NENE_SECURITY_FRAME_OPTIONS` is set (`DENY` unless the app needs same-origin embedding).
 - [ ] `NENE_SECURITY_REFERRER_POLICY` is set.
-- [ ] Swagger UI (`http://localhost:8080/api-docs/` in dev) renders without CSP errors. (Swagger UI inlines styles/scripts; you may need `'unsafe-inline'` for `style-src`.)
+- [ ] Swagger UI (`http://localhost:8080/api-docs/` in dev) renders without CSP errors. (The page uses inline styles and scripts and loads Swagger UI from `https://unpkg.com`; you may need `'unsafe-inline'` and that host for both `style-src` and `script-src`.)
 - [ ] Smarty pages render — check that the `t_css` and `t_js` patterns in `docs/frontend/assets.md` work under the CSP.
-- [ ] No controller silently overrides a critical header. Grep for `header('X-Frame|Content-Security|Strict-Transport|Referrer-Policy|Permissions-Policy'`.
+- [ ] No controller silently overrides a critical header. Run `grep -rnE "header\('(X-Frame|Content-Security|Strict-Transport|Referrer-Policy|Permissions-Policy)" class/`.
 
 ## Related
 

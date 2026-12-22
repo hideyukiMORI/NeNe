@@ -51,7 +51,8 @@ declare(strict_types=1);
 
 namespace Nene\Controller\Api\Todo;
 
-use Nene\Xion\{BatchResult, ControllerBase, DomainException};
+use Nene\Kit\BatchResult;
+use Nene\Xion\{ControllerBase, DomainException};
 
 final class BatchCreateController extends ControllerBase
 {

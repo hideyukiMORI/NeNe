@@ -61,7 +61,7 @@ $lock->acquire('job:import', 'worker-B', 30);
 // → true (expired lock claimed by worker-B)
 ```
 
-## Renewing long-running jobs
+## Renewing locks for long-running jobs
 
 For jobs that run longer than the initial TTL, renew the lock periodically:
 
@@ -97,7 +97,7 @@ A fixed hostname like `worker-1` stays the same after a restart, allowing a new 
 |----------|-------------|-----------|
 | Lock found, correct owner | `true` | `true` |
 | Lock found, wrong owner | `false` | `false` |
-| Lock expired | `false` (DELETE matched 0 rows) | `false` (UPDATE matched 0 rows) |
+| Lock expired | `true` if the row still exists (DELETE does not check expiry) | `false` (UPDATE matched 0 rows) |
 | Lock not found | `false` | `false` |
 
 ## Testing without `sleep()`

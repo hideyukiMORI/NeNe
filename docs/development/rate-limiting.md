@@ -19,7 +19,7 @@ protected function preAction(): void
     $storage = new RedisRateLimiterStorage(RedisConnection::getInstance());
     $limiter = new RateLimiter($storage);
     $limiter->check(
-        key: 'login:ip:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'),
+        key: 'rate:login:ip:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'),
         limit: 10,
         windowSeconds: 60
     );
@@ -31,7 +31,7 @@ protected function preAction(): void
 To inspect the remaining quota without consuming a request, use `remaining()`:
 
 ```php
-$left = $limiter->remaining('login:ip:' . $ip, 10);
+$left = $limiter->remaining('rate:login:ip:' . $ip, 10);
 ```
 
 ## When to add rate limiting

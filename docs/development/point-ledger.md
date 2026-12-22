@@ -66,7 +66,7 @@ $ledger->history('user:1', 5);
 3. `INSERT … delta = -$points` — record the spend
 4. Commit
 
-This prevents concurrent spends from overdrawing the balance in single-DB deployments. For high-concurrency MySQL deployments, consider adding `SELECT … FOR UPDATE` before the balance check.
+On SQLite, this prevents concurrent spends from overdrawing the balance. On MySQL, a plain `SELECT` takes no lock, so two concurrent spends can both pass the check; add `SELECT … FOR UPDATE` before the balance check to prevent that.
 
 ## Append-only design
 

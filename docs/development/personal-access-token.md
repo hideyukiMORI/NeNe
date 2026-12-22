@@ -69,24 +69,24 @@ Abilities are stored as JSON array text or the literal `'*'` wildcard:
 | `["read","write"]` | Only `read` and `write` |
 | `["*"]` | All abilities (wildcard in array) |
 
-`authenticate($token, 'deploy')` succeeds if any of the following is true:
+`authenticate($token, $requiredAbility)` succeeds if any of the following is true:
 - `abilities === '*'`
-- `requiredAbility === '*'`
-- abilities array contains `'*'` or `'deploy'`
+- `$requiredAbility === '*'`
+- abilities array contains `'*'` or `$requiredAbility`
 
 ## vs ApiKey (FT56)
 
 | Feature | `ApiKey` | `PersonalAccessToken` |
 | --- | --- | --- |
 | Token prefix | `nk_` | `pat_` |
-| Authorization model | Scope hierarchy (`read⊃write⊃admin`) | Ability list / wildcard |
+| Authorization model | Scope hierarchy (`admin⊃write⊃read`) | Ability list / wildcard |
 | Last-used tracking | No | Yes — updated on every successful authentication |
 | Target use case | Server-to-server API access | User-managed dashboard tokens |
 
 ## Key design points
 
 - **Hash storage**: SHA-256 of raw token; raw token shown once at creation.
-- **Prefix lookup**: first 16 chars stored for O(1) indexed lookup before hash comparison.
+- **Prefix lookup**: first 16 chars stored for indexed lookup before hash comparison.
 - **last_used_at**: updated within the `authenticate()` call itself, not by a separate call.
 - **token_hash never exposed**: neither `authenticate()` nor `list()` includes `token_hash` in results.
 - **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.

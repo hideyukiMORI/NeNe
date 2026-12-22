@@ -47,7 +47,7 @@ Client                           Controller / PHP
   |                                    |   returns true (cache still valid)
   |                                    |-- send304() → exit
   |<--- 304 Not Modified --------------|
-  |    (no body, no DB query needed)   |
+  |    (no body, list query skipped)   |
 ```
 
 If the resource has changed since the client's timestamp, `isNotModified()` returns `false` and execution continues normally.

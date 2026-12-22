@@ -4,9 +4,9 @@ NeNe ships `Nene\Kit\LoginAttemptTracker` — a DB-backed class that counts cons
 
 ## Why account lockout matters
 
-Without lockout, an attacker can issue unlimited `POST /session/login` requests against a known user ID, attempting passwords at network speed. Even a modest rate (500 req/s) exhausts an 8-character alphanumeric space in hours. A lockout after N failures halts that attack and forces the attacker to deal with an unlock flow (which can involve email or admin intervention), dramatically raising the cost of an online brute-force attack.
+Without lockout, an attacker can issue unlimited `POST /session/login` requests against a known user ID, attempting passwords at network speed. Even a modest rate (500 req/s) works through a list of a million common passwords in about half an hour. A lockout after N failures halts that attack and forces the attacker to deal with an unlock flow (which can involve email or admin intervention), dramatically raising the cost of an online brute-force attack.
 
-Combined with rate limiting (see `docs/development/rate-limiting.md`) and strong password hashing (bcrypt/argon2), lockout closes the most common vector for credential stuffing.
+Combined with rate limiting (see `docs/development/rate-limiting.md`) and strong password hashing (bcrypt/argon2), lockout blunts online password guessing.
 
 ## Schema
 
@@ -68,7 +68,7 @@ After 5 consecutive failures (the default), `isLocked()` returns `true` and logi
 ### Admin tool (preferred)
 
 ```bash
-php cli/setupDatabase.php  # example; substitute your admin CLI
+php cli/your-admin-tool.php  # placeholder; substitute your admin CLI
 ```
 
 If you build an admin panel, call `$tracker->reset($userId)` to unlock programmatically.

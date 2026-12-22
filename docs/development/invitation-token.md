@@ -74,7 +74,7 @@ if (!pending) → null // caller: 409 Conflict
 if (!pending) → null // returns 409 for an expired pending token — incorrect
 ```
 
-An expired pending token should signal "too late" (410), not "already consumed" (409). Checking expiry first ensures the right HTTP status.
+An expired pending token should signal "too late" (410), not "already consumed" (409). `accept()` returns `null` in both cases, so to choose the status, call `find()` and check `expires_at` before `status`.
 
 ## Owner enforcement on cancel
 

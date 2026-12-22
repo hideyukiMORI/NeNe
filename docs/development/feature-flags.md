@@ -29,7 +29,7 @@ if ($flags->isEnabled('new-checkout', $userId)) {
 }
 ```
 
-Feature flags (feature toggles) let you deploy code dark, enable features for specific users, or roll back instantly without a deploy. The pattern shown here uses a database for persistence with a two-level priority model: global defaults overridden by per-user settings.
+Feature flags (feature toggles) let you deploy code dark, enable features for specific users, or roll back instantly without a deploy. The pattern shown here uses a database for persistence with a two-level priority model: global defaults overridden by per-user settings. The shipped class also evaluates `rollout_pct` when the global flag is off.
 
 ## Schema
 
@@ -84,7 +84,7 @@ final class FeatureFlagService
     {
         // Check per-user override first
         $stmt = \Nene\Xion\PdoConnection::getInstance()->prepare('
-            SELECT is_enabled FROM feature_flag_overrides
+            SELECT is_enabled FROM flag_overrides
             WHERE flag_name = :flag AND user_id = :uid
             LIMIT 1
         ');
@@ -149,7 +149,7 @@ public function upsertOverride(string $flagName, int $userId, bool $isEnabled): 
 {
     // MySQL: INSERT ... ON DUPLICATE KEY UPDATE
     $stmt = $this->DB->prepare('
-        INSERT INTO feature_flag_overrides (flag_name, user_id, is_enabled)
+        INSERT INTO flag_overrides (flag_name, user_id, is_enabled)
         VALUES (:flag, :uid, :enabled)
         ON DUPLICATE KEY UPDATE is_enabled = :enabled
     ');
@@ -183,7 +183,7 @@ Invalidate the cached result whenever a flag or an override changes.
 
 | Use case | Appropriate? |
 |---|---|
-| Gradual rollout to a percentage of users | ✅ (add percentage-based evaluation) |
+| Gradual rollout to a percentage of users | ✅ (set `rollout_pct`) |
 | A/B testing | ✅ (two flag variants, assign on first evaluation) |
 | Kill switch for a broken feature | ✅ |
 | Config values (strings, numbers) | ❌ Use environment variables or a config table |

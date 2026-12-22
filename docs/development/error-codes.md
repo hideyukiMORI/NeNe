@@ -19,7 +19,7 @@ Every failure response uses the same envelope, documented in OpenAPI as `ApiFail
 }
 ```
 
-`Result` stays `true` because the response was produced by the controller (a 5xx wraps a different shape). `Data.status` is always `failure` for the codes below. The HTTP status is set by the controller based on `httpStatus` in the runtime catalog.
+`Result` stays `true` because `JsonResponder::envelope()` always sets it, including for the 5xx codes below. `Data.status` is always `failure` for the codes below. The HTTP status is set by the controller based on `httpStatus` in the runtime catalog.
 
 ## Catalog
 
@@ -38,7 +38,7 @@ Every failure response uses the same envelope, documented in OpenAPI as `ApiFail
 | `UPLOAD-FILE-REQUIRED` | 400 | Upload file is required. | Thrown by `UploadedFile::validate()` when the upload is missing or `is_uploaded_file()` returns false. |
 | `UPLOAD-TOO-LARGE` | 413 | Upload exceeds size limit. | Thrown by `UploadedFile::validate(['maxBytes' => N])` when `size() > N`. |
 | `UPLOAD-MIME-REJECTED` | 415 | Upload mime type is not allowed. | Thrown by `UploadedFile::validate(['allowedMime' => [...]])` when the MIME type detected by `finfo` is not on the allowlist. |
-| `ACCOUNT-LOCKED` | 423 | Account is locked due to too many failed login attempts. | Returned by login endpoints when `LoginAttemptTracker::isLocked()` is true. Cleared by `reset()` after successful authentication or by an admin SQL update. |
+| `ACCOUNT-LOCKED` | 423 | Account is locked due to too many failed login attempts. | Returned by login endpoints when `LoginAttemptTracker::isLocked()` is true. Cleared by an admin, through `reset()` or a direct SQL update. |
 | `BATCH-ITEM-FAILED` | 422 | One or more batch items failed. | Recorded per item by `BatchResult::addFailure()` when a single batch item cannot be processed; the overall response may be 207 (partial) or 422 (all failed). |
 | `BATCH-TOO-LARGE` | 400 | Batch request exceeds the maximum number of items. | Returned by batch endpoints when the input array exceeds the configured per-endpoint maximum (check the size and throw `BATCH-TOO-LARGE` before the loop). |
 | `CIRCUIT-OPEN` | 503 | The downstream service is temporarily unavailable. | Returned when a `CircuitBreaker` is in the OPEN state and the caller should not attempt the downstream call. See `docs/development/circuit-breaker.md`. |
@@ -82,7 +82,7 @@ Before FT14 / ADR-0007, NeNe emitted no framework-level decoration on top of the
 - `Dispatcher::notFoundResponse()` emits the 404 response before `ControllerBase::run()` is ever called.
 - The top-level `\Throwable` catch in `htdocs/index.php` runs *after* `run()` has returned (or thrown), but skips `run()`'s tail entirely.
 
-**Place cross-cutting response decoration in `Nene\Xion\HttpEmitter` (or wrap `HttpEmitter::emit()`) — not in `ControllerBase::run()`'s tail.** Decoration added at `run()`'s tail will not reach 401 / 403 / 404 / 405 / 500 responses, even though it reaches every 2xx.
+**Place cross-cutting response decoration in `Nene\Xion\ResponseDecorator` — not in `ControllerBase::run()`'s tail.** Decoration added at `run()`'s tail will not reach 401 / 403 / 404 / 405 / 500 responses, even though it reaches every 2xx.
 
 This is the PHP analogue of the nene2-python FT75 LIFO-middleware trap. Surveyed in FT7 (`docs/field-trials/2026-05-field-trial-7.md` F-6); FT8 F-4 (#331) addressed the access-log part of it; **FT14 / ADR-0007** (`docs/adr/0007-response-decoration-boundary.md`) introduced `Nene\Xion\ResponseDecorator` as the canonical boundary class. New cross-cutting concerns now plug into `ResponseDecorator::headers()` (via env) or `ResponseDecorator::decorate()` / `sendHeaders()` (via code) — see `docs/development/security-headers.md`. The "trap" wording is preserved here for historical context; the resolution is `ResponseDecorator`.
 

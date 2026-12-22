@@ -56,7 +56,7 @@ use Nene\Xion\Cursor;
 $raw = $this->REQUEST->get('after');
 if ($raw !== null && $raw !== '' && Cursor::decode($raw) === null) {
     // 400 Bad Request — invalid cursor
-    return $this->API_RESPONSE->failure('INVALID_CURSOR');
+    return $this->API_RESPONSE->failure('INVALID-CURSOR');
 }
 $page = $this->mapper->findPage($raw ?: null, $limit);
 ```

@@ -40,7 +40,7 @@ $id1 = $ct->post('article', '42', 'user:1', 'Great read!');
 $id2 = $ct->reply($id1, 'user:2', 'Agreed!');
 $id3 = $ct->reply($id2, 'user:3', 'Me too!');  // depth 2
 
-// List (newest → oldest via ORDER BY id ASC)
+// List (oldest → newest via ORDER BY id ASC)
 $comments = $ct->list('article', '42');
 // [
 //   ['id' => 1, 'parent_id' => null, 'author_id' => 'user:1', 'body' => 'Great read!', 'depth' => 0, ...],

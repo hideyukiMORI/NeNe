@@ -5,8 +5,8 @@ A state machine formalizes multi-step business processes: order approval, conten
 ## Core design
 
 - **`WorkflowDefinition`** — static class with the allowed-transitions map. Not DB-driven; each workflow type is one entry in the map.
-- **`instances` table** — stores current state, arbitrary JSON context, and workflow name.
-- **`transitions` table** — append-only history; never update or delete.
+- **`workflow_instances` table** — stores current state, arbitrary JSON context, and workflow name.
+- **`workflow_transitions` table** — append-only history; never update or delete.
 - **`allowed_next`** — derived at serialization time from the definition; clients always know what they can do.
 
 ## Schema
@@ -117,7 +117,7 @@ final class WorkflowDefinition
         return self::DEFINITIONS[$workflow][$currentState] ?? [];
     }
 
-    public static function isValidTransition(string $workflow, string $from, string $to): bool
+    public static function canTransition(string $workflow, string $from, string $to): bool
     {
         return in_array($to, self::allowedNext($workflow, $from), true);
     }
@@ -160,7 +160,7 @@ public function transition(
     $workflow = (string)$instance['workflow'];
     $from     = (string)$instance['current_state'];
 
-    if (!WorkflowDefinition::isValidTransition($workflow, $from, $toState)) {
+    if (!WorkflowDefinition::canTransition($workflow, $from, $toState)) {
         return null; // caller maps to 409 Conflict
     }
 
