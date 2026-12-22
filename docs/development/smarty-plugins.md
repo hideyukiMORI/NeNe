@@ -39,7 +39,7 @@ function smarty_modifier_shout(string $input): string
 }
 ```
 
-The function name must be exactly `smarty_modifier_<filename-stem>`. The first argument is the value being modified; additional arguments correspond to modifier parameters in the template (`{$value|shout:'?'}` would pass `'?'` as the second argument).
+The function name must be exactly `smarty_modifier_<filename-stem>`, where the stem is the `NAME` part of `modifier.NAME.php`. The first argument is the value being modified; additional arguments correspond to modifier parameters in the template (`{$value|shout:'?'}` would pass `'?'` as the second argument).
 
 ### Function
 
@@ -72,7 +72,7 @@ function smarty_block_callout(array $params, ?string $content, Smarty\Template $
 }
 ```
 
-Blocks are called twice — once at the opening tag (`$repeat=true`, `$content=null`) and once at the closing tag (`$repeat=false`, `$content` is the rendered inner block). Return an empty string on the first pass, the wrapped content on the second.
+Blocks are called twice — once at the opening tag (`$repeat=true`, `$content=null`) and once at the closing tag (`$repeat=false`, `$content` is the rendered inner block). Return an empty string on the first pass and the wrapped content on the second.
 
 ## Output escaping
 
@@ -88,13 +88,13 @@ Smarty invalidates compiled templates when the **template source** changes, but 
 docker compose exec app rm -rf /var/www/html/view/compile/*
 ```
 
-Otherwise Smarty will reuse the previously-compiled template, which already resolved the modifier/function/block names — and you'll see `unknown modifier 'shout'` even though the file is now in place. This is the same hygiene point covered by `docs/frontend/assets.md` (PR #268).
+Otherwise Smarty will reuse the previously compiled template, which already resolved the modifier/function/block names — and you'll see `unknown modifier 'shout'` even though the file is now in place. This is the same hygiene point covered by `docs/frontend/assets.md` (PR #268).
 
 ## Why `registerPlugin` instead of `addPluginsDir`
 
-NeNe historically defined `DIR_SMARTY_PLUGINS` but never registered it with Smarty (FT9 F-1). The straightforward Smarty 3/4 fix would have been `Smarty::addPluginsDir(DIR_SMARTY_PLUGINS)`, but that API is **deprecated in Smarty 5** and emits a `Deprecated:` notice on every `View` construction. With `display_errors` on (default for development), the notice gets echoed into the HTTP response *before* the response headers, breaking session and CSRF flow.
+NeNe historically defined `DIR_SMARTY_PLUGINS` but never registered it with Smarty (FT9 F-1). The straightforward Smarty 3/4 fix would have been `Smarty::addPluginsDir(DIR_SMARTY_PLUGINS)`, but that API is **deprecated in Smarty 5** and emits a `Deprecated:` notice on every `View` construction. With `display_errors` on (the default in development), the notice gets echoed into the HTTP response *before* the response headers, breaking session and CSRF flow.
 
-The framework instead scans the directory once at `View` construction and calls `Smarty::registerPlugin()` for each discovered file. This matches Smarty 5's preferred API while preserving the simple "drop a file in `view/plugins/`" authoring shape contributors expect.
+The framework instead scans the directory once at `View` construction and calls `Smarty::registerPlugin()` for each discovered file. This matches Smarty 5's preferred API while preserving the simple "drop a file in `view/plugins/`" authoring workflow that contributors expect.
 
 ## Related
 

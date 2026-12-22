@@ -1,6 +1,6 @@
 # Offset Pagination
 
-Offset pagination lets callers navigate results by page number. It is the natural fit for admin tables, search results, and sitemap generation where the caller needs to jump to an arbitrary page.
+Offset pagination lets callers navigate results by page number. It is a natural fit for admin tables, search results, and sitemap generation, where the caller needs to jump to an arbitrary page.
 
 Compare with **cursor pagination** (`CursorPage`, FT25), which is better for high-volume feeds and real-time streams where stable ordering and performance under deep pagination matter.
 
@@ -152,7 +152,7 @@ public function index(): HttpResponse
 
 ## Page Window UI Rendering
 
-In a Smarty template or JSON payload, iterate the `window()` result and render `0` as an ellipsis:
+In a Smarty template or a front end that consumes JSON, iterate over the `window()` result and render `0` as an ellipsis:
 
 ```php
 $pages = PaginationHelper::window($currentPage, $totalPages, 2);

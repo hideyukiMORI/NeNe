@@ -13,7 +13,7 @@ $audit->record($actorId, 'created', 'task', $task->id, ['title' => $task->title]
 
 ## Schema
 
-Add to `class/xion/SchemaDefinition.php`:
+Add the following to `class/xion/SchemaDefinition.php`:
 
 ```php
 'audit_log' => [

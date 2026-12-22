@@ -41,7 +41,7 @@ An `admin` key satisfies any scope requirement. A `read` key is rejected by endp
 | `create(ownerId, scope, label, expiresIn)` | `{rawKey, id}` | Create a key. Return the raw key once — never store it. |
 | `authenticate(rawKey, requiredScope)` | `array\|null` | Verify and scope-check. Returns `null` on any failure. |
 | `list(ownerId)` | `array[]` | Active keys for the owner. `key_hash` never included. |
-| `revoke(keyId, ownerId)` | `bool` | Mark key revoked. Owner-enforced. |
+| `revoke(keyId, ownerId)` | `bool` | Mark the key as revoked. Owner only. |
 | `rotate(oldKeyId, ownerId)` | `{rawKey, id}\|null` | Create new + revoke old (create-first to avoid lockout). |
 
 ## Basic usage
@@ -99,7 +99,7 @@ $manager->create('user:42', scope: 'read', expiresIn: 90 * 86400);
 
 ## Security notes
 
-- **SHA-256 without HMAC is acceptable** for API keys because 256-bit random values cannot be brute-forced regardless. HMAC would provide marginal defense-in-depth at the cost of added operational complexity.
-- **Unified 401** for all `authenticate()` failures (invalid, expired, revoked, wrong scope) — prevents state disclosure.
+- **SHA-256 without HMAC is acceptable** for API keys because 256-bit random values cannot be brute-forced in any case. HMAC would provide marginal defense-in-depth at the cost of added operational complexity.
+- **Unified 401** for all `authenticate()` failures (invalid, expired, revoked, wrong scope) — prevents callers from learning why a key was rejected.
 - **`key_hash` never exposed** in `authenticate()` or `list()` return values.
-- **Ownership check on revoke/rotate** — returns `false`/`null` for wrong owner (not 403, to avoid disclosing key existence to non-owners).
+- **Ownership check on revoke/rotate** — returns `false`/`null` for the wrong owner (not 403, to avoid disclosing key existence to non-owners).

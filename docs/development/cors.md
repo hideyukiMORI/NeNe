@@ -8,7 +8,7 @@ For the relationship between CORS and CSRF protection, see `docs/development/cor
 
 CORS is a browser security mechanism that controls whether JavaScript running on one origin (scheme + host + port) can read a response that came from a different origin.
 
-You need CORS when:
+You need CORS when all of the following are true:
 
 - Your NeNe REST API is hosted at `https://api.example.com`
 - A browser SPA is hosted at `https://app.example.com`
@@ -105,7 +105,7 @@ fetch('https://api.example.com/items', { credentials: 'include' });
 
 ### Why wildcard is incompatible with credentials
 
-When `credentials: true`, the browser requires `Access-Control-Allow-Origin` to be an explicit origin, not `*`. Browsers will reject `Access-Control-Allow-Origin: *` combined with `Access-Control-Allow-Credentials: true`.
+When `credentials: true` is set, the browser requires `Access-Control-Allow-Origin` to be an explicit origin, not `*`. Browsers will reject `Access-Control-Allow-Origin: *` combined with `Access-Control-Allow-Credentials: true`.
 
 **Do not** combine `allowedOrigins: ['*']` with `credentials: true`. `sendHeaders()` does not enforce this — the combination will simply result in the browser rejecting the response.
 
@@ -139,7 +139,7 @@ This adds `Access-Control-Expose-Headers: X-Request-Id, X-Rate-Limit-Remaining, 
 
 ## Preflight cache (maxAge)
 
-The `maxAge` parameter controls how many seconds the browser may cache the preflight result (default: 86400 = 24 hours). During the cache window, browsers skip the OPTIONS request for identical method+headers combinations.
+The `maxAge` parameter controls how many seconds the browser may cache the preflight result (default: 86400 = 24 hours). During the cache window, browsers skip the OPTIONS request for the same combination of method and headers.
 
 ```php
 Cors::sendHeaders(
@@ -150,10 +150,10 @@ Cors::sendHeaders(
 
 ## Security notes
 
-- **Always use explicit origin lists in production.** `allowedOrigins: ['*']` is only appropriate for fully public, read-only, unauthenticated APIs. Any API that uses session cookies, JWT tokens, or returns user-specific data should enumerate the allowed origins.
+- **Always use explicit origin lists in production.** `allowedOrigins: ['*']` is only appropriate for fully public, read-only, unauthenticated APIs. Any API that uses session cookies or JWTs, or that returns user-specific data, should enumerate the allowed origins.
 - **CORS is not a substitute for authentication or authorisation.** It controls what browsers can read; it does not prevent server-side execution of the request.
 - **CORS does not prevent CSRF.** A cross-origin request still arrives at your server. Use NeNe's `X-CSRF-Token` mechanism for browser-session endpoints. See `docs/development/cors-and-csrf.md`.
-- **Validate the Origin header server-side if you gate logic on it.** `isAllowed()` is case-insensitive and does exact-string matching; it does not perform DNS resolution or subdomain wildcard matching.
+- **Validate the Origin header server-side if you gate logic on it.** `isAllowed()` compares the whole origin string case-insensitively; it does not perform DNS resolution or subdomain wildcard matching.
 
 ## Related
 

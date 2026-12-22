@@ -1,8 +1,8 @@
 # Many-to-Many Relationships
 
-How to model M:N relationships in NeNe using a join table: add/remove membership, filter by membership, and avoid row duplication on multi-group JOIN queries.
+How to model M:N relationships in NeNe using a join table: add/remove membership, filter by membership, and avoid row duplication in multi-group JOIN queries.
 
-The examples use a contact–group scenario (contacts belong to multiple groups per owner), but the pattern applies to any M:N: posts–tags, users–roles, products–categories.
+The examples use a contact–group scenario (each owner's contacts can belong to multiple groups), but the pattern applies to any M:N relationship: posts–tags, users–roles, products–categories.
 
 ## Schema
 
@@ -86,7 +86,7 @@ public function removeFromGroup(int $contactId, int $groupId): bool
 
 ## Mapper: load contact with its groups
 
-Load the contact row first, then load its groups in a second query. This avoids JOIN duplication (a contact in 3 groups returns 3 rows with JOINs):
+Load the contact row first, then load its groups in a second query. This avoids JOIN duplication (with a JOIN, a contact in 3 groups produces 3 rows):
 
 ```php
 public function findWithGroups(int $contactId, int $ownerId): ?array
@@ -118,7 +118,7 @@ public function findWithGroups(int $contactId, int $ownerId): ?array
 
 ## Mapper: filter contacts by group membership
 
-Use an `EXISTS` subquery instead of a JOIN. A JOIN with a join table returns one row per matching membership: if a contact is in 3 groups and you filter by one group, a JOIN still returns 1 row (correct), but if you filter by multiple groups simultaneously, the JOIN requires `HAVING COUNT(DISTINCT group_id) = N` to avoid false positives. EXISTS is semantically cleaner:
+Use an `EXISTS` subquery instead of a JOIN. A JOIN with a join table returns one row per matching membership. If a contact is in 3 groups and you filter by one group, the JOIN still returns 1 row, which is correct. If you filter by multiple groups at once, however, the JOIN requires `HAVING COUNT(DISTINCT group_id) = N` to avoid false positives. EXISTS is semantically cleaner:
 
 ```php
 public function findByGroup(int $ownerId, int $groupId): array
@@ -174,9 +174,9 @@ public function deleteWithMemberships(int $contactId, int $ownerId): bool
 
 SQLite's `LIKE` is case-insensitive for ASCII by default. Searching for `q=Bob` matches both `Bob Smith` (name) and `bob@example.com` (email). This can cause unexpected cross-row matches in tests.
 
-MySQL's `LIKE` is also case-insensitive under collations such as `utf8mb4_general_ci`. Use `LOWER(column) LIKE LOWER(:q)` for explicit case-insensitive behavior, or use the collation that matches your needs.
+MySQL's `LIKE` is also case-insensitive under collations such as `utf8mb4_general_ci`. Use `LOWER(column) LIKE LOWER(:q)` for explicit case-insensitive behavior, or use a collation that matches your needs.
 
-In tests: give each row test data distinct enough that a search for one row's term does not accidentally match another.
+In tests, give each row data that is distinct enough that a search for one row's term does not accidentally match another.
 
 ## Error codes
 

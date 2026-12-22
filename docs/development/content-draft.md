@@ -39,10 +39,10 @@ CREATE INDEX idx_contents_published ON contents (status, published_at);
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `create(authorId, title, body)` | `int` | Create a draft. Returns row ID. |
-| `update(contentId, authorId, title, body)` | `bool` | Edit a draft. Author-enforced. |
-| `publish(contentId, authorId)` | `bool` | draft → published. Author-enforced. |
-| `archive(contentId, authorId)` | `bool` | published → archived. Author-enforced. |
-| `find(contentId, viewerId)` | `array\|null` | Get item. Non-author sees null for draft/archived. |
+| `update(contentId, authorId, title, body)` | `bool` | Edit a draft. Author only. |
+| `publish(contentId, authorId)` | `bool` | draft → published. Author only. |
+| `archive(contentId, authorId)` | `bool` | published → archived. Author only. |
+| `find(contentId, viewerId)` | `array\|null` | Get an item. Non-authors get null for draft or archived items. |
 | `listPublished()` | `array[]` | Published items, newest first. |
 
 ## Basic usage
@@ -77,14 +77,14 @@ $published = $content->listPublished();
 
 ## Access control: 404 not 403 for hidden content
 
-Non-published content returns `null` from `find()` rather than a permission error. Callers should return 404, not 403:
+For non-authors, `find()` returns `null` for unpublished content rather than a permission error. Callers should return 404, not 403:
 
 - **403** tells the client the resource exists but access is denied — disclosing that a draft exists.
-- **404** hides the existence, preventing content enumeration.
+- **404** hides the resource's existence, preventing content enumeration.
 
 ## `ORDER BY published_at DESC, id DESC`
 
-The secondary `id DESC` sort ensures stable ordering when multiple items are published within the same second. Without it, same-second publishes would have indeterminate relative order.
+The secondary `id DESC` sort ensures stable ordering when multiple items are published within the same second. Without it, the relative order of items published in the same second would be undefined.
 
 ## Status constants
 

@@ -63,7 +63,7 @@ $lock->acquire('job:import', 'worker-B', 30);
 
 ## Renewing long-running jobs
 
-For jobs that run longer than the initial TTL, renew periodically:
+For jobs that run longer than the initial TTL, renew the lock periodically:
 
 ```php
 $lock->acquire('job:heavy', $owner, 60);
@@ -102,7 +102,7 @@ A fixed hostname like `worker-1` stays the same after a restart, allowing a new 
 
 ## Testing without `sleep()`
 
-Inject a PDO instance backed by SQLite in-memory and insert rows with crafted `expires_at` values to simulate expiry without sleeping:
+Inject a PDO instance backed by an in-memory SQLite database and insert rows with crafted `expires_at` values to simulate expiry without sleeping:
 
 ```php
 $db = new PDO('sqlite::memory:');

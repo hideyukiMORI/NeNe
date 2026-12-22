@@ -53,8 +53,8 @@ If you do invoke `cli/initSQLite.php` directly, the `--yes` and `--help` flags w
 | Scenario | Use |
 | --- | --- |
 | Standard deployment (MySQL or SQLite) | `php cli/setupDatabase.php --env=.env --yes` (or `composer setup`) |
-| CI / Ansible / Docker provisioning | same as above, `--yes` is essential |
-| Existing scripts that already call `cli/initSQLite.php` | keep working; migrate to `setupDatabase.php` at the next maintenance window |
+| CI / Ansible / Docker provisioning | same as above; `--yes` is essential |
+| Existing scripts that already call `cli/initSQLite.php` | no change needed now; migrate to `setupDatabase.php` at the next maintenance window |
 | Fresh contributor running locally | `composer setup` (shortest) |
 | Reset and reinstall sample data | `setupDatabase.php` is idempotent; just re-run it. Soft-delete the existing rows first if you want a clean slate, or `docker compose down -v` to drop the MySQL volume entirely. |
 

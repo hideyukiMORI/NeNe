@@ -68,12 +68,12 @@ $bm->save($userId, 'article', $articleId, 'read-later');
 $bm->save($userId, 'post',    $postId,    '');              // uncategorised
 ```
 
-Pass `$collection = null` to `list()` to return all collections.
+Pass `$collection = null` to `list()` to return bookmarks from all collections.
 
 ## Key design points
 
 - **UNIQUE (user_id, entity_type, entity_id)**: prevents duplicate bookmarks at the DB layer.
-- **`save()` is idempotent**: `INSERT OR IGNORE` / `INSERT IGNORE` — duplicate is a no-op returning `false`.
+- **`save()` is idempotent**: `INSERT OR IGNORE` / `INSERT IGNORE` — a duplicate is a no-op that returns `false`.
 - **Collection default `''`**: uncategorised bookmarks use an empty string, not NULL.
 - **`(entity_type, entity_id)`**: entity-agnostic — reuse across all content types.
 - **`list()` order**: `created_at DESC, id DESC` — most recently bookmarked first.

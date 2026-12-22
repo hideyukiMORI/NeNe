@@ -4,7 +4,7 @@ A state machine formalizes multi-step business processes: order approval, conten
 
 ## Core design
 
-- **`WorkflowDefinition`** — static class with the allowed-transitions map. Not DB-driven; one class per workflow type.
+- **`WorkflowDefinition`** — static class with the allowed-transitions map. Not DB-driven; each workflow type is one entry in the map.
 - **`instances` table** — stores current state, arbitrary JSON context, and workflow name.
 - **`transitions` table** — append-only history; never update or delete.
 - **`allowed_next`** — derived at serialization time from the definition; clients always know what they can do.

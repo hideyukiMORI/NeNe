@@ -81,7 +81,7 @@ return $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 `f.rank` is a negative floating-point number. FTS5 uses **BM25** scoring; lower (more negative) values mean a better match. `ORDER BY f.rank` therefore returns the most relevant results first without needing `DESC`.
 
-Example values: `-5.2`, `-3.8`, `-1.0`. A row with rank `-5.2` ranks above `-1.0`.
+Example values: `-5.2`, `-3.8`, `-1.0`. A row with rank `-5.2` ranks above one with rank `-1.0`.
 
 ### 1.5 Handling invalid queries
 
@@ -142,7 +142,7 @@ $stmt->bindValue(':limit',   50,        PDO::PARAM_INT);
 $stmt->execute();
 ```
 
-`escapeLike()` escapes `%`, `_`, and `\` with a backslash; the `ESCAPE '\\'` clause tells the database that `\` is the escape character.
+`likePattern()` calls `escapeLike()`, which escapes `%`, `_`, and `\` with a backslash; the `ESCAPE '\\'` clause tells the database that `\` is the escape character.
 
 ### 3.1 Mode variants
 

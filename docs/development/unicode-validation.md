@@ -4,7 +4,7 @@ NeNe applications often handle multilingual input — Japanese, Arabic, emoji, a
 
 ## JSON responses: non-ASCII is NOT escaped
 
-`JsonResponder` includes `JSON_UNESCAPED_UNICODE` so Japanese and emoji are returned as-is:
+`JsonResponder` includes `JSON_UNESCAPED_UNICODE`, so Japanese text and emoji are returned as is:
 
 ```json
 {"title": "ホーム"}       // ✅ readable
@@ -15,7 +15,7 @@ NeNe applications often handle multilingual input — Japanese, Arabic, emoji, a
 
 ## String length: use `mb_strlen`, not `strlen`
 
-`strlen` counts **bytes**, not characters. For multibyte text the byte count is wrong:
+`strlen` counts **bytes**, not characters. For multibyte text, the byte count does not match the character count:
 
 ```php
 strlen('あ')             // 3 (UTF-8 bytes)
@@ -46,13 +46,13 @@ if (grapheme_strlen($title) > 50) {
 }
 ```
 
-For most practical applications `mb_strlen` is sufficient — users understand that multi-codepoint emoji "use more characters." Only use `grapheme_strlen` when the user-visible count must be exact.
+For most practical applications, `mb_strlen` is sufficient — users understand that multi-codepoint emoji "use more characters." Only use `grapheme_strlen` when the user-visible count must be exact.
 
 ## Null bytes
 
 SQLite (and MySQL) TEXT columns accept null bytes. A value like `"Alice\x00Bob"` is stored and retrieved without error. PHP itself is null-byte safe in modern versions, but some library functions (file path operations, certain C extensions) treat `\x00` as a string terminator.
 
-Reject null bytes explicitly for any user-supplied string:
+Explicitly reject null bytes in any user-supplied string:
 
 ```php
 $value = (string)($this->REQUEST_JSON['name'] ?? '');

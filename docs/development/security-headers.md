@@ -25,22 +25,22 @@ Audience: anyone hardening a production deployment or wiring an observability co
 | `Strict-Transport-Security` | unset | `NENE_SECURITY_HSTS` | `max-age=31536000; includeSubDomains` (requires an HTTPS terminator) |
 | `Permissions-Policy` | unset | `NENE_SECURITY_PERMISSIONS_POLICY` | `geolocation=(), microphone=(), camera=()` (deny by default; expand as features require) |
 
-Set values in `compose.prod.yaml` (or the equivalent overlay), one env var per header. NeNe ships **no** opinionated value — any CSP shipped as a default would be wrong for some deployment.
+Set values in `compose.prod.yaml` (or the equivalent overlay), one env var per header. NeNe ships **no** opinionated values — any CSP shipped as a default would be wrong for some deployments.
 
 ## How decoration reaches every response
 
-`ResponseDecorator::decorate()` runs at the framework's output boundary in **two** places:
+`ResponseDecorator` runs at the framework's output boundary in **two** places:
 
-1. **`HttpEmitter::emit()`** — catches every response that flows through `HttpTermination` (auth redirect, CSRF reject, 401 / 403 / 404 / 405 / 500), every `DomainException`, every top-level `\Throwable`, every REST 2xx, every `sendFile()` binary download (FT12 #368).
-2. **`View::execute()`** — Smarty's `display()` streams template output directly to stdout, bypassing `HttpEmitter`. The decorator's `sendHeaders()` runs **before** Smarty echoes so the headers go out first.
+1. **`HttpEmitter::emit()`** — catches every response that flows through `HttpTermination` (auth redirects, CSRF rejections, 401 / 403 / 404 / 405 / 500), every `DomainException`, every top-level `\Throwable`, every REST 2xx, and every `sendFile()` binary download (FT12 #368).
+2. **`View::execute()`** — Smarty's `display()` streams template output directly to stdout, bypassing `HttpEmitter`. The decorator's `sendHeaders()` runs **before** Smarty echoes, so the headers go out first.
 
-That covers every PHP-generated response. The FT7 F-6 / FT8 F-4 trap (decoration added at `ControllerBase::run()`'s tail silently skips error paths) is closed: the decoration is at the lower boundary, not the controller layer.
+That covers every PHP-generated response. The FT7 F-6 / FT8 F-4 trap (decoration added at `ControllerBase::run()`'s tail silently skips error paths) is closed: decoration now happens at the lower output boundary, not in the controller layer.
 
 **Other cross-cutting concerns**: the same `ResponseDecorator` hosts non-security headers. The first non-security use case is `X-Request-ID` (per-request correlation id, FT15) — see `docs/development/observability.md` for the recipe and how future concerns (Server-Timing, OpenTelemetry, audit fingerprint) plug in the same way.
 
 ## Controller-set headers win
 
-When a controller writes its own header before responding, the decorator does **not** overwrite it. Match is case-insensitive — `'x-frame-options'` from the controller still beats `'X-Frame-Options'` from the decorator. Use this when one endpoint needs a different value than the deploy-wide default (e.g., an admin iframe page that needs `X-Frame-Options: SAMEORIGIN` while the rest of the app uses `DENY`).
+When a controller writes its own header before responding, the decorator does **not** overwrite it. Matching is case-insensitive — `'x-frame-options'` from the controller still beats `'X-Frame-Options'` from the decorator. Use this when one endpoint needs a different value than the deployment-wide default (e.g., an admin iframe page that needs `X-Frame-Options: SAMEORIGIN` while the rest of the app uses `DENY`).
 
 ```php
 public function indexAction(): void
@@ -55,7 +55,7 @@ public function indexAction(): void
 
 The decorator only covers **PHP-generated** responses. Apache directly serves `htdocs/favicon.ico` and anything else under the document root without invoking PHP, so those responses do not carry the decorator's headers.
 
-If a production deploy needs CSP on static files too, add an Apache directive (the same pattern FT8 #330 used for `ServerTokens`):
+If a production deployment needs security headers on static files too, add an Apache directive (the same pattern FT8 #330 used for `ServerTokens`):
 
 ```apache
 # docker/apache/conf-available/zz-nene-static-headers.conf
@@ -65,7 +65,7 @@ If a production deploy needs CSP on static files too, add an Apache directive (t
 </FilesMatch>
 ```
 
-Then enable it with `a2enconf` in the `Dockerfile`. The `zz-` prefix is intentional (FT8 trap — must load after `security.conf`).
+Then enable it with `a2enconf` in the `Dockerfile`. The `zz-` prefix is intentional (FT8 trap — the file must load after `security.conf`).
 
 ## Testing
 
@@ -86,7 +86,7 @@ public function testFoo(): void
 }
 ```
 
-`tests/Unit/Xion/ResponseDecoratorTest.php` shows the seven canonical cases (default, env opt-in, controller wins, case-insensitive match, cache + reset semantics).
+`tests/Unit/Xion/ResponseDecoratorTest.php` shows the canonical cases, including the default, env opt-in, controller wins, case-insensitive match, and cache + reset semantics.
 
 ## Production deployment checklist
 
@@ -95,7 +95,7 @@ public function testFoo(): void
 - [ ] `NENE_SECURITY_FRAME_OPTIONS` is set (`DENY` unless the app needs same-origin embedding).
 - [ ] `NENE_SECURITY_REFERRER_POLICY` is set.
 - [ ] Swagger UI (`http://localhost:8080/api-docs/` in dev) renders without CSP errors. (Swagger UI inlines styles/scripts; you may need `'unsafe-inline'` for `style-src`.)
-- [ ] Smarty pages render — check `docs/frontend/assets.md`'s `t_css` and `t_js` patterns work under the CSP.
+- [ ] Smarty pages render — check that the `t_css` and `t_js` patterns in `docs/frontend/assets.md` work under the CSP.
 - [ ] No controller silently overrides a critical header. Grep for `header('X-Frame|Content-Security|Strict-Transport|Referrer-Policy|Permissions-Policy'`.
 
 ## Related

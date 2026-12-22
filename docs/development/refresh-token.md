@@ -1,6 +1,6 @@
 # Refresh Token
 
-`Nene\Kit\RefreshToken` manages long-lived refresh tokens for JWT access token rotation. Pair with `JwtCodec` for a complete access + refresh token flow.
+`Nene\Kit\RefreshToken` manages long-lived refresh tokens for JWT access token rotation. Pair it with `JwtCodec` for a complete access + refresh token flow.
 
 ## Token lifecycle
 
@@ -17,7 +17,7 @@ Logout  → revoke() → marks token revoked (always 204 — no oracle)
 | Storage | SHA-256 hash only. Raw token returned once at issue, never stored. |
 | Entropy | `bin2hex(random_bytes(32))` — 256-bit, 64-char hex |
 | Replay detection | `rotate()` on a revoked token triggers `revokeAll()` for that user |
-| Logout oracle | `revoke()` always succeeds silently — callers must return 204 unconditionally |
+| Logout oracle prevention | `revoke()` always succeeds silently — callers must return 204 unconditionally |
 
 ## Schema
 
@@ -39,7 +39,7 @@ CREATE INDEX idx_refresh_tokens_user ON refresh_tokens (user_id);
 |--------|---------|-------------|
 | `issue(userId, ttlSeconds)` | `string` | Generate and store token. Returns raw token (show once). |
 | `rotate(rawToken)` | `{rawToken, userId}\|null` | Rotate: verify, revoke old, issue new. Null on any failure. |
-| `revoke(rawToken)` | `void` | Revoke a specific token. Noop for unknown tokens. |
+| `revoke(rawToken)` | `void` | Revoke a specific token. No-op for unknown tokens. |
 | `revokeAll(userId)` | `void` | Revoke all active tokens for a user. |
 
 ## Basic usage
@@ -104,7 +104,7 @@ The attacker's stolen (already-rotated) token produces no new token. The legitim
 | Access (JWT) | Short (5 min) | No — stateless | No — expires naturally |
 | Refresh | Long (7 days) | Yes — stored as hash | Yes — `revoke()` / `revokeAll()` |
 
-Short-lived access tokens limit the damage window from a leaked token. Long-lived refresh tokens keep users logged in without asking for credentials repeatedly.
+Short-lived access tokens limit how long a leaked token can be misused. Long-lived refresh tokens keep users logged in without asking for credentials repeatedly.
 
 ## `jti` claim for access tokens
 
@@ -117,4 +117,4 @@ $codec->issue([
 ]);
 ```
 
-`jti` also serves as the anchor for a future token blocklist if immediate access token revocation becomes necessary.
+`jti` can also serve as the lookup key for a token blocklist if you later need to revoke access tokens immediately.

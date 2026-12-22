@@ -60,7 +60,7 @@ $prefs->all('user:1');
 
 ## Boolean storage conventions
 
-`getBool()` returns `true` for values `'1'`, `'true'`, `'yes'` (case-insensitive) and `false` for everything else.
+`getBool()` returns `true` for the values `'1'`, `'true'`, and `'yes'` (case-insensitive) and `false` for everything else.
 
 Store booleans as `'1'` or `'0'` for consistency:
 

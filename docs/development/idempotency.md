@@ -101,7 +101,7 @@ Content-Type: application/json
 ```
 
 The key value is opaque to the server — a UUIDv4 is the conventional choice
-because it is globally unique per client without coordination.
+because clients can generate globally unique values without coordination.
 
 ## Response header
 
@@ -124,7 +124,7 @@ Content-Type: application/json
 |---|---|---|
 | `get` | `get(string $rawKey): ?array` | Returns `['status_code' => int, 'body' => string]` or `null` if not found. |
 | `put` | `put(string $rawKey, int $statusCode, string $body): void` | Stores the response. Silently ignores duplicate-key violations (concurrent retries). |
-| `hash` | `hash(string $rawKey): string` | Returns the 64-char SHA-256 hex of the raw key. |
+| `hash` | `hash(string $rawKey): string` | Returns the 64-char SHA-256 hex digest of the raw key. |
 
 The constructor accepts an optional `PDO $db` argument for testing:
 
@@ -171,7 +171,7 @@ grow very large.
 **Key scope** — if the service is multi-tenant, include the user or tenant ID
 as part of the raw key before hashing, or store a `user_id` column and enforce
 it in `get()`. Otherwise a user who guesses another user's key could replay
-their response.
+that user's response.
 
 ## Related
 

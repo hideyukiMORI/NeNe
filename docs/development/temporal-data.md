@@ -35,7 +35,7 @@ id  effective_from      effective_to        price
 ],
 ```
 
-Store dates as `VARCHAR(10)` in `YYYY-MM-DD` ISO format rather than `DATETIME` for date-only precision. Lexicographic comparison of ISO date strings works correctly in both MySQL and SQLite.
+For date-only precision, store dates as `VARCHAR(10)` in ISO `YYYY-MM-DD` format rather than as `DATETIME`. Lexicographic comparison of ISO date strings works correctly in both MySQL and SQLite.
 
 ## Mapper — current record lookup
 
@@ -119,7 +119,7 @@ public function createTier(int $productId, int $price, string $effectiveFrom): a
 | Date format | `YYYY-MM-DD` string (VARCHAR 10). Lexicographic comparison works correctly for ISO dates. |
 | Open-ended sentinel | `NULL` in `effective_to`. Do not use a magic far-future date (`9999-12-31`) — NULL is unambiguous and queries are cleaner. |
 | Half-open vs closed interval | Use a **closed interval** (`effective_from <= date AND effective_to >= date`). This avoids gaps on day boundaries. |
-| Auto-close previous | Do it in a transaction with the insert of the new tier. Never leave overlapping open-ended records. |
+| Auto-close previous | Do it in the same transaction as the insert of the new tier. Never leave overlapping open-ended records. |
 | Historical query | Always query with a specific date parameter — never use `NOW()` in historical lookups. |
 
 ## Validation

@@ -160,20 +160,20 @@ $m    = Money::of($data['amount'], $data['currency']);
 | JPY | yen (integer) | `Money::of(1500, 'JPY')` | `¥1,500` |
 | KRW | won (integer) | `Money::of(5000, 'KRW')` | `₩5,000` |
 | USD | cents | `Money::of(150, 'USD')` | `$1.50` |
-| EUR | euro-cents | `Money::of(1099, 'EUR')` | `€10.99` |
+| EUR | euro cents | `Money::of(1099, 'EUR')` | `€10.99` |
 | GBP | pence | `Money::of(999, 'GBP')` | `£9.99` |
 | CNY | fen (1/100 yuan) | `Money::of(3000, 'CNY')` | `¥30.00` |
 | Other | — | `Money::of(100, 'XYZ')` | `100 XYZ` |
 
 Note: USD, EUR, GBP, and CNY amounts are divided by 100 before formatting.
-Store 150 cents to represent $1.50, not 1.50.
+To represent $1.50, store 150 (cents), not 1.50.
 
 ---
 
 ## Using in Mapper (store as INT in DB)
 
 Store monetary values as `INT` (not `DECIMAL`) in your schema. Retrieve and
-wrap in `Money` in the Mapper:
+wrap them in `Money` in the mapper:
 
 ```php
 // Schema (SchemaCompiler yaml):

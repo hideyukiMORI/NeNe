@@ -16,7 +16,7 @@ $stmt->bindValue(':q',       '%' . $q . '%', PDO::PARAM_STR);
 
 The driver treats bound values as data, not SQL structure. Classic injection payloads (`' OR '1'='1`, `'; DROP TABLE --`) are stored or searched for as literal strings.
 
-This applies to: `WHERE`, `HAVING`, `INSERT` values, `UPDATE` values, `LIMIT`/`OFFSET` (when bound as int).
+This applies to `WHERE`, `HAVING`, `INSERT` values, `UPDATE` values, and `LIMIT`/`OFFSET` (when bound as int).
 
 ## LIKE injection
 
@@ -30,7 +30,7 @@ $safe  = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $raw);
 $stmt->bindValue(':q', '%' . $safe . '%', PDO::PARAM_STR);
 ```
 
-For most search boxes, `%` matching everything is merely incorrect, not a security issue. Decide whether to escape based on the consequence.
+For most search boxes, `%` matching everything is merely incorrect, not a security issue. Decide whether to escape based on the consequences.
 
 ## ORDER BY — the mandatory whitelist
 
@@ -55,7 +55,7 @@ An attacker can inject: `(SELECT SLEEP(5))`, `CASE WHEN 1=1 THEN title ELSE id E
 
 ### Whitelist pattern
 
-Validate the sort column against a strict allowlist before interpolation:
+Validate the sort column against a strict whitelist before interpolation:
 
 ```php
 class ArticleMapper extends DataMapperBase
@@ -90,7 +90,7 @@ class ArticleMapper extends DataMapperBase
 }
 ```
 
-The controller reads `sort` and `order` from query params, validates format, and passes them to the mapper:
+The controller reads `sort` and `order` from the request and passes them to the mapper, which checks them against the whitelist:
 
 ```php
 public function indexGetRest(): array
@@ -105,7 +105,7 @@ public function indexGetRest(): array
 }
 ```
 
-Unknown sort values fall back to the default silently, or you can return `SORT-FIELD-INVALID`:
+Unknown sort values silently fall back to the default. To reject them instead, return `SORT-FIELD-INVALID`:
 
 ```php
 if (!array_key_exists($sort, ArticleMapper::SORT_COLUMNS)) {

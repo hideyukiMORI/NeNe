@@ -1,6 +1,6 @@
 # Ratings and Aggregations
 
-How to implement a star-rating system with upsert semantics: one rating per (item, rater) pair, live aggregated summary (average, count, distribution), and per-rater CRUD.
+How to implement a star-rating system with upsert semantics: one rating per (item, rater) pair, a live aggregated summary (average, count, distribution), and per-rater CRUD.
 
 ## The upsert pattern
 
@@ -9,7 +9,7 @@ Ratings are naturally "create or update" — a user may re-rate an item any numb
 1. Attempt `INSERT`.
 2. On UNIQUE constraint violation, `UPDATE` instead.
 
-This is more reliable than a SELECT-then-branch because it avoids a TOCTOU race where two concurrent requests could both pass the SELECT check and both INSERT.
+This is more reliable than a SELECT-then-branch approach because it avoids a TOCTOU race where two concurrent requests could both pass the SELECT check and both INSERT.
 
 ## Schema
 

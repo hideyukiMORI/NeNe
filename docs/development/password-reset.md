@@ -8,7 +8,7 @@ How to implement a secure token-based password reset in NeNe.
 |--------|-------------|
 | `PasswordResetToken::generate()` | 64-char hex random token (send to user) |
 | `PasswordResetToken::hash(string)` | SHA-256 hash (store in DB) |
-| `PasswordResetToken::verify(string, string)` | Constant-time raw vs stored hash check |
+| `PasswordResetToken::verify(string, string)` | Constant-time check of a raw token against a stored hash |
 | `PasswordResetToken::isExpired(?string, ?string)` | Expiry check |
 | `PasswordResetToken::expiresAt(int, ?string)` | Calculate future expiry datetime |
 

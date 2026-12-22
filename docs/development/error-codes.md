@@ -27,7 +27,7 @@ Every failure response uses the same envelope, documented in OpenAPI as `ApiFail
 | --- | --- | --- | --- |
 | `SESSION-CLOSED` | 401 | Session timeout. Please log in again. | Returned when an authenticated endpoint is called without a valid `PHPSESSID` cookie. |
 | `LOGIN-FAILED` | 401 | Wrong user ID or user PASS | Returned by `POST /session/login` for rejected credentials. |
-| `CSRF-TOKEN-INVALID` | 403 | Invalid CSRF token. | Returned when a state-changing request from a logged-in client is missing or has a wrong `X-CSRF-Token` header. |
+| `CSRF-TOKEN-INVALID` | 403 | Invalid CSRF token. | Returned when a state-changing request from a logged-in client has a missing or incorrect `X-CSRF-Token` header. |
 | `METHOD-NOT-ALLOWED` | 405 | The HTTP method is not allowed for this endpoint. | Returned with the `Allow` response header listing valid methods. |
 | `NOT-FOUND` | 404 | The requested resource was not found. | Emitted by the dispatcher when the route resolves to no controller or no action **and** the request's `Accept` header prefers `application/json`. HTML callers still receive the static `404.html` page. |
 | `INTERNAL-ERROR` | 500 | An unexpected internal error occurred. | Emitted by `htdocs/index.php` when an unhandled `\Throwable` reaches the top-level catch on a REST request. HTML callers receive the static `500.html` page instead. |
@@ -37,9 +37,9 @@ Every failure response uses the same envelope, documented in OpenAPI as `ApiFail
 | `TODO-TITLE-REQUIRED` | 400 | TODO title is required. | `POST /todo/index` or `PUT /todo/item/id_X` with empty `title`. |
 | `UPLOAD-FILE-REQUIRED` | 400 | Upload file is required. | Thrown by `UploadedFile::validate()` when the upload is missing or `is_uploaded_file()` returns false. |
 | `UPLOAD-TOO-LARGE` | 413 | Upload exceeds size limit. | Thrown by `UploadedFile::validate(['maxBytes' => N])` when `size() > N`. |
-| `UPLOAD-MIME-REJECTED` | 415 | Upload mime type is not allowed. | Thrown by `UploadedFile::validate(['allowedMime' => [...]])` when `finfo` mime is not on the allowlist. |
+| `UPLOAD-MIME-REJECTED` | 415 | Upload mime type is not allowed. | Thrown by `UploadedFile::validate(['allowedMime' => [...]])` when the MIME type detected by `finfo` is not on the allowlist. |
 | `ACCOUNT-LOCKED` | 423 | Account is locked due to too many failed login attempts. | Returned by login endpoints when `LoginAttemptTracker::isLocked()` is true. Cleared by `reset()` after successful authentication or by an admin SQL update. |
-| `BATCH-ITEM-FAILED` | 422 | One or more batch items failed. | Recorded per-item in `BatchResult::addFailure()` when a single batch item cannot be processed; the overall response may be 207 (partial) or 422 (all failed). |
+| `BATCH-ITEM-FAILED` | 422 | One or more batch items failed. | Recorded per item by `BatchResult::addFailure()` when a single batch item cannot be processed; the overall response may be 207 (partial) or 422 (all failed). |
 | `BATCH-TOO-LARGE` | 400 | Batch request exceeds the maximum number of items. | Returned by batch endpoints when the input array exceeds the configured per-endpoint maximum (check the size and throw `BATCH-TOO-LARGE` before the loop). |
 | `CIRCUIT-OPEN` | 503 | The downstream service is temporarily unavailable. | Returned when a `CircuitBreaker` is in the OPEN state and the caller should not attempt the downstream call. See `docs/development/circuit-breaker.md`. |
 | `CONFLICT` | 409 | A conflicting operation is already in progress. | Reserved for operations where a second request conflicts with one already underway (e.g. duplicate idempotency key). |
@@ -48,13 +48,13 @@ Every failure response uses the same envelope, documented in OpenAPI as `ApiFail
 | `JWT-INVALID` | 401 | The JWT token is invalid or expired. | Thrown by `JwtCodec::require()` when the `Authorization: Bearer` header is absent, the token is malformed, the signature is wrong, the token has expired, or the algorithm is not HS256. |
 | `PRECONDITION-FAILED` | 412 | The resource was modified by another request. Fetch the latest version and retry. | Thrown by `OptimisticLock::conflict()` when a conditional UPDATE affects zero rows, indicating a concurrent writer incremented the version. |
 | `PRECONDITION-REQUIRED` | 428 | If-Match header is required for this operation. | Thrown by `OptimisticLock::requireVersion()` when a conditional write is attempted without an `If-Match` header (RFC 9110 §13.1). |
-| `RATE-LIMIT-EXCEEDED` | 429 | Too many requests. Please try again later. | Thrown by `RateLimiter::check()` when the per-key counter exceeds the configured limit within the current window. Response includes `Retry-After` header. |
+| `RATE-LIMIT-EXCEEDED` | 429 | Too many requests. Please try again later. | Thrown by `RateLimiter::check()` when the per-key counter exceeds the configured limit within the current window. The response includes a `Retry-After` header. |
 | `SIGNED-URL-EXPIRED` | 410 | The signed URL has expired. | Thrown by `SignedUrl::requireValid()` when the `expires` timestamp is in the past. |
 | `SIGNED-URL-INVALID` | 403 | The signed URL is invalid. | Thrown by `SignedUrl::requireValid()` when the signature does not match or required parameters are missing. |
-| `TOKEN-ALREADY-USED` | 409 | The reset token has already been used. | Returned by password-reset complete endpoint when `used_at` is not null. |
-| `TOKEN-EXPIRED` | 410 | The reset token has expired. | Returned by password-reset complete endpoint when `PasswordResetToken::isExpired()` is true. |
+| `TOKEN-ALREADY-USED` | 409 | The reset token has already been used. | Returned by the password-reset completion endpoint when `used_at` is not null. |
+| `TOKEN-EXPIRED` | 410 | The reset token has expired. | Returned by the password-reset completion endpoint when `PasswordResetToken::isExpired()` is true. |
 | `VALIDATION-FAILED` | 422 | One or more input fields failed validation. | Returned by controllers using `Nene\Func\Validator` when `$v->passes()` returns false. Use `$v->errors()` or `$v->firstErrors()` to include field-level detail in the response body. |
-| `WEBHOOK-SIGNATURE-INVALID` | 401 | Webhook signature is invalid or stale. | Returned when inbound `X-Webhook-Signature` header is missing, malformed, or fails HMAC verification. See `docs/development/webhook-signing.md`. |
+| `WEBHOOK-SIGNATURE-INVALID` | 401 | Webhook signature is invalid or stale. | Returned when the inbound `X-Webhook-Signature` header is missing, malformed, or fails HMAC verification. See `docs/development/webhook-signing.md`. |
 
 ## Adding a new error code
 
@@ -67,20 +67,20 @@ Every failure response uses the same envelope, documented in OpenAPI as `ApiFail
 
 When a controller throws `Nene\Xion\DomainException` from inside an HTML `*Action()` method, the top-level catch in `htdocs/index.php` branches on `RouteContext::isRest()`:
 
-- REST callers receive the JSON `ApiFailureEnvelope` carrying the thrown `errorCode`, with HTTP status from the catalog (no change from prior behavior).
-- HTML callers receive the static `domain-error.html` page at the project root with `{{errorCode}}` and `{{errorMessage}}` placeholders substituted by `htmlspecialchars`-escaped values from the catalog. HTTP status still comes from the catalog (e.g. `TODO-NOT-FOUND` → 404).
+- REST callers receive the JSON `ApiFailureEnvelope` carrying the thrown `errorCode`, with the HTTP status from the catalog (no change from prior behavior).
+- HTML callers receive the static `domain-error.html` page at the project root with `{{errorCode}}` and `{{errorMessage}}` placeholders replaced with `htmlspecialchars`-escaped values from the catalog. HTTP status still comes from the catalog (e.g. `TODO-NOT-FOUND` → 404).
 
 The HTML rendering uses a static file and simple `strtr()` substitution rather than Smarty so the catch path does not need to bootstrap a view layer. Replace the template at the project root to rebrand or extend the markup.
 
 ## Response decoration and the error-path early-exit trap
 
-NeNe currently emits no framework-level decoration on top of the envelope (no security headers, no request IDs). If a future change adds such decoration, the *placement* matters because several error paths exit before `ControllerBase::run()` returns:
+Before FT14 / ADR-0007, NeNe emitted no framework-level decoration on top of the envelope (no security headers, no request IDs). When such decoration is added, its *placement* matters because several error paths exit before `ControllerBase::run()` returns:
 
 - `ControllerBase::sessionCheck()` emits the `SESSION-CLOSED` 401 envelope (or the `unauthorizedRedirect()` 302) and terminates.
 - `ControllerBase::run()`'s CSRF check emits the `CSRF-TOKEN-INVALID` 403 envelope and terminates.
 - `Dispatcher::outputJsonFailure()` emits the `METHOD-NOT-ALLOWED` 405 envelope and terminates before `ControllerBase::run()` is ever called.
 - `Dispatcher::notFoundResponse()` emits the 404 response before `ControllerBase::run()` is ever called.
-- The top-level `\Throwable` catch in `htdocs/index.php` runs *after* `run()` returned (or threw), but skips `run()`'s tail entirely.
+- The top-level `\Throwable` catch in `htdocs/index.php` runs *after* `run()` has returned (or thrown), but skips `run()`'s tail entirely.
 
 **Place cross-cutting response decoration in `Nene\Xion\HttpEmitter` (or wrap `HttpEmitter::emit()`) — not in `ControllerBase::run()`'s tail.** Decoration added at `run()`'s tail will not reach 401 / 403 / 404 / 405 / 500 responses, even though it reaches every 2xx.
 

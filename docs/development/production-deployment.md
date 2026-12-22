@@ -45,13 +45,13 @@ The full list of env vars NeNe reads at boot lives in `ini/xSystemIni.php`. The 
 | `NENE_SECURITY_REFERRER_POLICY` | unset              | `strict-origin-when-cross-origin` | Referrer-Policy. |
 | `NENE_SECURITY_HSTS`     | unset                     | `max-age=31536000; includeSubDomains` | Strict-Transport-Security. **Only** set after HTTPS termination is verified — HSTS over plain HTTP traps browsers in a broken state. |
 | `NENE_SECURITY_PERMISSIONS_POLICY` | unset           | `geolocation=(), microphone=(), camera=()` | Permissions-Policy. Deny by default; expand as features require. |
-| `NENE_REQUEST_ID_HEADER` | `X-Request-ID` (compose default) | `X-Request-ID` or the proxy's existing name | Response header that carries the per-request id (#393). Empty string disables emission (logs still tag). See `docs/development/observability.md`. |
+| `NENE_REQUEST_ID_HEADER` | `X-Request-ID` (compose default) | `X-Request-ID` or the proxy's existing name | Response header that carries the per-request id (#393). Empty string disables emission (logs are still tagged). See `docs/development/observability.md`. |
 | `NENE_REQUEST_ID_TRUST_INBOUND` | `1` (compose default)   | `1` behind a trusted proxy; `0` when the app is the public boundary | Whether to honor an inbound request-id. Generates a fresh ID when `0`. |
 | `NENE_AGENT_BEARER_TOKEN` | empty (feature off) | a long random secret (e.g. `openssl rand -hex 32`) | Optional `Authorization: Bearer` for stateless agent / MCP clients (#399, ADR-0008). Empty disables the feature. See `docs/development/agent-bearer-auth.md`. |
 | `NENE_AGENT_BEARER_USER` | `admin` (compose default) | the `user_id` the Bearer maps to | Identity the token authenticates as. Must exist in the `users` table. |
 | `NENE_ALLOWED_EXTERNAL_REDIRECTS` | empty (deny external) | comma-separated host allowlist, e.g. `example.com,partner.example.org` | Allowlist for `ControllerBase::location($uri, false)` open-redirect guard (#408). Empty / unset = every external redirect is rejected with HTTP 403 (fail-closed). |
 
-**Important**: setting `NENE_APP_ENV=production` *alone* flips the safe defaults of `NENE_APP_DEBUG` (`0`) and `NENE_SESSION_SECURE` (`1`). If you set `NENE_APP_DEBUG=1` and forget `NENE_APP_ENV`, your "production" deploy will not have `Secure` cookies. The overlay `compose.prod.yaml` sets all three explicitly so this footgun is closed for the bundled deploy.
+**Important**: setting `NENE_APP_ENV=production` *alone* switches `NENE_APP_DEBUG` (`0`) and `NENE_SESSION_SECURE` (`1`) to their safe defaults. If you set `NENE_APP_DEBUG=1` and forget `NENE_APP_ENV`, your "production" deploy will not have `Secure` cookies. The overlay `compose.prod.yaml` sets all three explicitly, so the bundled deploy avoids this pitfall.
 
 ## Docker image surface
 
@@ -69,7 +69,7 @@ The image hardening drop-ins are always active (dev and prod), since they affect
 
 ## opcache
 
-The bundled image leaves PHP's opcache defaults (`opcache.validate_timestamps = On`), which stats every included file on every request. For a busy production deploy, set `opcache.validate_timestamps = 0` (or a longer `revalidate_freq`) and run `opcache_reset()` (or restart the container) on each deploy. Drop the value into `docker/php/conf.d/zz-nene.ini` or override via a deploy-time conf.d drop-in.
+The bundled image keeps PHP's opcache defaults (`opcache.validate_timestamps = On`), so PHP stats every included file on every request. For a busy production deploy, set `opcache.validate_timestamps = 0` (or a longer `revalidate_freq`) and run `opcache_reset()` (or restart the container) on each deploy. Drop the value into `docker/php/conf.d/zz-nene.ini` or override via a deploy-time conf.d drop-in.
 
 The framework does not ship this override itself because it makes the image less friendly for local development (template changes would not be picked up without a container restart).
 
@@ -81,9 +81,9 @@ By default, Monolog writes three rotating log files under `DIR_ROOT . 'log/'`:
 - `error-YYYY-MM-DD.log` — every unhandled `\Throwable` caught at the top level, with full exception detail. 60-day retention.
 - `debug.log` (rotated as `debug-YYYY-MM-DD.log`) — application-level info. 100-day retention.
 
-Rotation is *daily*. There is no in-day size cap.
+Rotation is *daily*. There is no size cap within a day.
 
-Override the path with `NENE_LOG_PATH` (#336) — for example a Docker named volume:
+Override the path with `NENE_LOG_PATH` (#336) — for example, to point it at a Docker named volume:
 
 ```yaml
 # compose.prod.yaml (sketch — adapt to your deploy)

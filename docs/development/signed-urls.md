@@ -6,7 +6,7 @@ Time-limited, tamper-evident access tokens embedded directly in URLs. Generated 
 
 | Use case | Typical TTL | Notes |
 |---|---|---|
-| File / invoice download links | 1 hour | Short-lived to reduce unauthorized forwarding |
+| File / invoice download links | 1 hour | Short-lived to limit the impact of unauthorized forwarding |
 | Email confirmation links | 24 hours | User must confirm before the link expires |
 | Password-reset links | 1 hour | Short window to minimize brute-force exposure |
 | Admin invitation links | 72 hours | Long enough for the recipient to act |
@@ -36,12 +36,12 @@ $url = $signer->sign('/download/invoice', ['id' => 42]);
 // → /download/invoice?expires=1716858000&id=42&signature=<64-char-hex>
 ```
 
-Parameters are sorted by key before signing so the signature is key-order-independent. The `signature` parameter is always appended last (after sorting) and is not part of the signed payload.
+Parameters are sorted by key before signing, so the signature does not depend on parameter order. The `signature` parameter is always appended last (after sorting) and is not part of the signed payload.
 
 ### `verify()`
 
 Returns `false` (never throws) if:
-- `expires` or `signature` parameters are missing.
+- The `expires` or `signature` parameter is missing.
 - `expires` is in the past.
 - The recomputed HMAC-SHA256 does not match (timing-safe `hash_equals` comparison).
 
@@ -112,7 +112,7 @@ public function getAction(): never
 
 ## Generating a secret
 
-Run once to generate a suitable secret (256-bit entropy):
+Run this once to generate a suitable secret (256-bit entropy):
 
 ```php
 $secret = \Nene\Kit\SignedUrl::generateSecret();

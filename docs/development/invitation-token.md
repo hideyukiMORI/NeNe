@@ -9,7 +9,7 @@ pending ──accept()──► accepted
 pending ──cancel()──► cancelled
 ```
 
-Once a token leaves `pending`, it is dead. No re-entry.
+Once a token leaves `pending`, it can no longer be used and cannot return to that state.
 
 ## Schema
 
@@ -32,9 +32,9 @@ CREATE INDEX idx_invitations_token ON invitations (token);
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `create(inviterId, email, ttlSeconds)` | `{token, id}` | Create invitation. Token is the 64-char hex to send by email. |
+| `create(inviterId, email, ttlSeconds)` | `{token, id}` | Create invitation. The token is the 64-char hex string to send by email. |
 | `accept(token)` | `array\|null` | Accept. Null = expired, already consumed, or not found. |
-| `cancel(token, inviterId)` | `bool` | Cancel. Owner-enforced. False = wrong owner, not pending, expired. |
+| `cancel(token, inviterId)` | `bool` | Cancel. Owner-enforced. False = wrong owner, not pending, expired, or not found. |
 | `find(token)` | `array\|null` | Look up an invitation by token. |
 
 ## Basic usage
@@ -78,7 +78,7 @@ An expired pending token should signal "too late" (410), not "already consumed" 
 
 ## Owner enforcement on cancel
 
-`cancel()` returns `false` for wrong-owner access — no 403 distinction is exposed at the helper layer. Callers should return 403 when they know the invitation exists but the actor is not the owner:
+`cancel()` returns `false` when the caller is not the owner — the helper does not distinguish this case from its other failures. Callers should return 403 when they know the invitation exists but the actor is not the owner:
 
 ```php
 $item = $inv->find($token);
@@ -101,4 +101,4 @@ InvitationToken::STATUS_CANCELLED // 'cancelled'
 
 ## Token entropy
 
-`bin2hex(random_bytes(32))` produces a 64-character hex string with 256 bits of entropy. Brute-forcing this is computationally infeasible. The `UNIQUE` constraint on `token` prevents collision at the DB layer.
+`bin2hex(random_bytes(32))` produces a 64-character hex string with 256 bits of entropy. Brute-forcing this is computationally infeasible. The `UNIQUE` constraint on `token` prevents collisions at the DB layer.

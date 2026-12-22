@@ -4,8 +4,8 @@ How to add request rate limiting to NeNe endpoints using the built-in `RateLimit
 
 ## Framework class: `RateLimiter`
 
-`Nene\Func\RateLimiter` and `Nene\Func\RedisRateLimiterStorage` are built-in.
-Add `predis/predis` to your project if not already present (it ships with NeNe).
+`Nene\Func\RateLimiter` and `Nene\Func\RedisRateLimiterStorage` are built in.
+Add `predis/predis` to your project if it is not already present (it ships with NeNe).
 
 ### Typical usage
 
@@ -75,7 +75,7 @@ public function indexPostRest(): array
 }
 ```
 
-If the limit is exceeded, `check()` terminates the request with a 429 JSON response before reaching your credential logic.
+If the limit is exceeded, `check()` terminates the request with a 429 JSON response before your credential logic runs.
 
 ## Rate limit key strategies
 
@@ -107,7 +107,7 @@ Namespace keys with `rate:` to distinguish them from session and feature-flag ke
 | `X-RateLimit-Remaining` | Remaining requests in the current window (0 if exceeded) |
 | `X-RateLimit-Reset` | Seconds until the window resets |
 
-On a 429 response, `Retry-After` is also set to the same TTL value so clients can back off correctly. No manual header management is required — `check()` handles all of this before throwing.
+On a 429 response, `Retry-After` is also set to the same value as `X-RateLimit-Reset` so that clients can back off correctly. No manual header management is required — `check()` handles all of this before throwing.
 
 ## Error code
 
@@ -127,7 +127,7 @@ $limiter = new \Nene\Func\RateLimiter($storage);
 | Limitation | Mitigation |
 |---|---|
 | Race on INCR + EXPIRE (two calls, not atomic) | Use a Lua script or Redis `SET key 0 EX <window> NX` for atomic initialization |
-| Fixed-window resets allow bursts at boundary | Use a sliding-window log (ZADD / ZREMRANGEBYSCORE) for strict rate control |
+| Fixed-window resets allow bursts at window boundaries | Use a sliding-window log (ZADD / ZREMRANGEBYSCORE) for strict rate control |
 | Coordination across multiple PHP workers | Redis handles this natively — all workers share the same counter |
 
 For most NeNe use cases (protecting login and registration endpoints on a single server), the simple INCR pattern is sufficient.

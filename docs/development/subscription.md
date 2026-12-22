@@ -33,7 +33,7 @@ CREATE INDEX idx_subscription_history_user ON subscription_history (user_id);
 | `changePlan(string $userId, string $plan): bool` | Change plan without touching status/expiry. |
 | `cancel(string $userId): bool` | Set status to `'cancelled'`. |
 | `renew(string $userId, ?int $expiresIn = null): bool` | Restore to `'active'` with new expiry. |
-| `isActive(string $userId): bool` | True if status is `'active'` and not past expires_at. |
+| `isActive(string $userId): bool` | True if status is `'active'` and expires_at has not passed. |
 | `currentPlan(string $userId): ?string` | Current plan name, or null if no subscription. |
 | `history(string $userId): array` | Plan change log, newest first. |
 
@@ -73,16 +73,16 @@ $sub->history('user:1');
 | Status | Meaning |
 | --- | --- |
 | `active` | Subscription is running. |
-| `cancelled` | User cancelled; may still be valid if expires_at is in the future. |
+| `cancelled` | User cancelled. `isActive()` returns `false` even if expires_at is in the future. |
 
-`isActive()` returns `false` when: no subscription, `status = 'cancelled'`, or `expires_at` is in the past.
+`isActive()` returns `false` when there is no subscription, when `status = 'cancelled'`, or when `expires_at` is in the past.
 
 ## Key design points
 
 - **One row per user**: `UNIQUE (user_id)` in `subscriptions`. `subscribe()` upserts.
 - **History table**: every plan/status change writes a history row with `action` and `plan`.
-- **`cancel()`**: idempotent guard — won't double-cancel (checks `status != 'cancelled'`).
-- **`renew()`**: works from any status — restores `active` and sets new expiry.
+- **`cancel()`**: idempotent — a guard (`status != 'cancelled'`) prevents double cancellation.
+- **`renew()`**: works from any status — restores `active` and sets a new expiry.
 - **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
 
 ## Test patterns

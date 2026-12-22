@@ -2,7 +2,7 @@
 
 When two users edit the same resource concurrently, the second write silently overwrites the first. This is the **lost-update problem**. Optimistic locking prevents it using HTTP conditional write semantics (ETag + If-Match).
 
-NeNe has no built-in `If-Match` helper. This guide shows how to implement it in a mapper and controller.
+NeNe's `OptimisticLock` helper (below) handles only the `ETag` / `If-Match` headers; the version check itself belongs in your mapper. This guide shows how to implement both in a mapper and controller.
 
 ## Framework helper: `OptimisticLock`
 
@@ -48,8 +48,8 @@ public function itemPutRest(): array
 
 1. **GET** returns the resource with an `ETag` header: `ETag: "v3"` (based on a `version` column).
 2. On **PUT/DELETE**, the client sends `If-Match: "v3"`.
-3. Server checks: if the stored version matches, apply the write and increment `version`. If not, return `412 Precondition Failed`.
-4. If `If-Match` is absent, return `428 Precondition Required`.
+3. The server checks the stored version. If it matches, the server applies the write and increments `version`. If not, it returns `412 Precondition Failed`.
+4. If `If-Match` is absent, the server returns `428 Precondition Required`.
 
 On 412, the client fetches the latest version and then retries.
 
@@ -109,7 +109,7 @@ public function updateIfVersion(int $id, string $title, string $body, int $expec
 }
 ```
 
-When `rowCount() === 0`, it means either the document does not exist or the version has advanced — the response is 412 either way.
+When `rowCount() === 0`, either the document does not exist or the version has advanced — the response is 412 either way.
 
 ## Controller
 

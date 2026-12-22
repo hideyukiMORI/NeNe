@@ -81,7 +81,7 @@ This prevents two workers from claiming the same job.
 
 ## Retry semantics
 
-`fail()` checks `attempts` vs `max_attempts`:
+`fail()` compares `attempts` with `max_attempts`:
 - If `attempts < max_attempts` → status reverts to `'pending'` (job is re-queued)
 - If `attempts >= max_attempts` → status set to `'failed'` (dead letter)
 

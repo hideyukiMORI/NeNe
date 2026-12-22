@@ -39,7 +39,7 @@ This is an application-layer session table, not a replacement for `$_SESSION`. N
 $token = bin2hex(random_bytes(32));
 ```
 
-Alternatively use a UUID if your stack already has a UUID library.
+Alternatively, use a UUID if your stack already has a UUID library.
 
 ## Mapper
 
@@ -158,7 +158,7 @@ public function loginPostRest(): array
 
 ## Controller: heartbeat
 
-Clients should call this endpoint periodically to update `last_seen_at` (e.g., every 5 minutes):
+Clients should call this endpoint periodically (e.g., every 5 minutes) to update `last_seen_at`:
 
 ```php
 // POST /usersession/heartbeat/token_{token}
@@ -200,16 +200,16 @@ $revokedCount = $stmt->rowCount(); // how many sessions were revoked
 
 ## Query parameter boolean coercion
 
-If filtering by `?active=true` (string), check the exact string value:
+If you filter by `?active=true` (a string), check for the exact string value:
 
 ```php
 $activeOnly = ($this->REQUEST->getParam('active', '') === 'true');
 ```
 
-`"1"`, `"yes"`, `"on"` do **not** match `=== 'true'`. Document the expected value explicitly in your API docs. There is no built-in query-parameter boolean coercion in NeNe.
+`"1"`, `"yes"`, and `"on"` do **not** match `=== 'true'`. Document the expected value explicitly in your API docs. There is no built-in query-parameter boolean coercion in NeNe.
 
 ## Related
 
 - `docs/development/agent-bearer-auth.md` — Bearer token auth (stateless; no session table needed)
-- `docs/development/idor-prevention.md` — ownership isolation (user can only see/revoke their own sessions)
+- `docs/development/idor-prevention.md` — ownership isolation (users can only see/revoke their own sessions)
 - `docs/development/temporal-data.md` — date-range queries

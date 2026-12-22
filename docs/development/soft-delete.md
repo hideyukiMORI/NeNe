@@ -1,6 +1,6 @@
 # Soft Delete (Logical Deletion) in NeNe
 
-NeNe supports soft-delete via `DataMapperBase`. When enabled, `DELETE` operations
+NeNe supports soft delete via `DataMapperBase`. When enabled, `DELETE` operations
 set a `deleted_at` timestamp instead of removing the row. Deleted rows can be
 restored, listed, or permanently purged.
 
@@ -79,6 +79,6 @@ $count = $this->noteMapper->purgeAll();
 ## Security note
 
 With a hand-rolled soft delete, a bug or typo in a WHERE clause can silently expose
-deleted data. The `SOFT_DELETE = true` default-exclude pattern ensures that
+deleted data. The default exclusion enabled by `SOFT_DELETE = true` ensures that
 deleted rows never appear in standard `find()` / `findALL()` results, reducing
 the blast radius of query mistakes (see NENE2 FT108 F-1).

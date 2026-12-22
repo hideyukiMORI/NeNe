@@ -116,7 +116,7 @@ WHERE (
 ) < :capacity
 ```
 
-Check `rowCount() === 1` after execution. If 0, capacity was already reached.
+Check `rowCount() === 1` after execution. If it is 0, capacity was already reached.
 
 ## Error codes
 
@@ -147,7 +147,7 @@ self::assertSame(409, $secondResponse->statusCode());
 self::assertSame('BOOKING-ALREADY-EXISTS', $secondResponse->json()['Data']['errorCode']);
 ```
 
-In real concurrency tests, use goroutines/threads or parallel curl. In sequential tests, verify the second attempt is rejected.
+For real concurrency tests, use parallel processes or parallel curl requests. In sequential tests, verify that the second attempt is rejected.
 
 ## Related
 

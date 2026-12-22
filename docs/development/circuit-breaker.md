@@ -4,7 +4,7 @@
 
 ## Problem
 
-Without protection, a slow or failing downstream service causes every request to block and fail at the network layer, consuming threads or file handles until the application itself degrades. A circuit breaker short-circuits those calls once failures accumulate, returning a fast error immediately and periodically probing for recovery.
+Without protection, a slow or failing downstream service causes every request to block and fail at the network layer, consuming threads or file handles until the application itself degrades. A circuit breaker short-circuits those calls once failures accumulate, returning an error immediately and periodically probing for recovery.
 
 ## States
 
@@ -46,7 +46,7 @@ CREATE TABLE circuit_breaker_states (
 | Method | Signature | Description |
 | --- | --- | --- |
 | `__construct` | `(string $name, ?PDO $db, int $failureThreshold, int $openSeconds, string $table)` | `$name` is the logical service name (primary key in the table). Defaults: `$db` = `PdoConnection::getInstance()`, `$failureThreshold` = 5, `$openSeconds` = 60, `$table` = `circuit_breaker_states`. |
-| `isAvailable` | `(?int $now = null): bool` | Returns `true` when a call should be attempted. Returns `false` when the circuit is OPEN and the cooldown has not elapsed. Side-effect: if the cooldown *has* elapsed, the circuit is transitioned to HALF-OPEN. |
+| `isAvailable` | `(?int $now = null): bool` | Returns `true` when a call should be attempted. Returns `false` when the circuit is OPEN and the cooldown has not elapsed. Side effect: if the cooldown *has* elapsed, the circuit is transitioned to HALF-OPEN. |
 | `recordSuccess` | `(): void` | Closes the circuit and resets the failure counter. Call after every successful downstream response. |
 | `recordFailure` | `(?int $now = null): void` | Increments the failure counter. Opens the circuit when the counter reaches `$failureThreshold`. The `$now` parameter is an injectable Unix timestamp (useful in tests). |
 | `getState` | `(): string` | Returns the current state constant: `CircuitBreaker::STATE_CLOSED`, `STATE_OPEN`, or `STATE_HALF_OPEN`. |
@@ -63,7 +63,7 @@ CircuitBreaker::STATE_HALF_OPEN // 'half_open'
 
 ## Usage Pattern
 
-Wrap every external call with the same try/catch pattern:
+Wrap every external call in the same try/catch pattern:
 
 ```php
 use Nene\Kit\CircuitBreaker;
@@ -120,7 +120,7 @@ public function resetAction(): void
 }
 ```
 
-Guard the endpoint with authentication and audit-log the action.
+Protect the endpoint with authentication and record the action in the audit log.
 
 ## Related
 

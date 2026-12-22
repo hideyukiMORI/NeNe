@@ -16,14 +16,14 @@ DB row:         "2026-11-01 05:30:00"   (UTC)
 
 ## IANA timezone validation
 
-**Do not rely on PHP's `DateTimeZone` constructor alone.** It silently accepts timezone abbreviations (`"EST"`, `"PST"`) that are not canonical IANA identifiers. The constructor does not throw an exception for them:
+**Do not rely on PHP's `DateTimeZone` constructor alone.** It silently accepts timezone abbreviations (`"EST"`, `"PST"`) that are not canonical IANA identifiers. It throws only for unknown names:
 
 ```php
 new DateTimeZone('EST');    // succeeds — no exception
 new DateTimeZone('Foobar'); // throws: Unknown or bad timezone
 ```
 
-But `"EST"` is not an IANA identifier — it is a legacy abbreviation. It is DST-unaware, fragile, and not in `DateTimeZone::listIdentifiers()`.
+But `"EST"` is not a canonical IANA identifier — it is a legacy abbreviation. It is DST-unaware, fragile, and not in `DateTimeZone::listIdentifiers()`.
 
 **Always validate with a membership check:**
 
@@ -68,7 +68,7 @@ function utcToLocal(string $utcDatetime, string $ianaTimezone): string
 
 ## Schema
 
-Store `started_at_utc` as a `DATETIME`-equivalent string (`YYYY-MM-DD HH:MM:SS`). Also store the original timezone name so it can be re-expressed later:
+Store `started_at_utc` as a `DATETIME`-equivalent string (`YYYY-MM-DD HH:MM:SS`). Also store the original timezone name so that the local time can be reconstructed later:
 
 ```php
 // class/xion/SchemaDefinition.php
@@ -148,11 +148,11 @@ When a clock falls back (e.g., `America/New_York` in November), the local time `
 - First occurrence: EDT (UTC-4) → 05:30 UTC
 - Second occurrence: EST (UTC-5) → 06:30 UTC
 
-PHP's `DateTimeImmutable` resolves ambiguous times to the **first occurrence** (the pre-transition offset). If your application requires disambiguation (e.g., flight scheduling), collect the UTC offset explicitly from the client instead of relying on timezone name + local time alone.
+PHP's `DateTimeImmutable` resolves ambiguous times to the **first occurrence** (the pre-transition offset). If your application requires disambiguation (e.g., flight scheduling), collect the UTC offset explicitly from the client instead of relying on the timezone name and local time alone.
 
 ### Non-existent times (clock springs forward)
 
-When a clock springs forward (e.g., `2026-03-08 02:30:00 America/New_York`), the local time does not exist — the clock jumps from 02:00 to 03:00. PHP silently adjusts to the nearest valid time. For user-facing input, validate that the resulting UTC → local round-trip equals the original input:
+When a clock springs forward, some local times do not exist (e.g., `2026-03-08 02:30:00 America/New_York`) — the clock jumps from 02:00 to 03:00. PHP silently adjusts to the nearest valid time. For user-facing input, validate that the local → UTC → local round trip reproduces the original input:
 
 ```php
 $reconstructed = utcToLocal(localToUtc($localDt, $tz), $tz);
@@ -180,7 +180,7 @@ if ($reconstructed !== $localDt) {
 | Validate input timezone | `in_array($tz, DateTimeZone::listIdentifiers(), true)` |
 | Convert local → UTC | `DateTimeImmutable($local, new DateTimeZone($tz))->setTimezone(UTC)` |
 | Display in local time | `setTimezone(new DateTimeZone($outputTz))->format(...)` |
-| DST ambiguous time | Document that PHP picks first occurrence; ask for explicit UTC offset for precision |
+| DST ambiguous time | Document that PHP picks the first occurrence; ask for an explicit UTC offset when precision matters |
 | DST gap (spring-forward) | Round-trip check: `utcToLocal(localToUtc(t, tz), tz) === t` |
 
 ## Related
