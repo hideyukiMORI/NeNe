@@ -9,7 +9,7 @@ Audience: anyone authoring an endpoint that receives a file. Trial sources: FT12
 | What | Where |
 | --- | --- |
 | Typed wrapper for one `$_FILES` entry | `Nene\Xion\UploadedFile` |
-| Fluent upload helper with direct HttpTermination | `Nene\Xion\FileUpload` |
+| Fluent upload helper that throws HttpTermination directly | `Nene\Xion\FileUpload` |
 | Read an uploaded file from the request | `Nene\Xion\Request::getFile(string $key): ?UploadedFile` |
 | Validate (size, mime) — `UploadedFile` style | `UploadedFile::validate(['maxBytes' => N, 'allowedMime' => [...]])` |
 | Validate (size, mime) — `FileUpload` style | `FileUpload::require()->validateSize(N)->validateMime([...])` |
@@ -131,7 +131,7 @@ class AttachmentController extends ControllerBase
 }
 ```
 
-`validate()` raises `DomainException` with the appropriate catalog code on failure; the top-level catch in `htdocs/index.php` turns that into the ADR-0003 JSON envelope automatically. Pre-validation, `getFile()` returns `null` when the form field is missing — surface that as `UPLOAD-FILE-REQUIRED` manually (the helper does not assume "missing field" means "client error" because some endpoints accept optional uploads).
+`validate()` raises `DomainException` with the appropriate catalog code on failure; the top-level catch in `htdocs/index.php` turns that into the ADR-0003 JSON envelope automatically. Before validation, `getFile()` returns `null` when the form field is missing — surface that as `UPLOAD-FILE-REQUIRED` manually (the helper does not assume "missing field" means "client error" because some endpoints accept optional uploads).
 
 The mime detection inside `UploadedFile` uses `finfo` on the moved tmp file. **The client-supplied `$_FILES['file']['type']` is ignored** — it is forgeable and must not be trusted.
 
@@ -159,7 +159,7 @@ public function itemGetRest(): array
 }
 ```
 
-`sendFile()` throws `HttpTermination` after building the response, so the `return $this->API_RESPONSE->...` line beneath it is unreachable (the function signature is annotated `never`). On a missing file it falls back to the framework's `notFound()` 404. Add `$downloadName` to switch from inline preview to `Content-Disposition: attachment` download.
+`sendFile()` throws `HttpTermination` after building the response, so a `return $this->API_RESPONSE->...` line placed beneath it would be unreachable (the function signature is annotated `never`). On a missing file it falls back to the framework's `notFound()` 404. Add `$downloadName` to switch from inline preview to `Content-Disposition: attachment` download.
 
 ## Storage convention
 
@@ -168,11 +168,11 @@ public function itemGetRest(): array
 - `data/uploads/<entity>/<id>.<ext>` — when the upload always attaches to a single entity row.
 - `data/uploads/<yyyy>/<mm>/<random>.<ext>` — for date-bucketed retention.
 
-`data/uploads/` is inside the project tree (and inside the Docker bind mount in dev). In production, mount a volume there or point a `NENE_UPLOAD_PATH` analogue at it (future work — see FT11 follow-ups for the path-override pattern with `NENE_LOG_PATH`).
+`data/uploads/` is inside the project tree (and inside the Docker bind mount in dev). In production, mount a volume there or point a future `NENE_UPLOAD_PATH`-style override at it (not yet implemented — see FT11 follow-ups for the path-override pattern with `NENE_LOG_PATH`).
 
 ## Size limits
 
-PHP defaults are `upload_max_filesize = 2M` / `post_max_size = 8M`. A 3 MB file silently 413's *before* the controller sees the request, with response shape outside ADR-0003. Override via env:
+PHP defaults are `upload_max_filesize = 2M` / `post_max_size = 8M`. A 3 MB file is silently rejected with a 413 *before* the controller sees the request, and the response does not follow the ADR-0003 shape. Override via env:
 
 ```yaml
 # compose.prod.yaml (or .env at the project root)

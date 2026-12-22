@@ -98,7 +98,7 @@ PaginationHelper::clamp(3, 100, 10);  // 3
 
 ### `window(int $currentPage, int $totalPages, int $window = 2): list<int>`
 
-Generates a list of page numbers for a paginator UI. Pages outside the window are replaced with `0` (render as `…`).
+Generates a list of page numbers for a paginator UI. The first and last pages are always included; each gap between them and the window is replaced with a single `0` (render as `…`).
 
 ```php
 PaginationHelper::window(5, 10, 2);

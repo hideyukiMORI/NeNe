@@ -230,7 +230,7 @@ The cache is regenerated on the next page request. Smarty also recompiles automa
 
 - The Apache document root is `htdocs/`.
 - `mod_rewrite` is enabled so `htdocs/.htaccess` can route URLs to `index.php`.
-- Composer dependencies are stored in a Docker named volume named `vendor`.
-- MySQL data is stored in a Docker named volume named `mysql-data`.
+- Composer dependencies are stored in a Docker named volume called `vendor`.
+- MySQL data is stored in a Docker named volume called `mysql-data`.
 - phpMyAdmin is a local development helper and should not be exposed from production deployments.
 - Generated files under `log/`, `view/compile/`, and SQLite database files are ignored by Git.

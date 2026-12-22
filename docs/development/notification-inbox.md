@@ -23,7 +23,7 @@ Use a nullable `read_at` timestamp instead of a boolean `is_read` column:
 
 | Pattern | Advantage |
 |---------|-----------|
-| `read_at DATETIME NULL` | Preserves *when* read. `WHERE read_at IS NULL` is indexable. |
+| `read_at DATETIME NULL` | Preserves *when* it was read. `WHERE read_at IS NULL` is indexable. |
 | `is_read TINYINT(1)` | Simpler but loses the timestamp. Needs a separate `read_at` column if the time ever matters. |
 
 ## API
@@ -33,7 +33,7 @@ Use a nullable `read_at` timestamp instead of a boolean `is_read` column:
 | `push(userId, type, title, body)` | `int` | Insert a notification. Returns new row ID. |
 | `list(userId, unreadOnly)` | `array[]` | Notifications newest-first (`ORDER BY id DESC`). |
 | `markRead(notificationId, userId)` | `bool` | Mark one as read. Idempotent; owner-enforced. |
-| `markAllRead(userId)` | `int` | Mark all unread. Returns count of rows marked. |
+| `markAllRead(userId)` | `int` | Mark all unread notifications as read. Returns count of rows marked. |
 | `unreadCount(userId)` | `int` | Count unread for badge display. |
 
 ## Basic usage

@@ -39,7 +39,7 @@ Anything that fails validation is silently replaced by a generated id. This bloc
 
 - Log poisoning (no newlines / control chars survive).
 - Unbounded length (no log-line bloat).
-- Header injection (no CR / LF / colon shenanigans).
+- Header injection (no CR / LF shenanigans).
 
 The strict policy is intentional. If your upstream proxy uses a different shape, override `NENE_REQUEST_ID_HEADER` (e.g. set it to your proxy's existing name) and ensure the proxy emits a valid value.
 
@@ -48,7 +48,7 @@ The strict policy is intentional. If your upstream proxy uses a different shape,
 | Variable | Default | Production-safe value | What it controls |
 | --- | --- | --- | --- |
 | `NENE_REQUEST_ID_HEADER` | `X-Request-ID` | `X-Request-ID` (or your proxy's name) | Header name read on inbound and emitted on outbound. Empty string disables outbound emission (logs still tag). |
-| `NENE_REQUEST_ID_TRUST_INBOUND` | `1` | `1` behind a trusted proxy; `0` when the public boundary is the app itself | Whether to honor an inbound header value. Generates fresh when `0`. |
+| `NENE_REQUEST_ID_TRUST_INBOUND` | `1` | `1` behind a trusted proxy; `0` when the public boundary is the app itself | Whether to honor an inbound header value. Generates a fresh ID when `0`. |
 
 ## Log format (structured / JSON logging)
 
@@ -147,7 +147,7 @@ ADR-0007 introduced the decoration boundary; FT15–FT20 validated it with four 
 
 | Concern | Likely env var(s) | Likely shape |
 | --- | --- | --- |
-| OpenTelemetry `traceparent` / `tracestate` | `NENE_OTEL_*` | Parse inbound `traceparent`, generate fresh when absent (same resolution shape as request-id). Plug into `headers()` and Monolog. |
+| OpenTelemetry `traceparent` / `tracestate` | `NENE_OTEL_*` | Parse inbound `traceparent`, generate a fresh one when absent (same resolution shape as request-id). Plug into `headers()` and Monolog. |
 | Audit fingerprint / actor hash | `NENE_AUDIT_*` | Per-request hash of `(user_id, ip, user-agent)`. Plug into Monolog processor for tamper-evident audit logs. |
 | Multi-metric Server-Timing (`db;dur=X`) | extend `ServerTiming` | Add `ServerTiming::addMetric(string $name, float $dur)` once a DB-layer hook surfaces the need. |
 

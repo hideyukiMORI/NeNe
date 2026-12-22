@@ -95,7 +95,7 @@ The first match wins. **There is no `Accept`-header content negotiation.** A req
 A consequence worth flagging:
 
 - **Do not define `{action}{Verb}Rest` and `{action}Action` for the same `action` on the same controller.** The HTML caller will receive JSON because the REST handler wins. If a single URL needs both shapes, split them — for example, `/notes/index` (HTML) and `/notes/list` (JSON) — or branch on `$this->method` inside `actionAction()` and emit JSON manually only for explicit API verbs.
-- The `*Rest` and `*Action` *can* coexist on the same controller for **different** actions (most controllers do this). The restriction is only per `action` name + verb.
+- `*Rest` and `*Action` methods *can* coexist on the same controller for **different** actions (most controllers do this). The restriction applies only to the same `action` name and verb.
 - Surveyed and confirmed in FT7 (`docs/field-trials/2026-05-field-trial-7.md` F-4): trying to mix shapes silently breaks the FT5 unauthenticated-HTML redirect because the REST handler is preferred and returns a JSON 401 envelope instead.
 
 The HTML controller review checklist (`docs/review/html-controller.md`) already encodes the recommendation; this section explains the underlying dispatcher rule so reviewers know what they are enforcing.
@@ -166,7 +166,7 @@ For junction tables:
 
 - Still inherit from `DataMapperBase` to keep PDO acquisition (`$this->DB`) and the logger (`$this->LOGGER`) consistent with the rest of the codebase.
 - Leave `KEY_SID` unset — do not invent a synthetic id just to satisfy the base class.
-- Do not use `find()` / `update()` / `delete()` from the base class; they assume single-column PK.
+- Do not use `find()` / `update()` / `delete()` from the base class; they assume a single-column PK.
 - Write the relation operations (find ids by left, replace tag set, clear all rows for one parent) as small raw prepared statements through `$this->execute($stmt)`.
 - Keep schema-level cascade behavior (`ON DELETE CASCADE` in MySQL / `FOREIGN KEY ... ON DELETE CASCADE` in SQLite) on the junction table so the relation rows disappear when either side is hard-deleted.
 - When the parent uses soft delete (`is_deleted = 1`), the cascade does not fire automatically; clear the junction rows explicitly inside the same `TransactionManager::run()` block as the parent's soft-delete write.
@@ -205,7 +205,7 @@ Do not create an alternate transaction helper for new features unless an Issue a
 
 A `TransactionManager::run()` callback that throws a plain `Throwable` rolls back the transaction, but the exception then escapes to `htdocs/index.php`'s catch-all and produces a plain-text 500 response. That is the wrong shape for domain-level failures such as "referenced row not found" or "duplicate name".
 
-For these cases, throw `Nene\Xion\DomainException` with a registered error code. The top-level handler in `htdocs/index.php` catches it and converts to the standard JSON failure envelope with the HTTP status declared in `config/error_codes.php`:
+For these cases, throw `Nene\Xion\DomainException` with a registered error code. The top-level handler in `htdocs/index.php` catches it and converts it to the standard JSON failure envelope with the HTTP status declared in `config/error_codes.php`:
 
 ```php
 use Nene\Xion\DomainException;
@@ -239,7 +239,7 @@ $raw = getenv('NENE_FOO');
 $value = $raw === false ? 'default' : (string)$raw;
 ```
 
-The footgun bit `RequestId::trustsInbound()` (FT15 F-1) — `NENE_REQUEST_ID_TRUST_INBOUND=0` was silently being treated as "trust = on". Existing helpers that use the `?:` idiom for env vars where `'0'` is not a meaningful value (`Mailer` DSN, `Log` file path, etc.) are dormant, but new helpers should follow the explicit pattern.
+The footgun bit `RequestId::trustsInbound()` (FT15 F-1) — `NENE_REQUEST_ID_TRUST_INBOUND=0` was silently being treated as "trust = on". Existing helpers that use the `?:` idiom for env vars where `'0'` is not a meaningful value (`Mailer` DSN, `Log` file path, etc.) are harmless in practice, but new helpers should follow the explicit pattern.
 
 ## Testing and Static Analysis
 

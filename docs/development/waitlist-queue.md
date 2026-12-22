@@ -194,7 +194,7 @@ class WaitlistMapper extends \Nene\Xion\DataMapperBase
 |---|---|
 | Position storage | Derived via COUNT — never stored. Avoids stale data on concurrent exits. |
 | Soft-status model | Rows are never deleted. `status IN ('waiting', 'served', 'left')` preserves history. |
-| Re-join after leaving | Not supported with soft-status + UNIQUE constraint. Remove the UNIQUE or add application-layer logic if re-join is required. |
+| Re-join after leaving | Not supported with soft-status + UNIQUE constraint. Remove the UNIQUE constraint or add application-layer logic if re-join is required. |
 | Position in list response | Assign sequentially in PHP after ORDER BY `joined_at ASC` — avoids N+1. |
 | Concurrent advance | `FOR UPDATE` (MySQL) or `BEGIN EXCLUSIVE` (SQLite) prevents two `advance` calls serving the same entry. |
 | Empty queue | `advance` returns `null` → 404, not 409. There is nothing wrong with the request; the queue is just empty. |

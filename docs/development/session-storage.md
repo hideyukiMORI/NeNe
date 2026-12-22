@@ -54,7 +54,7 @@ The app reads `NENE_SESSION_DSN` at startup. No code change is required.
 - Empty string → returns `null` → PHP file sessions (no-op).
 - `redis://...` → returns `Nene\Xion\RedisSessionHandler` → registered via `session_set_save_handler($handler, true)`.
 
-Session data is stored under the Redis key `sess_{phpSessionId}` with a TTL equal to `session.gc_maxlifetime` (PHP default 1440 seconds). Active sessions refresh their TTL on every request write. PHP's garbage collection probability (`session.gc_probability`) still fires `gc()` calls, but the handler treats them as no-ops because Redis expires keys natively.
+Session data is stored under the Redis key `sess_{phpSessionId}` with a TTL equal to `session.gc_maxlifetime` (PHP default 1440 seconds). Active sessions refresh their TTL every time a request writes the session. PHP's garbage collection probability (`session.gc_probability`) still fires `gc()` calls, but the handler treats them as no-ops because Redis expires keys natively.
 
 ## PHP client: predis/predis vs ext-redis
 

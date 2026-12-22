@@ -1,6 +1,6 @@
 # Geo Helper
 
-`Nene\Func\GeoHelper` — geographic distance calculation and bounding box using the Haversine formula.
+`Nene\Func\GeoHelper` — geographic distance calculation using the Haversine formula, plus bounding box computation.
 
 ## API
 

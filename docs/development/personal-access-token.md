@@ -88,8 +88,8 @@ Abilities are stored as JSON array text or the literal `'*'` wildcard:
 - **Hash storage**: SHA-256 of raw token; raw token shown once at creation.
 - **Prefix lookup**: first 16 chars stored for O(1) indexed lookup before hash comparison.
 - **last_used_at**: updated within the same `authenticate()` call, not a separate explicit call.
-- **token_hash never exposed**: neither `authenticate()` nor `list()` include `token_hash` in results.
-- **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
+- **token_hash never exposed**: neither `authenticate()` nor `list()` includes `token_hash` in results.
+- **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.
 
 ## Test patterns
 

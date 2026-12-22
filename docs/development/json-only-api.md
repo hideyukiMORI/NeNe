@@ -10,7 +10,7 @@ NeNe does not implement `Accept` header content negotiation. All responses are a
 Content-Type: application/json; charset=utf-8
 ```
 
-Regardless of what `Accept` the client sends:
+Regardless of which `Accept` header the client sends:
 
 | Client `Accept` header | Response `Content-Type` |
 |---|---|
@@ -79,7 +79,7 @@ Not as escaped sequences:
 
 ## 405 Method Not Allowed
 
-When a route path exists but the HTTP method is not registered, NeNe returns 405. When neither path nor method matches, it returns 404.
+When a route path exists but the HTTP method is not registered, NeNe returns 405. When no route matches the path, it returns 404.
 
 ```
 GET /todo/index     → 200 (route exists, correct method)

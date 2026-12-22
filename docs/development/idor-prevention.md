@@ -8,7 +8,7 @@ NeNe provides no automatic ownership guard — every controller that serves owne
 
 **Every query that returns an owned resource must scope by both `id` AND `owner_id`.**
 
-Never fetch by id alone and check ownership after:
+Never fetch by id alone and check ownership afterward:
 
 ```php
 // WRONG — information leakage: tells attacker "this id exists"
@@ -129,7 +129,7 @@ Return **404**, not 403, when the resource exists but belongs to another user.
 - **403**: confirms the resource exists and the current user lacks permission — tells an attacker which ids are valid.
 - **404**: indistinguishable from "id never existed" — no information leakage.
 
-This is the RFC 9110 §15.5.4 intent: `403 Forbidden` is appropriate when the identity is known and the server chooses not to reveal further detail is impossible. For ownership isolation, `404` is the universally accepted standard (GitHub, Stripe, Google APIs all do this).
+This follows the intent of RFC 9110 §15.5.4: a server that wants to hide the existence of a forbidden resource may respond with 404 instead of `403 Forbidden`. For ownership isolation, `404` is the universally accepted standard (GitHub, Stripe, Google APIs all do this).
 
 ## Schema considerations
 
@@ -169,7 +169,7 @@ Every owned-resource endpoint needs at least these three test cases:
 2. **Other user's resource** — returns 404, not 403.
 3. **Non-existent id** — returns 404 (same response, same status).
 
-If the happy-path and the cross-user test return the same 404 and are indistinguishable, the ownership is correctly implemented.
+If the cross-user test and the non-existent-id test return the same 404 and are indistinguishable, ownership is correctly implemented.
 
 ```php
 public function testGetNoteReturns404ForAnotherUsersNote(): void

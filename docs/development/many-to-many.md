@@ -118,7 +118,7 @@ public function findWithGroups(int $contactId, int $ownerId): ?array
 
 ## Mapper: filter contacts by group membership
 
-Use an `EXISTS` subquery instead of a JOIN. A JOIN with a join table returns one row per membership — if a contact is in 3 groups and you filter by one group, a JOIN still returns 1 row (correct), but if you filter by multiple groups simultaneously the JOIN requires `HAVING COUNT(DISTINCT group_id) = N` to avoid false positives. EXISTS is semantically cleaner:
+Use an `EXISTS` subquery instead of a JOIN. A JOIN with a join table returns one row per matching membership: if a contact is in 3 groups and you filter by one group, a JOIN still returns 1 row (correct), but if you filter by multiple groups simultaneously, the JOIN requires `HAVING COUNT(DISTINCT group_id) = N` to avoid false positives. EXISTS is semantically cleaner:
 
 ```php
 public function findByGroup(int $ownerId, int $groupId): array
@@ -174,9 +174,9 @@ public function deleteWithMemberships(int $contactId, int $ownerId): bool
 
 SQLite's `LIKE` is case-insensitive for ASCII by default. Searching for `q=Bob` matches both `Bob Smith` (name) and `bob@example.com` (email). This can cause unexpected cross-row matches in tests.
 
-MySQL's `LIKE` is also case-insensitive by default on `utf8mb4_general_ci`. Use `LOWER(column) LIKE LOWER(:q)` for explicit case-insensitive behavior, or use the collation that matches your needs.
+MySQL's `LIKE` is also case-insensitive under collations such as `utf8mb4_general_ci`. Use `LOWER(column) LIKE LOWER(:q)` for explicit case-insensitive behavior, or use the collation that matches your needs.
 
-In tests: ensure each row has distinct enough test data that a search for one row's term does not accidentally match another.
+In tests: give each row test data distinct enough that a search for one row's term does not accidentally match another.
 
 ## Error codes
 

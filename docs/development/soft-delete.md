@@ -78,7 +78,7 @@ $count = $this->noteMapper->purgeAll();
 
 ## Security note
 
-Without soft delete, a bug or typo in a WHERE clause can silently expose
+With a hand-rolled soft delete, a bug or typo in a WHERE clause can silently expose
 deleted data. The `SOFT_DELETE = true` default-exclude pattern ensures that
 deleted rows never appear in standard `find()` / `findALL()` results, reducing
 the blast radius of query mistakes (see NENE2 FT108 F-1).

@@ -30,7 +30,7 @@ composer setup
 
 The script is **idempotent** — running it again on an installed database is a no-op (CREATE TABLE IF NOT EXISTS + INSERT WHERE NOT EXISTS). It also prints a final health summary (`Health: API=OK DB=OK Schema=OK`) so deployment scripts can grep for the result.
 
-For `--yes` + bad DB credentials, the script exits non-zero with a clear error (e.g. `Database setup failed: SQLSTATE[HY000] [2002] php_network_getaddresses: getaddrinfo for ... failed`).
+If you pass `--yes` and the DB credentials are wrong, the script exits non-zero with a clear error (e.g. `Database setup failed: SQLSTATE[HY000] [2002] php_network_getaddresses: getaddrinfo for ... failed`).
 
 ## `cli/initSQLite.php` (legacy)
 
@@ -60,7 +60,7 @@ If you do invoke `cli/initSQLite.php` directly, the `--yes` and `--help` flags w
 
 ## Schema source-of-truth (three sites)
 
-Both scripts pull from independent copies of the CREATE TABLE statements:
+The CREATE TABLE statements exist in three independent copies:
 
 - `docker/mysql/init/001_schema.sql` — MySQL container's first-boot init.
 - `cli/initSQLite.php` — embedded SQLite DDL (legacy path).

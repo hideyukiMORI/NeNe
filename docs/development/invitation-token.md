@@ -78,7 +78,7 @@ An expired pending token should signal "too late" (410), not "already consumed" 
 
 ## Owner enforcement on cancel
 
-`cancel()` returns `false` for wrong-owner access — no 403 distinction is exposed at the helper layer. Callers should return 403 when they know the inviter exists but the actor is not the owner:
+`cancel()` returns `false` for wrong-owner access — no 403 distinction is exposed at the helper layer. Callers should return 403 when they know the invitation exists but the actor is not the owner:
 
 ```php
 $item = $inv->find($token);

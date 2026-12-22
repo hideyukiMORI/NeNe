@@ -6,7 +6,7 @@
 
 | Method | Description |
 |--------|-------------|
-| `isEnabled(string $flag, ?int $userId): bool` | Evaluate flag for optional user context |
+| `isEnabled(string $flag, ?int $userId): bool` | Evaluate a flag with an optional user context |
 
 ### Priority chain
 
@@ -142,7 +142,7 @@ Expose flag management only to admins:
 
 ## Upsert pattern for overrides
 
-Setting a per-user override is an upsert: insert if not exists, update if it does:
+Setting a per-user override is an upsert: insert the row if it does not exist, update it if it does:
 
 ```php
 public function upsertOverride(string $flagName, int $userId, bool $isEnabled): void

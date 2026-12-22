@@ -200,7 +200,7 @@ Form template (`view/source/note/new.tpl`):
 
 Two cautions worth knowing up front:
 
-- `actionAction()` is invoked for **any** HTTP method when no method-specific REST handler exists. If you write a `createAction()` reachable at `GET /note/create`, the action runs on GET too — guard with `$this->method !== 'POST'` before performing any side effect, or use the `indexAction` + internal dispatch shape shown above so write logic lives next to a 'POST' branch.
+- `actionAction()` is invoked for **any** HTTP method when no method-specific REST handler exists. If you write a `createAction()`, it is reachable at `GET /note/create` and runs on GET too — guard with `$this->method !== 'POST'` before performing any side effect, or use the `indexAction` + internal dispatch shape shown above so write logic lives next to a 'POST' branch.
 - CSRF checking is only enforced by the framework for REST mode (`indexPostRest`, etc.) when the user is logged in. HTML actions reached as `actionAction` skip the framework's CSRF gate by design — for authenticated state-changing forms see "Protect an Authenticated Form" below.
 
 ## Protect an Authenticated Form
@@ -336,7 +336,7 @@ POST /article/index     -> ArticleController::indexPostRest()
 GET  /article/item/id_1 -> ArticleController::itemGetRest()
 ```
 
-State-changing REST requests such as `POST`, `PUT`, `PATCH`, and `DELETE` require a valid login session and `X-CSRF-Token` when the user is logged in. `/session/login` returns the token as `Data.csrfToken`.
+State-changing REST requests such as `POST`, `PUT`, `PATCH`, and `DELETE` require a valid login session by default, and an `X-CSRF-Token` header when the user is logged in. `/session/login` returns the token as `Data.csrfToken`.
 
 ### Normalize the row before returning
 
@@ -666,7 +666,7 @@ Authentication-related statuses:
 
 For state-changing REST endpoints:
 
-1. Login with `POST /session/login`.
+1. Log in with `POST /session/login`.
 2. Read `Data.csrfToken`.
 3. Send `X-CSRF-Token` with `POST`, `PUT`, `PATCH`, or `DELETE`.
 
@@ -674,7 +674,7 @@ External clients (curl, fetch, custom SDK) also need to manage the `PHPSESSID` c
 
 ### Add an HTML Login Form
 
-The bundled `SessionController` is REST-only — it handles `POST /session/login` as JSON in / JSON out. For a server-rendered application with a user-facing login page, create your own controller with HTML actions and reuse the framework's `AuthSession` directly. The `login()` accepts the row returned by `UserMapper::findByCredentials($userId, $userPass)`, so the controller stays short:
+The bundled `SessionController` is REST-only — it handles `POST /session/login` as JSON in / JSON out. For a server-rendered application with a user-facing login page, create your own controller with HTML actions and reuse the framework's `AuthSession` directly. Its `login()` method accepts the row returned by `UserMapper::findByCredentials($userId, $userPass)`, so the controller stays short:
 
 ```php
 <?php
@@ -932,4 +932,4 @@ Before opening a PR:
 - Run `composer analyze`.
 - Run `NENE_HTTP_BASE_URL=http://localhost:8080 composer test:http` when HTTP behavior changes.
 
-Keep each PR focused. A page, an API endpoint, and a schema change can be together when they are one feature, but unrelated cleanup should be separate.
+Keep each PR focused. A page, an API endpoint, and a schema change can go together when they are one feature, but unrelated cleanup should be separate.

@@ -6,11 +6,11 @@ The project started from an older, intentionally small PHP framework style. Its 
 
 NeNe is for developers who are comfortable with older convention-based PHP frameworks and want a codebase they can read from end to end. It keeps the familiar "URL segment -> controller -> action" flow while modernizing the boundaries around it.
 
-NeNe is also a good fit for AI-assisted development because its existing conventions are visible and predictable. That does not mean promising that every generated change is automatically good. It means keeping the framework small, explicit, documented, and testable enough that code written by a human or assisted by an AI agent can be reviewed by a human without first decoding a large amount of framework magic.
+NeNe is also a good fit for AI-assisted development because its existing conventions are visible and predictable. This is not a promise that every generated change is automatically good. It means keeping the framework small, explicit, documented, and testable enough that code written by a human or assisted by an AI agent can be reviewed by a human without first decoding a large amount of framework magic.
 
 The project should remain small and understandable. New work should improve maintainability, security, and standards compatibility without turning NeNe into a large full-stack framework.
 
-For small services, the desired experience is a short path from `git clone` to local verification, then to a simple deployable shape: Docker for local work, traditional Apache/PHP documentation for server install, explicit database setup, OpenAPI where public APIs exist, and focused tests around behavior that matters.
+For small services, the desired experience is a short path from `git clone` to local verification, then to a simple deployable shape: Docker for local work, traditional Apache/PHP documentation for server installation, explicit database setup, OpenAPI where public APIs exist, and focused tests around behavior that matters.
 
 ## Renovation Philosophy
 
@@ -76,7 +76,7 @@ Do not treat legacy style as a defect by itself. In NeNe, some legacy shape is i
 
 NeNe keeps framework core and the bundled sample/application code in the same repository, but they have different responsibilities:
 
-- `class/xion/` (`Nene\Xion`) is framework core. It contains dispatching, controller base behavior, request/session helpers, response helpers, database base classes, logging, and transaction boundaries. Kept small (~55 classes) so it can be read end-to-end.
+- `class/xion/` (`Nene\Xion`) is framework core. It contains dispatching, controller base behavior, request/session helpers, response helpers, database base classes, logging, and transaction boundaries. It is kept small (~55 classes) so it can be read end-to-end.
 - `class/kit/` (`Nene\Kit`) is an opt-in helper catalogue: ~255 small, single-purpose, DB-backed feature building blocks (commerce, content, analytics, notifications, …) produced by the field-trial loop. None is required for the framework to boot — see ADR-0014 for the core-vs-helper boundary and the "boot test". New helpers scaffold here via `composer make:kit`.
 - `class/controller/`, `class/db/`, `class/model/`, and `class/func/` are the current sample/application-side namespaces. The bundled TODO, session, health, and documentation pages live here to show how a small NeNe service is built.
 - `view/source/`, `htdocs/css/`, and `htdocs/js/` are application-facing presentation assets discovered by convention.

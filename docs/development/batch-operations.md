@@ -120,7 +120,7 @@ if (count($items) > self::MAX_ITEMS) {
 
 ## Related
 
-- `class/kit/BatchResult.php` — the value object implemented in this feature trial.
+- `class/kit/BatchResult.php` — the value object implemented in this field trial.
 - `tests/Unit/Kit/BatchResultTest.php` — unit test suite (15 tests).
 - `config/error_codes.php` — `BATCH-TOO-LARGE` and `BATCH-ITEM-FAILED` entries.
 - `docs/development/error-codes.md` — error code catalog.

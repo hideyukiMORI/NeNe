@@ -2,7 +2,7 @@
 
 How NeNe shapes error responses across the REST and HTML paths. Pair with `docs/development/error-codes.md` (the envelope catalog) — this document explains what the user *sees* on each side.
 
-Audience: anyone writing a controller, contributor wiring a new error class, or a reviewer auditing a security-sensitive page. Trial source: FT7 (`docs/field-trials/2026-05-field-trial-7.md`).
+Audience: anyone writing a controller, a contributor wiring a new error class, or a reviewer auditing a security-sensitive page. Trial source: FT7 (`docs/field-trials/2026-05-field-trial-7.md`).
 
 ## REST vs HTML response shape, at a glance
 
@@ -28,7 +28,7 @@ The full envelope catalog lives in `docs/development/error-codes.md` and the run
 - A JSON-preferring request (`application/json` or `application/*` with `q` outranking `text/html`) gets the `NOT-FOUND` JSON envelope.
 - Everything else (no `Accept`, `text/html`, generic wildcard) gets the static `404.html` page at the project root.
 
-`404.html` is not a Smarty template — replace the file to rebrand. The dispatcher itself does not distinguish between "controller class doesn't exist" and "controller exists but no method matches"; both surface as a single 404 shape on each side. If you need finer granularity inside a controller, throw `notFound()` (which reuses the same `404.html` plus 404 status).
+`404.html` is not a Smarty template — replace the file to rebrand. The dispatcher itself does not distinguish between "controller class doesn't exist" and "controller exists but no method matches"; both surface as a single 404 shape on each side. If you need finer granularity inside a controller, call `notFound()` (which reuses the same `404.html` plus 404 status).
 
 ## 500 — unhandled `\Throwable`
 

@@ -2,7 +2,7 @@
 
 `Nene\Kit\PointLedger` — append-only point / loyalty system with negative-balance prevention.
 
-Points are stored as signed `delta` entries. The balance is the sum of all deltas. The ledger is never modified — only appended.
+Points are stored as signed `delta` entries. The balance is the sum of all deltas. Existing ledger entries are never modified — new ones are only appended.
 
 ## Schema
 
@@ -70,7 +70,7 @@ This prevents concurrent spends from overdrawing in single-DB deployments. For h
 
 ## Append-only design
 
-The ledger table is **never updated or deleted** — only appended. This gives you:
+The ledger table is **never updated or deleted** — only appended to. This gives you:
 
 - Full audit trail of all transactions
 - Easy point history for users
@@ -82,7 +82,7 @@ The ledger table is **never updated or deleted** — only appended. This gives y
 - **`COALESCE(SUM, 0)`**: balance returns 0 for users with no entries.
 - **`history()` limit**: clamped to 1–100 to prevent runaway queries.
 - **User isolation**: all queries scoped by `user_id`.
-- **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
+- **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.
 
 ## Test patterns
 
