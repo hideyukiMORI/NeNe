@@ -4,6 +4,8 @@ This file summarizes short-term work for humans and AI agents. GitHub Issues rem
 
 ## Active
 
+- **Docs review items** — [#811](https://github.com/hideyukiMORI/NeNe/issues/811): 17 statements in the English manual flagged during proofreading as needing a check against the code. Not changed automatically.
+
 No open Issues. Promotion articles (#178 Qiita / #179 DEV Community / #180 Reddit・HN) are closed — outreach is managed in a separate repository.
 
 The Phase 6 (reviewable small-service delivery) and Phase 7 (field trials) loops have been running continuously. As of 2026-05-29: all non-promotion Issues are closed; FT1–FT316 are complete (FT36 deferred as ADR-class; FT112 closed as conflicting with FT61); ADR-0001–0014 are in place. The Xion helper wave is ongoing — see **Field Trials** for the full log and **Backlog Candidates** for trigger-based future work.
