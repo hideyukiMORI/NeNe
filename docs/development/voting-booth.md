@@ -28,7 +28,7 @@ CREATE TABLE votes (
 CREATE INDEX idx_votes_target ON votes (target_id);
 ```
 
-`UNIQUE (target_id, user_id)` enforces one-vote-per-user at the DB level as a second safeguard.
+`UNIQUE (target_id, user_id)` enforces one vote per user per target at the DB level as a second safeguard.
 
 ## API
 
@@ -79,7 +79,7 @@ $booth->cast('answer:99', 'user:2', 'down');
 
 ## Security note
 
-`cast()` does not enforce that `$userId` belongs to the authenticated user. Bind the user ID from the JWT claims or session to prevent impersonation:
+`cast()` does not verify that `$userId` belongs to the authenticated user. Take the user ID from the JWT claims or session to prevent impersonation:
 
 ```php
 $claims = $jwt->require(); // from JwtCodec

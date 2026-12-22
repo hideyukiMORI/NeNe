@@ -17,7 +17,7 @@ NENE_SESSION_DSN=
 
 ## Redis sessions
 
-Set `NENE_SESSION_DSN` to a Redis DSN and NeNe wires `Nene\Xion\RedisSessionHandler` before `session_start()`:
+Set `NENE_SESSION_DSN` to a Redis DSN and NeNe registers `Nene\Xion\RedisSessionHandler` before `session_start()`:
 
 ```sh
 NENE_SESSION_DSN=redis://redis:6379       # default DB (0)
@@ -29,7 +29,7 @@ NENE_SESSION_DSN=redis://myhost:6380/2    # custom host, port, DB
 
 `compose.yaml` ships a `redis:7-alpine` service and sets `NENE_SESSION_DSN=redis://redis:6379` by default. Redis starts automatically alongside MySQL; no extra steps are needed after `docker compose up -d app`.
 
-To revert to file sessions in Docker, override in your `.env`:
+To revert to file sessions in Docker, override the variable in your `.env`:
 
 ```sh
 NENE_SESSION_DSN=
@@ -54,16 +54,16 @@ The app reads `NENE_SESSION_DSN` at startup. No code change is required.
 - Empty string → returns `null` → PHP file sessions (no-op).
 - `redis://...` → returns `Nene\Xion\RedisSessionHandler` → registered via `session_set_save_handler($handler, true)`.
 
-Session data is stored under the Redis key `sess_{phpSessionId}` with a TTL equal to `session.gc_maxlifetime` (PHP default 1440 seconds). Active sessions refresh their TTL every time a request writes the session. PHP's garbage collection probability (`session.gc_probability`) still fires `gc()` calls, but the handler treats them as no-ops because Redis expires keys natively.
+Session data is stored under the Redis key `sess_{phpSessionId}` with a TTL equal to `session.gc_maxlifetime` (PHP default 1440 seconds). Active sessions refresh their TTL every time a request writes the session. PHP's probabilistic garbage collection (`session.gc_probability`) still triggers `gc()` calls, but the handler treats them as no-ops because Redis expires keys natively.
 
 ## PHP client: predis/predis vs ext-redis
 
-NeNe ships with `predis/predis` (pure PHP). This choice avoids a Dockerfile change and works identically in development. Drawbacks:
+NeNe ships with `predis/predis` (pure PHP). This choice avoids a Dockerfile change and works identically to `ext-redis` for development use. Drawbacks:
 
 - Adds ~500 KB to vendor.
-- ~1–2 ms per session command (acceptable for session workloads).
+- Adds ~1–2 ms per session command (acceptable for session workloads).
 
-If you need `ext-redis` (faster, cluster-mode support), you can:
+If you need `ext-redis` (faster, with cluster-mode support), you can:
 
 1. Add `RUN pecl install redis && docker-php-ext-enable redis` to the `Dockerfile`.
 2. Implement your own handler using the `ext-redis` API and register it via `session_set_save_handler()` before `session_start()`.

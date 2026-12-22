@@ -4,13 +4,13 @@ NeNe is a JSON-first framework. This page documents the concrete behavior of NeN
 
 ## Response: always JSON (no content negotiation)
 
-NeNe does not implement `Accept` header content negotiation. All responses are always:
+NeNe does not implement `Accept` header content negotiation. Every response is sent with this header:
 
 ```
 Content-Type: application/json; charset=utf-8
 ```
 
-Regardless of which `Accept` header the client sends:
+This holds regardless of which `Accept` header the client sends:
 
 | Client `Accept` header | Response `Content-Type` |
 |---|---|
@@ -24,7 +24,7 @@ NeNe does **not** return `406 Not Acceptable` — even if the client's `Accept` 
 
 ## Request body: JSON required for POST/PUT/PATCH
 
-NeNe reads request bodies using `JsonResponder`, which calls `json_decode()` on the raw request body. It does **not** check the inbound `Content-Type` header — it tries to parse as JSON unconditionally.
+NeNe reads request bodies using `JsonResponder`, which calls `json_decode()` on the raw request body. It does **not** check the inbound `Content-Type` header — it unconditionally tries to parse the body as JSON.
 
 | Request scenario | Result |
 |---|---|
@@ -32,10 +32,10 @@ NeNe reads request bodies using `JsonResponder`, which calls `json_decode()` on 
 | No `Content-Type` header + valid JSON body | ✅ parsed correctly (liberal input) |
 | `Content-Type: application/x-www-form-urlencoded` + form body | ❌ 400 (JSON parse failure) |
 | `Content-Type: application/json` + empty body | ⚠️ depends — `null` from `json_decode('')` |
-| Empty body, no content-type | ⚠️ `json_decode('')` returns `null` |
+| Empty body, no `Content-Type` header | ⚠️ `json_decode('')` returns `null` |
 
 **Practical rules for API clients:**
-- Always send `Content-Type: application/json` (habit/documentation value — NeNe does not enforce it, but clients should).
+- Always send `Content-Type: application/json` (NeNe does not enforce it, but it is good practice and documents intent).
 - Send a valid JSON object `{}` for requests with no fields (not an empty body, and not `[]`).
 
 ## `json_encode([])` pitfall for tests
@@ -75,7 +75,7 @@ Not as escaped sequences:
 { "name": "田中 太郎", "emoji": "🎉" }
 ```
 
-> **Exception:** `View::encodeScriptJson()` — used for JSON embedded in HTML `<script>` tags — intentionally keeps `JSON_HEX_TAG` and similar flags and does **not** apply `JSON_UNESCAPED_UNICODE`. HTML context requires XSS-safe escaping.
+> **Exception:** `View::encodeScriptJson()` — used for JSON embedded in HTML `<script>` tags — intentionally keeps `JSON_HEX_TAG` and similar flags and does **not** apply `JSON_UNESCAPED_UNICODE`. The HTML context requires XSS-safe escaping.
 
 ## 405 Method Not Allowed
 

@@ -25,7 +25,7 @@ How to implement one-time invitation codes: generate, claim (with expiry), and r
 ],
 ```
 
-Valid `status` values: `pending` → `claimed` or `revoked`. Only `pending` codes can be claimed or revoked.
+Valid `status` transitions: `pending` → `claimed` or `revoked`. Only `pending` codes can be claimed or revoked.
 
 ## Code generation
 
@@ -179,7 +179,7 @@ public function revokeDeleteRest(string $code): array
 
 - **Return 404, not 403, when an issuer tries to revoke someone else's code.** Returning 403 confirms the code exists and belongs to a different issuer — an information leak.
 - **The `WHERE code = :code AND status = :pending` guard in the UPDATE** prevents a race condition where two simultaneous claims could both succeed (each checks status before the other updates it). Only the first UPDATE can match; the second affects 0 rows.
-- **Never expose the `claimed_by` user ID in responses to non-issuers.** Claiming proves the code is valid; who claimed it is the issuer's business only.
+- **Never expose the `claimed_by` user ID in responses to non-issuers.** Claiming proves the code is valid; who claimed it concerns only the issuer.
 - **Set a short expiry for registration invitations.** 24–72 hours is typical. A null `expires_at` is appropriate only for special cases (admin-issued permanent access, beta testers).
 
 ## Expiry format

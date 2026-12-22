@@ -7,9 +7,9 @@ NeNe can run locally with Docker Compose.
 - Docker
 - Docker Compose v2
 
-The application container uses PHP 8.4 as the Docker development target.
+The application container uses PHP 8.4, the current development target.
 
-The image installs `pdo_mysql`, `pdo_sqlite`, and **`intl`**. The `intl` extension matches the bare-metal requirement documented in the root README—dev dependencies such as Symfony String expect it during Composer bootstrap.
+The image installs `pdo_mysql`, `pdo_sqlite`, and **`intl`**. The `intl` extension matches the bare-metal requirement documented in the root README — dev dependencies such as Symfony String expect it during Composer bootstrap.
 
 ## Start
 
@@ -86,11 +86,11 @@ Override the unauthenticated redirect target if your app has a custom login page
 NENE_LOGOUT_URI=/auth/login docker compose up --build
 ```
 
-`LOGOUT_URI` is used by `ControllerBase::sessionCheck()` when an unauthenticated visitor hits an HTML page that requires login. The default `/` sends them to the site root; set this to your login URL (e.g. `/auth/login`) so they land on a useful page instead of the index splash.
+`LOGOUT_URI` is used by `ControllerBase::sessionCheck()` when an unauthenticated visitor hits an HTML page that requires login. The default `/` sends them to the site root; set this to your login URL (e.g. `/auth/login`) so they land on a useful page instead of the index page.
 
 ## Session Cookie Settings
 
-The app explicitly configures PHP session Cookie attributes before `session_start()`:
+The app explicitly configures PHP session cookie attributes before `session_start()`:
 
 ```text
 HttpOnly: enabled
@@ -105,7 +105,7 @@ For production behind HTTPS, set:
 NENE_APP_ENV=production NENE_APP_DEBUG=0 NENE_SESSION_SECURE=1 docker compose up --build
 ```
 
-`Secure` is not enabled by default in local Docker because the sample app is served over plain `http://localhost:8080/`. Enabling it on plain HTTP prevents browsers from sending the session Cookie.
+`Secure` is not enabled by default in local Docker because the sample app is served over plain `http://localhost:8080/`. Enabling it on plain HTTP prevents browsers from sending the session cookie.
 
 ## MySQL Development Database
 
@@ -193,7 +193,7 @@ NeNe initializes the sample database through **three** independent code paths:
 
 These three sites **do not share a source of truth**. Nothing in CI enforces parity. When a contributor adds or alters a table, **all three** must be edited in the same change, and both runtimes verified locally.
 
-When in doubt about whether the two paths agree, compare the table sets:
+When in doubt about whether the MySQL and SQLite schemas agree, compare the table sets:
 
 ```sh
 docker compose down -v && docker compose up -d app
@@ -206,9 +206,9 @@ docker compose exec app sh -lc "printf 'Y\n' | php cli/initSQLite.php"
 docker compose exec app php -r '$pdo = new PDO("sqlite:/var/www/html/data/nene.db"); foreach ($pdo->query("SELECT name FROM sqlite_master WHERE type=\"table\" ORDER BY name") as $r) echo $r["name"], PHP_EOL;'
 ```
 
-If the two outputs disagree, the schema files have drifted. The two paths are intentionally kept in parallel for now because the legacy SQLite-and-MySQL split predates the project's modernization step; a future ADR could consolidate to a shared schema source (for example, generating the SQLite path from the MySQL SQL) but that decision is out of scope here.
+If the two outputs disagree, the schema files have drifted. The MySQL and SQLite paths are intentionally kept in parallel for now because the legacy SQLite-and-MySQL split predates the project's modernization step; a future ADR could consolidate to a shared schema source (for example, generating the SQLite path from the MySQL SQL) but that decision is out of scope here.
 
-This note exists because adding or altering tables in only one path is a silent regression source — the runtime continues to look healthy on the path that received the change while breaking on the other.
+This note exists because adding or altering tables in only one path is a source of silent regressions — the runtime continues to look healthy on the path that received the change while breaking on the other.
 
 ## Stop
 
@@ -232,5 +232,5 @@ The cache is regenerated on the next page request. Smarty also recompiles automa
 - `mod_rewrite` is enabled so `htdocs/.htaccess` can route URLs to `index.php`.
 - Composer dependencies are stored in a Docker named volume called `vendor`.
 - MySQL data is stored in a Docker named volume called `mysql-data`.
-- phpMyAdmin is a local development helper and should not be exposed from production deployments.
-- Generated files under `log/`, `view/compile/`, and SQLite database files are ignored by Git.
+- phpMyAdmin is a local development helper and should not be exposed in production deployments.
+- Generated files under `log/` and `view/compile/`, as well as SQLite database files, are ignored by Git.

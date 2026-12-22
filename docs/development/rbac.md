@@ -14,7 +14,7 @@ $token = $jwt->issue([
 ]);
 ```
 
-2. Verify JWT and store claims in `preAction()`:
+2. Verify the JWT and store its claims in `preAction()`:
 
 ```php
 protected function preAction(): void
@@ -59,4 +59,4 @@ Never return 401 to an authenticated user who lacks the required role — use 40
 ## Role in JWT claims
 
 Role changes take effect only after the user re-authenticates (new token).
-For high-security use cases, combine with a DB lookup to verify the current role on each request.
+For high-security use cases, combine the JWT claim with a DB lookup to verify the current role on each request.

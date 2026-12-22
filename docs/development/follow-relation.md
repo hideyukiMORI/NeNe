@@ -22,9 +22,9 @@ The composite primary key `(follower_id, followee_id)` ensures uniqueness and se
 | --- | --- |
 | `follow(string $followerId, string $followeeId): bool` | Follow a user. Returns `true` on success, `false` if already following or on a self-follow attempt. |
 | `unfollow(string $followerId, string $followeeId): bool` | Unfollow a user. Returns `true` if removed, `false` if not following. |
-| `isFollowing(string $followerId, string $followeeId): bool` | Check whether $followerId follows $followeeId. |
-| `followers(string $userId): array` | List users following $userId. |
-| `following(string $userId): array` | List users $userId follows. |
+| `isFollowing(string $followerId, string $followeeId): bool` | Check whether `$followerId` follows `$followeeId`. |
+| `followers(string $userId): array` | List users following `$userId`. |
+| `following(string $userId): array` | List users that `$userId` follows. |
 | `isMutual(string $userA, string $userB): bool` | Check whether both users follow each other. |
 
 ## Usage
@@ -57,10 +57,10 @@ $fr->unfollow('user:1', 'user:2');  // false — not following
 ## Key design points
 
 - **Self-follow prevention**: `follow($id, $id)` returns `false` without touching the DB.
-- **Idempotent follow**: `INSERT OR IGNORE` / `INSERT IGNORE` — duplicate follow is a no-op returning `false`.
+- **Idempotent follow**: `INSERT OR IGNORE` / `INSERT IGNORE` — a duplicate follow is a no-op that returns `false`.
 - **Directional**: A→B does not imply B→A. `isFollowing` reflects only the stated direction.
 - **`isMutual` symmetry**: `isMutual(A, B) === isMutual(B, A)`.
-- **No framework dependency**: Constructor accepts `?PDO`, falls back to `PdoConnection::getInstance()`.
+- **No framework dependency**: The constructor accepts `?PDO` and falls back to `PdoConnection::getInstance()`.
 
 ## Test patterns
 

@@ -6,7 +6,7 @@ Read this as a guide for a renovated legacy framework. NeNe intentionally keeps 
 
 If you know frameworks such as CodeIgniter 2/3 or Zend Framework 1, the flow should feel familiar. The difference is that NeNe keeps the core much smaller and documents the modern safety rails you should add when building services.
 
-Use it as a checklist when adding application behavior:
+Use this tutorial as a checklist when adding application behavior:
 
 1. Add a server-rendered page when users need HTML.
 2. Add method-specific REST handlers when React or another client needs JSON.
@@ -117,7 +117,7 @@ A server-rendered page often needs to accept a form submission. NeNe does not pr
 1. If `indexPostRest` exists on the controller, the request is treated as a REST call (JSON in / JSON out, CSRF enforced).
 2. Otherwise, the request falls through to `indexAction`, regardless of HTTP method.
 
-For a normal HTML form, do not define `indexPostRest`. Let the dispatcher hand POST to `indexAction()`, and branch on `$this->method` inside the controller. Use `$this->request->getPost($key)` to read form fields, and `$this->location($uri)` to redirect after a successful write (the post/redirect/get pattern).
+For a normal HTML form, do not define `indexPostRest`. Let the dispatcher hand the POST request to `indexAction()`, and branch on `$this->method` inside the controller. Use `$this->request->getPost($key)` to read form fields, and `$this->location($uri)` to redirect after a successful write (the post/redirect/get pattern).
 
 Example goal:
 
@@ -200,12 +200,12 @@ Form template (`view/source/note/new.tpl`):
 
 Two cautions worth knowing up front:
 
-- `actionAction()` is invoked for **any** HTTP method when no method-specific REST handler exists. If you write a `createAction()`, it is reachable at `GET /note/create` and runs on GET too — guard with `$this->method !== 'POST'` before performing any side effect, or use the `indexAction` + internal dispatch shape shown above so write logic lives next to a 'POST' branch.
-- CSRF checking is only enforced by the framework for REST mode (`indexPostRest`, etc.) when the user is logged in. HTML actions reached as `actionAction` skip the framework's CSRF gate by design — for authenticated state-changing forms see "Protect an Authenticated Form" below.
+- `actionAction()` is invoked for **any** HTTP method when no method-specific REST handler exists. If you write a `createAction()`, it is reachable at `GET /note/create` and runs on GET too — guard with `$this->method !== 'POST'` before performing any side effect, or use the `indexAction` + internal dispatch shape shown above so that the write logic runs only inside the 'POST' branch.
+- The framework enforces CSRF checks only in REST mode (`indexPostRest`, etc.), and only when the user is logged in. HTML actions reached as `actionAction` skip the framework's CSRF gate by design — for authenticated state-changing forms, see "Protect an Authenticated Form" below.
 
 ## Protect an Authenticated Form
 
-When a server-rendered form submits state-changing data behind a login (creating a note, updating an account, posting a comment), you need an explicit CSRF check. The framework provides two helpers on `ControllerBase` so the controller side is one line each:
+When a server-rendered form submits state-changing data behind a login (creating a note, updating an account, posting a comment), you need an explicit CSRF check. The framework provides two helpers on `ControllerBase`, so each step takes only one line in the controller:
 
 | Helper | Use in | What it does |
 | --- | --- | --- |
@@ -236,7 +236,7 @@ class PrivateNoteController extends ControllerBase
 }
 ```
 
-Form template emits the hidden field:
+The form template emits the hidden field:
 
 ```smarty
 <form method="post" action="{$t_root}privatenote/index">
@@ -251,8 +251,8 @@ The default field name is `csrf_token`. To use a different name, pass it to both
 
 Three notes:
 
-- The session token comes from `AuthSession::csrfToken()`. It is created at login and remains stable for the lifetime of the session, so the same `csrfToken()` value works across all forms in the same login. After logout (or session expiry) the token is regenerated on the next login and old hidden fields stop validating — `requireCsrfFromPost()` surfaces that as a `403` automatically.
-- `requireCsrfFromPost()` is the recommended shape. There is also a low-level `verifyCsrfFromPost(): bool` that returns the verification result without terminating; reach for it only when the handler needs to recover (for example, re-render the form with field-level errors) instead of returning a flat 403 page.
+- The session token comes from `AuthSession::csrfToken()`. It is created at login and remains stable for the lifetime of the session, so the same `csrfToken()` value works across all forms in the same login session. After logout (or session expiry) the token is regenerated on the next login and old hidden fields stop validating — `requireCsrfFromPost()` surfaces that as a `403` automatically.
+- `requireCsrfFromPost()` is the recommended approach. There is also a low-level `verifyCsrfFromPost(): bool` that returns the verification result without terminating; reach for it only when the handler needs to recover (for example, re-render the form with field-level errors) instead of returning a flat 403 page.
 - The helpers do not change REST behavior. REST handlers (`indexPostRest` etc.) still go through the automatic framework gate that validates the `X-CSRF-Token` header.
 
 ## Add a REST Endpoint
@@ -340,7 +340,7 @@ State-changing REST requests such as `POST`, `PUT`, `PATCH`, and `DELETE` requir
 
 ### Normalize the row before returning
 
-Mappers return raw `PDOStatement::fetch(PDO::FETCH_ASSOC)` rows. Every value is a `string` (or `null`) — PDO does not type-cast columns by default. Returning a raw row to JSON ships `"id": "1"`, `"is_completed": "0"`, and other loose types.
+Mappers return raw `PDOStatement::fetch(PDO::FETCH_ASSOC)` rows. Every value is a `string` (or `null`) — PDO does not type-cast columns by default. Returning a raw row as JSON sends `"id": "1"`, `"is_completed": "0"`, and other loosely typed values.
 
 Define a small per-controller `normalizeRow()` helper that casts each column to its intended PHP type, and use it on every row the controller returns:
 
@@ -379,7 +379,7 @@ The helper is intentionally per-entity — each table has its own column list an
 
 Two reasons to do this even on a one-off endpoint:
 
-- JSON consumers (browsers, JS clients, the contract test) rely on declared types. `"is_published": "0"` evaluates truthy in JavaScript.
+- JSON consumers (browsers, JS clients, the contract test) rely on declared types. `"is_published": "0"` is truthy in JavaScript.
 - The OpenAPI schema you author (`type: integer`, `type: boolean`) does not reshape the response — it only describes the intended shape. The contract test asserts the wire data conforms.
 
 ## Keep Controllers Thin
@@ -522,7 +522,7 @@ return [
 
 The public JSON envelope wraps that data under `Data`.
 
-> **Also update `docs/development/error-codes.md`.** A unit test (`ErrorCodeTest::testEveryRuntimeCodeAppearsInDocsMarkdownTable`) verifies that every entry in `config/error_codes.php` appears in the markdown catalog table. Adding to the PHP file without updating the markdown causes unit tests to fail. Add a row for each new code in the table in `docs/development/error-codes.md`.
+> **Also update `docs/development/error-codes.md`.** A unit test (`ErrorCodeTest::testEveryRuntimeCodeAppearsInDocsMarkdownTable`) verifies that every entry in `config/error_codes.php` appears in the markdown catalog table. Adding to the PHP file without updating the markdown causes unit tests to fail. Add a row for each new code to the table in `docs/development/error-codes.md`.
 
 ## Add Database Code
 
@@ -639,7 +639,7 @@ cli/initSQLite.php
 
 ### Reserved method names in DataMapperBase
 
-`DataMapperBase` already declares `insert()`, `update()`, `delete()`, `find()`, `findALL()`, `countById()`, `countAll()` as public methods. Overriding any of these with an incompatible signature causes a PHP fatal error.
+`DataMapperBase` already declares `insert()`, `update()`, `delete()`, `find()`, `findALL()`, `countById()`, and `countAll()` as public methods. Overriding any of these with an incompatible signature causes a PHP fatal error.
 
 Name your own mapper methods to avoid collisions. For soft-delete (setting `is_deleted = 1`) the conventional choice is `softDelete(int $id): bool`.
 
@@ -670,7 +670,7 @@ For state-changing REST endpoints:
 2. Read `Data.csrfToken`.
 3. Send `X-CSRF-Token` with `POST`, `PUT`, `PATCH`, or `DELETE`.
 
-External clients (curl, fetch, custom SDK) also need to manage the `PHPSESSID` cookie returned by login. [`docs/api/reference-client.md`](../api/reference-client.md) covers the full mechanics with runnable examples.
+External clients (curl, fetch, custom SDKs) also need to manage the `PHPSESSID` cookie returned by login. [`docs/api/reference-client.md`](../api/reference-client.md) covers the full mechanics with runnable examples.
 
 ### Add an HTML Login Form
 
@@ -747,7 +747,7 @@ class AuthController extends ControllerBase
 
 A few framework boundaries are worth pointing out:
 
-- `$this->SESSION_CHECK = false` in `preAction()` keeps the login page itself unauthenticated. Without it, `sessionCheck()` would redirect anonymous visitors away from the login form they need to fill in.
+- `$this->SESSION_CHECK = false` in `preAction()` keeps the login page itself accessible without authentication. Without it, `sessionCheck()` would redirect anonymous visitors away from the login form they need to fill in.
 - The login handler does **not** verify a CSRF token — the user has no session yet, so there is nothing to bind a token to. Logout and any subsequent protected forms do require CSRF; see "Protect an Authenticated Form" above.
 - `$this->AUTH_SESSION->login($user)` calls `session_regenerate_id(true)` internally. Browsers handle the two `Set-Cookie: PHPSESSID=...` headers correctly; hand-written clients should follow [`docs/api/reference-client.md`](../api/reference-client.md).
 - After login, redirect to a protected page (`/dashboard` here) via `$this->location()`. The framework's `sessionCheck()` will redirect unauthenticated visitors to `LOGOUT_URI` (set `NENE_LOGOUT_URI=/auth/login` so they land on this form, or override `unauthorizedRedirect()` per controller).
@@ -766,7 +766,7 @@ Matching login form template (`view/source/auth/login.tpl`):
 {/block}
 ```
 
-A logout button on a protected page is just a one-line form that posts the CSRF token to `logoutAction()`:
+A logout button on a protected page is just a small form that posts the CSRF token to `logoutAction()`:
 
 ```smarty
 <form method="post" action="{$t_root}auth/logout" style="display:inline">
@@ -849,7 +849,7 @@ For endpoints that accept a `multipart/form-data` request body, use:
         description: Upload mime type is not allowed (`UPLOAD-MIME-REJECTED`).
 ```
 
-The runtime contract test (`OpenApiRuntimeContractTest`) only reads JSON examples; it probes multipart operations with an **empty body**. Make sure the documented `responses:` list includes whatever status your controller returns for the "missing file" case — for the framework's `UploadedFile::validate()` helper that's `400` `UPLOAD-FILE-REQUIRED`. If the operation cannot tolerate the empty-body probe (destructive write etc.), add `x-nene-runtime-probe: skip`.
+The runtime contract test (`OpenApiRuntimeContractTest`) only reads JSON examples; it probes multipart operations with an **empty body**. Make sure the documented `responses:` list includes whatever status your controller returns for the "missing file" case — for the framework's `UploadedFile::validate()` helper, that is `400` `UPLOAD-FILE-REQUIRED`. If the operation cannot tolerate the empty-body probe (for example, a destructive write), add `x-nene-runtime-probe: skip`.
 
 ## Send an email
 
@@ -876,7 +876,7 @@ class AuthController extends ControllerBase
 }
 ```
 
-Pass `contentType: 'text/html'` for HTML mail and `from:` to override the default sender. The transport reads from `NENE_MAIL_DSN`; the dev stack catches everything in mailpit at `http://localhost:8025/` so you never accidentally email a real user.
+Pass `contentType: 'text/html'` for HTML mail and `from:` to override the default sender. The transport is configured by `NENE_MAIL_DSN`; the dev stack catches everything in Mailpit at `http://localhost:8025/` so you never accidentally email a real user.
 
 See `docs/development/email-sending.md` for the full guide (env matrix, production SMTP, test injection, what is intentionally out of scope).
 
@@ -913,7 +913,7 @@ Good HTTP test targets:
 - **Track created rows** by calling `$this->createTodo()` (or your own helper that appends to `$this->cleanupTodoIds`). The base `tearDown()` deletes all tracked rows even when an assertion fails mid-test.
 - **Get an authenticated client** with `$this->loginAsAdmin()`. The `HttpClient` automatically stores the session cookie and CSRF token after the login response, so subsequent `POST`/`PUT`/`DELETE` calls send `X-CSRF-Token` without any extra setup.
 - **Test unauthenticated access** by calling `$this->newClient()` — it returns a fresh client with no session, simulating an anonymous browser.
-- One behaviour per test method; keep assertions tight (status code + error code is enough for error cases).
+- One behavior per test method; keep assertions tight (status code + error code is enough for error cases).
 
 ## Implementation Checklist
 
@@ -927,7 +927,7 @@ Before opening a PR:
 - Add error codes to `config/error_codes.php`.
 - Update `docs/api/openapi.yaml` for public REST endpoints.
 - Add focused unit or HTTP runtime tests.
-- Review `docs/ai/self-review/` before opening the PR.
+- Review `docs/ai/self-review/`.
 - Run `composer test`.
 - Run `composer analyze`.
 - Run `NENE_HTTP_BASE_URL=http://localhost:8080 composer test:http` when HTTP behavior changes.

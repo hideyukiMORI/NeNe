@@ -27,7 +27,7 @@ CREATE INDEX idx_file_metadata_owner ON file_metadata (owner_id, deleted_at);
 | --- | --- |
 | `register(string $ownerId, string $path, string $filename, string $mimeType, int $sizeBytes = 0, string $storage = 'local'): int` | Register file metadata. Returns ID. |
 | `find(int $id): ?array` | Get file by ID (including soft-deleted). Returns null if not found. |
-| `findByOwner(string $ownerId, ?string $mimeType = null): array` | Active (non-deleted) files for owner, optionally filtered by MIME. |
+| `findByOwner(string $ownerId, ?string $mimeType = null): array` | Active (non-deleted) files for owner, optionally filtered by MIME type. |
 | `delete(int $id, string $ownerId): bool` | Soft-delete. Owner-enforced. Returns true if deleted. |
 
 ## Usage
@@ -66,7 +66,7 @@ $fm->delete($id, 'user:1');   // false — already deleted
 
 ## MIME type filter
 
-`findByOwner($userId, 'image/')` matches any MIME starting with `image/` (JPEG, PNG, WebP, etc.) using `LIKE 'image/%'`. Pass a full MIME type for exact match:
+`findByOwner($userId, 'image/')` matches any MIME type starting with `image/` (JPEG, PNG, WebP, etc.) using `LIKE 'image/%'`. Pass a full MIME type for an exact match:
 
 ```php
 $fm->findByOwner('user:1', 'image/jpeg');        // exact
@@ -76,7 +76,7 @@ $fm->findByOwner('user:1', 'application/pdf');   // exact
 
 ## Key design points
 
-- **Metadata only**: no file I/O — decoupled from storage layer.
+- **Metadata only**: no file I/O — decoupled from the storage layer.
 - **`storage` field**: identifies the backend (`'local'`, `'s3'`, `'gcs'`); the app uses it to route deletion.
 - **Soft delete**: owner-enforced; `deleted_at IS NULL` filter in `findByOwner()`.
 - **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.

@@ -4,17 +4,17 @@ Batch endpoints accept an array of items in a single POST request and process ea
 
 ## Why batch operations
 
-Without a batch endpoint, clients must issue N sequential (or parallel) requests to create N records. This is wasteful for large payloads and creates N round-trips of latency. A single batch endpoint:
+Without a batch endpoint, clients must issue N sequential (or parallel) requests to create N records. This is wasteful for large batches and adds N round trips of latency. A single batch endpoint:
 
 - Reduces HTTP overhead for bulk inserts (e.g. importing a list of users, creating multiple TODO items at once).
 - Gives callers a single response describing which items succeeded and which failed, instead of N individual success/failure responses to reassemble.
-- Lets the controller apply a single authorization check and a single size-guard before entering the loop.
+- Lets the controller apply a single authorization check and a single size check before entering the loop.
 
 The trade-off is that the HTTP status code cannot be a simple 200 or 422 when some items succeed and others fail — hence the **207 Multi-Status** convention implemented here.
 
 ## Schema
 
-`BatchResult` is a stateless helper with no database schema. No migration is needed to use it. Each endpoint that uses batch processing defines its own input schema (the array of items).
+`BatchResult` is an in-memory helper with no database schema. No migration is needed to use it. Each endpoint that uses batch processing defines its own input schema (the array of items).
 
 ## BatchResult API
 
@@ -39,7 +39,7 @@ The trade-off is that the HTTP status code cannot be a simple 200 or 422 when so
 | 207 | At least one item succeeded and at least one failed (partial success). |
 | 422 | Every item failed. |
 
-The `httpStatus()` method handles this decision automatically; pass its return value to `http_response_code()`.
+The `httpStatus()` method makes this decision automatically; pass its return value to `http_response_code()`.
 
 ## Controller pattern
 
@@ -109,18 +109,18 @@ if (count($items) > self::MAX_ITEMS) {
 }
 ```
 
-`BATCH-TOO-LARGE` returns HTTP 400 (see `config/error_codes.php`). Choose `MAX_ITEMS` based on expected payload size and per-item processing cost. 100 is a reasonable default; raise or lower per endpoint.
+`BATCH-TOO-LARGE` returns HTTP 400 (see `config/error_codes.php`). Choose `MAX_ITEMS` based on expected payload size and per-item processing cost. 100 is a reasonable default; raise or lower it per endpoint.
 
 ## Error codes
 
 | Code | HTTP | When |
 | --- | --- | --- |
 | `BATCH-TOO-LARGE` | 400 | Input array exceeds the configured maximum. Thrown before the loop. |
-| `BATCH-ITEM-FAILED` | 422 | A single item could not be processed. Recorded per-item via `addFailure()`. |
+| `BATCH-ITEM-FAILED` | 422 | A single item could not be processed. Recorded per item via `addFailure()`. |
 
 ## Related
 
-- `class/kit/BatchResult.php` — the value object implemented in this field trial.
+- `class/kit/BatchResult.php` — the class described on this page.
 - `tests/Unit/Kit/BatchResultTest.php` — unit test suite (15 tests).
 - `config/error_codes.php` — `BATCH-TOO-LARGE` and `BATCH-ITEM-FAILED` entries.
 - `docs/development/error-codes.md` — error code catalog.

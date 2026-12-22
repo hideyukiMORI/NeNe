@@ -49,7 +49,7 @@ X-Webhook-Signature: t=1716800000,v1=a3f4b2...  (64-char HMAC-SHA256 hex)
 ```
 
 The signed payload is `"{timestamp}.{rawBody}"`. Including the timestamp in the
-signed data prevents replay attacks — changing the timestamp invalidates the
+signed data limits replay attacks — changing the timestamp invalidates the
 signature.
 
 ## Secret management
@@ -63,7 +63,7 @@ $secret = WebhookSigner::generateSecret();  // 64-char hex
 ## Security notes
 
 - `verify()` uses `hash_equals()` (constant-time comparison) — never use `===`.
-- Default tolerance: ±300 seconds. Reject requests outside this window.
+- Default tolerance: ±300 seconds. `verify()` rejects requests outside this window.
 - Never expose the raw secret in API responses (store only the hash in DB).
 - SSRF: validate webhook destination URLs against private IP ranges before sending.
   See `docs/development/idor-prevention.md` for general defence patterns.

@@ -46,16 +46,16 @@ $sh->recent('user:1'); // []
 
 ## Deduplication
 
-When a query is pushed that already exists for the user:
+When a pushed query already exists for the user:
 - The `searched_at` timestamp is updated (upsert via `INSERT OR REPLACE`)
 - The query moves to the top of `recent()`
 - No duplicate row is created
 
 ## Auto-trim
 
-After each push, entries beyond `$maxEntries` (default 20) are deleted, oldest first. The trim is based on `searched_at ASC` so the most recently searched queries are retained.
+After each push, entries beyond `$maxEntries` (default 20) are deleted, oldest first. The trim is based on `searched_at ASC`, so the most recently searched queries are retained.
 
-Override `maxEntries` via constructor:
+Override `maxEntries` via the constructor:
 
 ```php
 $sh = new SearchHistory($pdo, maxEntries: 10);

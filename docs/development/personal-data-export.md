@@ -55,7 +55,7 @@ $export
     });
 ```
 
-- Providers fire in **registration order**.
+- Providers run in **registration order**.
 - Registering the same section name twice **overwrites** the previous provider.
 - The provider's return value can be any array shape — a flat record, a list of rows, or a nested structure.
 
@@ -153,5 +153,5 @@ self::assertSame(['profile', 'orders'], $export->sections());
 
 ## Related
 
-- `Nene\Func\I18n` — for localising the export filename or section labels.
+- `Nene\Func\I18n` — for localizing the export filename or section labels.
 - `Nene\Func\EventDispatcher` — emit a `user.data-exported` event after a successful export for audit logging.

@@ -8,7 +8,7 @@
 | --- | --- |
 | `distanceKm(float $lat1, float $lon1, float $lat2, float $lon2): float` | Great-circle distance in kilometres. |
 | `distanceMi(float $lat1, float $lon1, float $lat2, float $lon2): float` | Great-circle distance in miles. |
-| `boundingBox(float $lat, float $lon, float $radiusKm): array` | Bounding box for proximity pre-filter. |
+| `boundingBox(float $lat, float $lon, float $radiusKm): array` | Bounding box for proximity pre-filtering. |
 
 ## Usage
 
@@ -40,7 +40,7 @@ $results = array_filter($rows, fn ($row) =>
 
 ## Bounding box pattern
 
-The bounding box is a fast rectangular pre-filter. It over-selects (corners of the box extend beyond the circle) but is cheap to compute and index-friendly in SQL. Always combine with exact distance filtering for accurate results.
+The bounding box is a fast rectangular pre-filter. It over-selects (corners of the box extend beyond the circle) but is cheap to compute and index-friendly in SQL. Always combine it with exact distance filtering for accurate results.
 
 ```
          maxLat

@@ -27,7 +27,7 @@ NeNe is a legacy PHP framework, but new work should move the codebase toward cur
 - Use PHP CS Fixer as the primary formatter when formatting is needed.
 - Do not mix formatting-only changes into unrelated PRs.
 - Preserve the existing namespace layout unless an Issue and ADR approve a migration.
-- Preserve legacy uppercase properties only where they are part of existing framework surface. New private/protected implementation details should use normal camelCase names unless compatibility requires the legacy style.
+- Preserve legacy uppercase properties only where they are part of the existing framework surface. New private/protected implementation details should use normal camelCase names unless compatibility requires the legacy style.
 
 PHP CS Fixer is configured in `.php-cs-fixer.dist.php`.
 
@@ -65,7 +65,7 @@ Security fixes should be small, focused, and prioritized.
 - Avoid exposing stack traces, secrets, or local paths in production responses.
 - Do not trust request headers or URL parameters.
 - Avoid dynamic class, method, file, or template resolution unless constrained by framework conventions.
-- Keep sessions, authentication, and authorization behavior explicit.
+- Keep session, authentication, and authorization behavior explicit.
 - Never commit secrets or local environment files.
 
 ## REST Controllers
@@ -92,9 +92,9 @@ When resolving a URL, the dispatcher (`class/xion/Dispatcher.php::resolveActionR
 
 The first match wins. **There is no `Accept`-header content negotiation.** A request to `/foo/bar` with `GET` resolves to `barGetRest()` if it exists, regardless of whether the client asked for `text/html` or `application/json`.
 
-A consequence worth flagging:
+A few points worth flagging:
 
-- **Do not define `{action}{Verb}Rest` and `{action}Action` for the same `action` on the same controller.** The HTML caller will receive JSON because the REST handler wins. If a single URL needs both shapes, split them — for example, `/notes/index` (HTML) and `/notes/list` (JSON) — or branch on `$this->method` inside `actionAction()` and emit JSON manually only for explicit API verbs.
+- **Do not define `{action}{Verb}Rest` and `{action}Action` for the same `action` on the same controller.** The HTML caller will receive JSON because the REST handler wins. If you need both shapes, split them into separate URLs — for example, `/notes/index` (HTML) and `/notes/list` (JSON) — or branch on `$this->method` inside `actionAction()` and emit JSON manually only for explicit API verbs.
 - `*Rest` and `*Action` methods *can* coexist on the same controller for **different** actions (most controllers do this). The restriction applies only to the same `action` name and verb.
 - Surveyed and confirmed in FT7 (`docs/field-trials/2026-05-field-trial-7.md` F-4): trying to mix shapes silently breaks the FT5 unauthenticated-HTML redirect because the REST handler is preferred and returns a JSON 401 envelope instead.
 
@@ -102,7 +102,7 @@ The HTML controller review checklist (`docs/review/html-controller.md`) already 
 
 ## URL Parameter Format
 
-NeNe encodes URL parameters as `key_value` path segments after the controller and action, separated by underscores. This is a legacy-preserved convention — NeNe intentionally keeps the older PHP framework shape rather than adopting modern REST `{id}` templates.
+NeNe encodes URL parameters as `key_value` path segments after the controller and action, with an underscore between the key and the value. This is a preserved legacy convention — NeNe intentionally keeps the older PHP framework shape rather than adopting modern REST `{id}` templates.
 
 For example, the route `/todo/item/id_42` resolves to:
 
@@ -129,7 +129,7 @@ A few consequences worth flagging when generating routes (by hand or with an AI 
 - Query strings (`?key=value`) still work via `Request::getQuery($key)` when filter-style parameters are needed instead.
 - A REST client written against a `{id}` template will hit 404 because the dispatcher takes only the first two URL segments as controller and action.
 
-When in doubt, read `class/xion/UrlParameter.php` for the parsing logic and existing samples in `class/controller/TodoController.php`.
+When in doubt, read `class/xion/UrlParameter.php` for the parsing logic and see `class/controller/TodoController.php` for existing samples.
 
 ## Service and Use-Case Logic
 
@@ -167,10 +167,10 @@ For junction tables:
 - Still inherit from `DataMapperBase` to keep PDO acquisition (`$this->DB`) and the logger (`$this->LOGGER`) consistent with the rest of the codebase.
 - Leave `KEY_SID` unset — do not invent a synthetic id just to satisfy the base class.
 - Do not use `find()` / `update()` / `delete()` from the base class; they assume a single-column PK.
-- Write the relation operations (find ids by left, replace tag set, clear all rows for one parent) as small raw prepared statements through `$this->execute($stmt)`.
+- Write the relation operations (find the ids linked to one parent, replace the tag set, clear all rows for one parent) as small raw prepared statements through `$this->execute($stmt)`.
 - Keep schema-level cascade behavior (`ON DELETE CASCADE` in MySQL / `FOREIGN KEY ... ON DELETE CASCADE` in SQLite) on the junction table so the relation rows disappear when either side is hard-deleted.
 - When the parent uses soft delete (`is_deleted = 1`), the cascade does not fire automatically; clear the junction rows explicitly inside the same `TransactionManager::run()` block as the parent's soft-delete write.
-- Callers (controllers or service code) own the transaction boundary when more than one statement must commit atomically — for example a parent update that re-syncs the relation set.
+- Callers (controllers or service code) own the transaction boundary when more than one statement must commit atomically — for example, a parent update that re-syncs the relation set.
 
 ## OpenAPI
 
@@ -222,7 +222,7 @@ $transaction->run(function () use ($bookmarkMapper, $junctionMapper, $tagIds): v
 });
 ```
 
-When this throws, `TransactionManager` rolls back, the top-level handler emits `ApiResponse::failure('BOOKMARK-TAG-IDS-INVALID')`, and the client sees the normal JSON envelope plus the 400 (or whichever HTTP status the catalog declares) from `config/error_codes.php`.
+When this throws, `TransactionManager` rolls back, the top-level handler emits `ApiResponse::failure('BOOKMARK-TAG-IDS-INVALID')`, and the client receives the normal JSON envelope with the HTTP status declared in `config/error_codes.php` (400 in this case).
 
 The error code must already exist in `config/error_codes.php`. Throwing an unknown code falls back to the generic 500 path, which is intentional — domain errors are part of the API contract and must be registered first.
 
@@ -230,7 +230,7 @@ For purely pre-flight input validation (no DB writes), prefer returning `$this->
 
 ## Environment-variable defaults
 
-When reading `NENE_*` env vars, do **not** use the `getenv('X') ?: 'default'` short-circuit. PHP's `?:` coerces both `'0'` and `''` to falsy, so an operator who explicitly sets `NENE_FOO=0` (turn off) or `NENE_FOO=` (empty = explicit "no value") silently gets the default instead.
+When reading `NENE_*` env vars, do **not** use the `getenv('X') ?: 'default'` short-circuit. PHP's `?:` treats both `'0'` and `''` as falsy, so an operator who explicitly sets `NENE_FOO=0` (turn off) or `NENE_FOO=` (empty = explicit "no value") silently gets the default instead.
 
 Use the explicit `=== false` check instead:
 
@@ -239,7 +239,7 @@ $raw = getenv('NENE_FOO');
 $value = $raw === false ? 'default' : (string)$raw;
 ```
 
-The footgun bit `RequestId::trustsInbound()` (FT15 F-1) — `NENE_REQUEST_ID_TRUST_INBOUND=0` was silently being treated as "trust = on". Existing helpers that use the `?:` idiom for env vars where `'0'` is not a meaningful value (`Mailer` DSN, `Log` file path, etc.) are harmless in practice, but new helpers should follow the explicit pattern.
+This pitfall affected `RequestId::trustsInbound()` (FT15 F-1): `NENE_REQUEST_ID_TRUST_INBOUND=0` was silently treated as "trust = on". Existing helpers that use the `?:` idiom for env vars where `'0'` is not a meaningful value (`Mailer` DSN, `Log` file path, etc.) are harmless in practice, but new helpers should follow the explicit pattern.
 
 ## Testing and Static Analysis
 

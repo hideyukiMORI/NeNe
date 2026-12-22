@@ -10,7 +10,7 @@
 
 ### Priority chain
 
-1. **Per-user override** (`flag_overrides` table) — highest priority; works as grant or kill switch
+1. **Per-user override** (`flag_overrides` table) — highest priority; works as a grant or a kill switch
 2. **Global `is_enabled`** (`feature_flags` table)
 3. **Rollout percentage** (`rollout_pct`) — deterministic bucket by `userId + flagName`
 4. **Default**: `false`
@@ -164,7 +164,7 @@ For SQLite: use `INSERT OR REPLACE INTO ...` or the try-INSERT-catch-UPDATE patt
 
 ## Caching considerations
 
-For high-traffic applications, evaluating flags per-request with two DB queries is expensive. Cache the evaluation result in Redis (NeNe already has `predis/predis`):
+For high-traffic applications, running two DB queries to evaluate a flag on every request is expensive. Cache the evaluation result in Redis (NeNe already has `predis/predis`):
 
 ```php
 $cacheKey = "feature:{$flagName}:user:{$userId}";
@@ -177,17 +177,17 @@ $redis->setex($cacheKey, 60, $result ? '1' : '0'); // 60-second TTL
 return $result;
 ```
 
-Invalidate on flag or override change.
+Invalidate the cached result whenever a flag or an override changes.
 
 ## When to use feature flags
 
 | Use case | Appropriate? |
 |---|---|
-| Gradual rollout to % of users | ✅ (add percentage-based evaluation) |
+| Gradual rollout to a percentage of users | ✅ (add percentage-based evaluation) |
 | A/B testing | ✅ (two flag variants, assign on first evaluation) |
 | Kill switch for a broken feature | ✅ |
 | Config values (strings, numbers) | ❌ Use environment variables or a config table |
-| Permanent feature gating (paid tiers) | ❌ Use user tier / subscription, not flags |
+| Permanent feature gating (paid tiers) | ❌ Use the user's tier or subscription, not flags |
 
 ## Related
 

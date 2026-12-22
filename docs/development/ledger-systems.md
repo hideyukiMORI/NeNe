@@ -2,14 +2,14 @@
 
 An append-only ledger stores every financial or point transaction as an immutable row. The current balance is always computed with `SUM()` rather than stored in a column. This design prevents silent balance corrections, guarantees a complete audit trail, and makes concurrency bugs visible.
 
-Use this pattern for: reward credits, wallet balances, loyalty points, virtual currency, account journals.
+Use this pattern for: reward credits, wallet balances, loyalty points, virtual currency, and account journals.
 
 ## Core principles
 
 1. **Never UPDATE or DELETE ledger rows.** Every change is a new row.
 2. **Balance is computed on read.** `SELECT COALESCE(SUM(amount * direction), 0) FROM ledger WHERE user_id = ?`
 3. **Direction encodes sign.** `direction = 1` for credits (earn), `direction = -1` for debits (spend).
-4. **Idempotency key prevents duplicates.** Client-supplied unique key on writes; duplicate submission replays the original response.
+4. **Idempotency key prevents duplicates.** Each write carries a client-supplied unique key; a duplicate submission replays the original response.
 
 ## Schema
 
@@ -168,7 +168,7 @@ $transaction->run(function () use ($mapper, $userId, $amount, $description): arr
 });
 ```
 
-For SQLite or low-volume scenarios, the optimistic approach (check then insert, accept rare inconsistency in tests) is simpler. Use `FOR UPDATE` only when strict serialization is required.
+For SQLite or low-volume scenarios, the optimistic approach (check, then insert, and accept rare inconsistencies) is simpler. Use `FOR UPDATE` only when strict serialization is required.
 
 ## Query patterns
 

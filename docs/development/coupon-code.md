@@ -67,7 +67,7 @@ $coupons->find('SUMMER20');
 
 ## Validation rules
 
-`redeem()` (and `isValid()`) fails with `null`/`false` when:
+`redeem()` returns `null` and `isValid()` returns `false` when:
 
 | Condition | Result |
 | --- | --- |
@@ -84,7 +84,7 @@ All failures return null — to prevent oracle attacks, no specific error code i
 
 ## Atomicity
 
-`redeem()` wraps validation and the `INSERT` into a transaction. The `UNIQUE (coupon_id, user_id)` constraint + `INSERT OR IGNORE` / `INSERT IGNORE` ensures that concurrent redemption attempts by the same user are idempotent — only one succeeds; the second gets `rowCount() === 0` and returns null.
+`redeem()` wraps the validation and the `INSERT` in a transaction. The `UNIQUE (coupon_id, user_id)` constraint, combined with `INSERT OR IGNORE` / `INSERT IGNORE`, ensures that concurrent redemption attempts by the same user are idempotent — only one succeeds; the second gets `rowCount() === 0` and returns null.
 
 ## Key design points
 

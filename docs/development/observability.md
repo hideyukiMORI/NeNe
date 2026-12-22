@@ -1,12 +1,12 @@
 # Observability
 
-How NeNe tags every request with a stable identifier, propagates it into logs and response headers, selects a log output format, and how future observability concerns (server-timing, OpenTelemetry, audit fingerprints) plug into the same boundary.
+How NeNe tags every request with a stable identifier, propagates it into logs and response headers, and selects a log output format — and how future observability concerns (server-timing, OpenTelemetry, audit fingerprints) plug into the same boundary.
 
 Audience: anyone debugging across multiple log lines that should belong to the same request, anyone configuring NeNe behind a reverse proxy / load balancer, anyone adding a new cross-cutting concern. Trial sources: FT15 (request-id), FT19 (structured-logs), FT20 (server-timing). Boundary: ADR-0007.
 
 ## Request-id (correlation id)
 
-Every PHP-generated response carries an `X-Request-ID` header. Every log record carries a matching `request_id` in its `extra` block. Operators grep one id and see exactly the lines for one request.
+Every PHP-generated response carries an `X-Request-ID` header. Every log record carries a matching `request_id` in its `extra` block. Operators can grep for one id and see exactly the lines for that request.
 
 ```
 $ curl -i http://localhost:8080/health | grep X-Request-ID
@@ -39,16 +39,16 @@ Anything that fails validation is silently replaced by a generated id. This bloc
 
 - Log poisoning (no newlines / control chars survive).
 - Unbounded length (no log-line bloat).
-- Header injection (no CR / LF shenanigans).
+- Header injection (no CR / LF characters).
 
-The strict policy is intentional. If your upstream proxy uses a different shape, override `NENE_REQUEST_ID_HEADER` (e.g. set it to your proxy's existing name) and ensure the proxy emits a valid value.
+The strict policy is intentional. If your upstream proxy uses a different header name, set `NENE_REQUEST_ID_HEADER` to that name and ensure the proxy emits a valid value.
 
 ### Env vars
 
 | Variable | Default | Production-safe value | What it controls |
 | --- | --- | --- | --- |
-| `NENE_REQUEST_ID_HEADER` | `X-Request-ID` | `X-Request-ID` (or your proxy's name) | Header name read on inbound and emitted on outbound. Empty string disables outbound emission (logs still tag). |
-| `NENE_REQUEST_ID_TRUST_INBOUND` | `1` | `1` behind a trusted proxy; `0` when the public boundary is the app itself | Whether to honor an inbound header value. Generates a fresh ID when `0`. |
+| `NENE_REQUEST_ID_HEADER` | `X-Request-ID` | `X-Request-ID` (or your proxy's name) | Header name read on inbound and emitted on outbound. Empty string disables outbound emission (logs are still tagged). |
+| `NENE_REQUEST_ID_TRUST_INBOUND` | `1` | `1` behind a trusted proxy; `0` when the public boundary is the app itself | Whether to honor an inbound header value. When `0`, a fresh id is always generated. |
 
 ## Log format (structured / JSON logging)
 
@@ -80,9 +80,9 @@ Sample JSON line:
 }
 ```
 
-The `extra.request_id` added by the FT15 processor is present in both formats. A log aggregator field-extraction rule for `extra.request_id` works identically in JSON mode.
+The `extra.request_id` added by the FT15 processor is present in both formats. In JSON mode, a log aggregator can extract it directly with a field-extraction rule for `extra.request_id`.
 
-**Implementation**: `Nene\Xion\LogFormatterFactory::create(string $format)` returns the appropriate `FormatterInterface`. `Log::__construct()` calls `LogFormatterFactory::fromConstant()` which reads the `LOG_FORMAT` constant (from `NENE_LOG_FORMAT`). Unknown values fall back to `text` silently.
+**Implementation**: `Nene\Xion\LogFormatterFactory::create(string $format)` returns the appropriate `FormatterInterface`. `Log::__construct()` calls `LogFormatterFactory::fromConstant()`, which reads the `LOG_FORMAT` constant (from `NENE_LOG_FORMAT`). Unknown values fall back to `text` silently.
 
 ## Log integration (request_id processor)
 
@@ -115,7 +115,7 @@ public static function headers(): array {
 }
 ```
 
-The split between cached (`staticHeaders()`) and per-call (`headers()`) is intentional: env-driven security headers do not change within a process, but the request-id does change per request. Splitting keeps both costs at the right level.
+The split between cached (`staticHeaders()`) and per-call (`headers()`) is intentional: env-driven security headers do not change within a process, but the request-id does change per request. The split avoids rebuilding the static headers on every call.
 
 ## Server-Timing header
 
@@ -135,11 +135,11 @@ Sample header:
 Server-Timing: app;dur=26.9
 ```
 
-`app` is the PHP application layer metric. `dur` is elapsed milliseconds (one decimal place) from bootstrap to header serialisation.
+`app` is the PHP application layer metric. `dur` is elapsed milliseconds (one decimal place) from bootstrap to header serialization.
 
-**Security note**: The header exposes internal latency. Enable only behind a trusted reverse proxy, not directly at the public edge — timing data can assist side-channel analysis on auth or rate-limited paths.
+**Security note**: The header exposes internal latency. Enable only behind a trusted reverse proxy, not directly at the public edge — timing data can aid side-channel analysis of auth or rate-limited paths.
 
-**Implementation**: `Nene\Xion\ServerTiming::start()` is called immediately after `require_once 'vendor/autoload.php'` in `htdocs/index.php`. `ResponseDecorator::headers()` adds the header when `ServerTiming::isEnabled()`. The controller-wins precedence from ADR-0007 is preserved — a controller that sets `Server-Timing` itself takes priority.
+**Implementation**: `Nene\Xion\ServerTiming::start()` is called immediately after `require_once 'vendor/autoload.php'` in `htdocs/index.php`. `ResponseDecorator::headers()` adds the header when `ServerTiming::isEnabled()` returns `true`. The controller-wins precedence from ADR-0007 is preserved — a controller that sets `Server-Timing` itself takes priority.
 
 ## Future cross-cutting concerns
 
@@ -151,7 +151,7 @@ ADR-0007 introduced the decoration boundary; FT15–FT20 validated it with four 
 | Audit fingerprint / actor hash | `NENE_AUDIT_*` | Per-request hash of `(user_id, ip, user-agent)`. Plug into Monolog processor for tamper-evident audit logs. |
 | Multi-metric Server-Timing (`db;dur=X`) | extend `ServerTiming` | Add `ServerTiming::addMetric(string $name, float $dur)` once a DB-layer hook surfaces the need. |
 
-Each follows the FT15 recipe: a static helper resolves the per-request value, `ResponseDecorator::headers()` appends it, `Log` processor injects it into `extra`. No changes to `HttpEmitter::emit()` or `View::execute()` should be needed.
+Each follows the FT15 recipe: a static helper resolves the per-request value, `ResponseDecorator::headers()` appends it, and the `Log` processor injects it into `extra`. No changes to `HttpEmitter::emit()` or `View::execute()` should be needed.
 
 ## Behind a reverse proxy
 
@@ -169,13 +169,13 @@ proxy_set_header X-Request-ID $request_id;
 http-request set-header X-Request-ID %[uuid()]
 ```
 
-Verify with `curl -i` against the public URL — the response should echo a stable id per request.
+Verify with `curl -i` against the public URL — each response should carry its own request id.
 
 ## Standalone (no proxy)
 
 When the app is the boundary, the inbound header is untrusted. Either:
 
-- Set `NENE_REQUEST_ID_TRUST_INBOUND=0` to always generate (recommended unless you actively want clients to set their own id).
+- Set `NENE_REQUEST_ID_TRUST_INBOUND=0` to always generate a fresh id (recommended unless you actively want clients to set their own id).
 - Keep the default `1` but rely on `isValid()` to reject anything malformed (the typical case — clients rarely send the header at all).
 
 ## Related

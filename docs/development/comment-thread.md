@@ -1,6 +1,6 @@
 # Comment Thread
 
-`Nene\Kit\CommentThread` — threaded comment system with nesting depth limit and soft delete.
+`Nene\Kit\CommentThread` — threaded comment system with a nesting depth limit and soft delete.
 
 ## Schema
 
@@ -25,8 +25,8 @@ CREATE INDEX idx_comments_entity ON comments (entity_type, entity_id, parent_id)
 | --- | --- |
 | `post(string $entityType, string $entityId, string $authorId, string $body): int` | Post a top-level comment. Returns new ID. |
 | `reply(int $parentId, string $authorId, string $body): int` | Reply to a comment. Returns new ID. |
-| `softDelete(int $commentId, string $authorId): bool` | Soft-delete (author-enforced). Returns true if deleted. |
-| `list(string $entityType, string $entityId): array` | All comments for an entity (ASC, includes deleted). |
+| `softDelete(int $commentId, string $authorId): bool` | Soft-delete a comment (author only). Returns true if deleted. |
+| `list(string $entityType, string $entityId): array` | All comments for an entity (oldest first, including deleted ones). |
 
 ## Usage
 
@@ -61,11 +61,11 @@ When a comment is soft-deleted:
 - `deleted_at` is set to the current UTC timestamp
 - The row is **retained** — replies remain threaded correctly
 
-`list()` includes soft-deleted comments so the thread structure is intact. Applications should render `[deleted]` comments differently based on `deleted_at !== null`.
+`list()` includes soft-deleted comments so that the thread structure stays intact. Applications should render `[deleted]` comments differently based on `deleted_at !== null`.
 
 ## Depth limit
 
-The default maximum nesting depth is 5 (depth 0 = top-level, depth 5 = deepest reply). Exceeding it throws `InvalidArgumentException`. Override via constructor:
+The default maximum nesting depth is 5 (depth 0 = top-level, depth 5 = deepest reply). Exceeding it throws `InvalidArgumentException`. Override the limit via the constructor:
 
 ```php
 $ct = new CommentThread($pdo, maxDepth: 3);
@@ -77,7 +77,7 @@ $ct = new CommentThread($pdo, maxDepth: 3);
 - **`depth` column**: stored on insert for fast flat-list rendering without tree traversal.
 - **Soft delete**: row retained; author and body redacted. Reply structure preserved.
 - **Author enforcement**: `softDelete()` requires matching `author_id`.
-- **Empty body guard**: `post()` and `reply()` throw `InvalidArgumentException` for empty/whitespace-only body.
+- **Empty body guard**: `post()` and `reply()` throw `InvalidArgumentException` for an empty or whitespace-only body.
 - **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
 
 ## Test patterns

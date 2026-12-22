@@ -2,7 +2,7 @@
 
 `Nene\Kit\PointLedger` — append-only point / loyalty system with negative-balance prevention.
 
-Points are stored as signed `delta` entries. The balance is the sum of all deltas. Existing ledger entries are never modified — new ones are only appended.
+Points are stored as signed `delta` entries. The balance is the sum of all deltas. Existing ledger entries are never modified — only new ones are appended.
 
 ## Schema
 
@@ -25,7 +25,7 @@ Balance = `COALESCE(SUM(delta), 0)` for a given user.
 | Method | Description |
 | --- | --- |
 | `earn(string $userId, int $points, string $description = ''): int` | Add points. Returns new ledger entry ID. Throws if $points ≤ 0. |
-| `spend(string $userId, int $points, string $description = ''): bool` | Deduct points atomically. Returns false if balance insufficient. Throws if $points ≤ 0. |
+| `spend(string $userId, int $points, string $description = ''): bool` | Deduct points atomically. Returns false if the balance is insufficient. Throws if $points ≤ 0. |
 | `balance(string $userId): int` | Current balance. Returns 0 for new users. |
 | `history(string $userId, int $limit = 20): array` | Recent entries, newest first. Limit clamped to 1–100. |
 
@@ -66,11 +66,11 @@ $ledger->history('user:1', 5);
 3. `INSERT … delta = -$points` — record the spend
 4. Commit
 
-This prevents concurrent spends from overdrawing in single-DB deployments. For high-concurrency MySQL deployments, consider adding `SELECT … FOR UPDATE` before the balance check.
+This prevents concurrent spends from overdrawing the balance in single-DB deployments. For high-concurrency MySQL deployments, consider adding `SELECT … FOR UPDATE` before the balance check.
 
 ## Append-only design
 
-The ledger table is **never updated or deleted** — only appended to. This gives you:
+Rows in the ledger table are **never updated or deleted** — new rows are only appended. This gives you:
 
 - Full audit trail of all transactions
 - Easy point history for users

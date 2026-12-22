@@ -6,7 +6,7 @@ hide:
 
 # NeNe Documentation
 
-**NeNe** is a tiny renovated legacy-style PHP framework for *reviewable* small
+**NeNe** is a tiny, renovated, legacy-style PHP framework for *reviewable* small
 services. It keeps visible URL routing, controller actions, Smarty pages,
 lightweight mappers, REST endpoints, OpenAPI, Docker, tests, and explicit
 security boundaries — small enough to read end-to-end.
@@ -49,7 +49,7 @@ a **project overview**. Source and issues live on
 
     ---
 
-    Clone, read the conventions, and follow the release notes.
+    Clone the repository, read the conventions, and follow the release notes.
 
     [:octicons-arrow-right-24: GitHub repository](https://github.com/hideyukiMORI/NeNe)
 

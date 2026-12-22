@@ -7,7 +7,7 @@
 Use `EventDispatcher` when you need to:
 
 - Notify multiple subsystems of a domain event (user registered, order placed, etc.) without coupling them to each other
-- Run side-effects (email, audit log, cache invalidation) after a core action, without littering that action with unrelated code
+- Run side effects (email, audit log, cache invalidation) after a core action, without littering that action with unrelated code
 - Build a plugin or hook system where modules register behaviour dynamically
 
 For cross-process or persistent queues, use a dedicated message broker instead.
@@ -57,7 +57,7 @@ EventDispatcher::emit('user.registered', [
 EventDispatcher::emit('cache.cleared');
 ```
 
-`emit()` returns an empty array when `$stopOnError = true` (the default) — exceptions from listeners propagate immediately.
+`emit()` returns an empty array when `$stopOnError = true` (the default), because exceptions from listeners propagate immediately instead of being collected.
 
 ## Listener signature
 
@@ -70,7 +70,7 @@ EventDispatcher::listen('order.placed', function (array $payload): void {
 });
 ```
 
-**Payload immutability**: PHP arrays have copy-on-assign semantics. Mutations inside one listener are invisible to the next.
+**Payload isolation**: PHP arrays are passed by value. Mutations inside one listener are invisible to the next.
 
 Return values from listeners are ignored.
 

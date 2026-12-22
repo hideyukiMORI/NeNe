@@ -21,8 +21,8 @@ id | parent_id | name
  6 |         5 | Shirts
 ```
 
-**When to use adjacency list:**
-- The tree is shallow (< 5–6 levels in practice).
+**When to use an adjacency list:**
+- The tree is shallow (up to 5–6 levels in practice).
 - Reads happen once per request — fetch everything, work in PHP.
 - The schema must stay simple: one foreign-key column.
 - You need fast single-node inserts / moves (only the `parent_id` column changes).
@@ -67,7 +67,7 @@ Root nodes use `parent_id = NULL`. An index on `parent_id` speeds up both
 | `depth` | `depth(array $nodes, int $nodeId, ...): int` | Return 0-based depth of a node. Returns -1 if not found. |
 | `flatten` | `flatten(array $tree, int $depth = 0): array` | Flatten a nested tree back to a flat list with a `_depth` key added to each node. |
 
-All methods accept optional `$idKey` and `$parentKey` parameters to support
+All methods except `flatten` accept optional `$idKey` and `$parentKey` parameters to support
 non-standard column names.
 
 ---
@@ -82,7 +82,7 @@ $categories = $this->db->fetchAll('SELECT id, parent_id, name FROM categories OR
 ```
 
 Fetching everything once and working in PHP is appropriate for trees where the
-entire set fits comfortably in memory. For category trees of up to ~1 000 nodes
+entire set fits comfortably in memory. For category trees of up to ~1,000 nodes,
 this is the recommended approach.
 
 ---
@@ -187,7 +187,7 @@ if ($depth === -1) {
 
 ## Performance note
 
-All `TreeHelper` methods iterate over the flat `$nodes` array in PHP.
+All `TreeHelper` methods except `flatten`, which walks the nested tree, iterate over the flat `$nodes` array in PHP.
 
 | Method | Complexity |
 |---|---|
@@ -197,7 +197,7 @@ All `TreeHelper` methods iterate over the flat `$nodes` array in PHP.
 | `depth` | O(n) — index built once, then pointer-following |
 | `flatten` | O(n) — single pass |
 
-**O(n²) is acceptable for trees under ~1 000 nodes** — typical for category or
+**O(n²) is acceptable for trees under ~1,000 nodes** — typical for category or
 menu hierarchies. For larger datasets (forums with millions of threads, org charts
 with tens of thousands of nodes) consider:
 

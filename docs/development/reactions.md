@@ -4,8 +4,8 @@ How to implement emoji / like reactions on arbitrary targets: toggle semantics (
 
 ## Design
 
-- **Toggle semantics:** a single PUT endpoint adds the reaction if absent, removes it if present. Different reaction types from the same user on the same target are independent.
-- **Polymorphic target:** store `target_type` + `target_id` to react to heterogeneous entities (posts, comments, replies) with a single table.
+- **Toggle semantics:** a single PUT endpoint adds the reaction if absent and removes it if present. Different reaction types from the same user on the same target are independent.
+- **Polymorphic target:** store `target_type` + `target_id` so that a single table can hold reactions to different kinds of entities (posts, comments, replies).
 - **UNIQUE constraint as toggle key:** `(target_id, target_type, reaction_type, user_id)` prevents double reactions and is the key used to detect existing reactions.
 
 ## Schema

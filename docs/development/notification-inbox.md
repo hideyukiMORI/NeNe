@@ -34,7 +34,7 @@ Use a nullable `read_at` timestamp instead of a boolean `is_read` column:
 | `list(userId, unreadOnly)` | `array[]` | Notifications newest-first (`ORDER BY id DESC`). |
 | `markRead(notificationId, userId)` | `bool` | Mark one as read. Idempotent; owner-enforced. |
 | `markAllRead(userId)` | `int` | Mark all unread notifications as read. Returns count of rows marked. |
-| `unreadCount(userId)` | `int` | Count unread for badge display. |
+| `unreadCount(userId)` | `int` | Count unread notifications for badge display. |
 
 ## Basic usage
 
@@ -87,16 +87,16 @@ Sorting by `id` gives a stable order when multiple notifications are inserted wi
 
 ## Idempotency
 
-- **`markRead()`**: checks `read_at` before updating. Re-calling preserves the original timestamp.
+- **`markRead()`**: checks `read_at` before updating. Calling it again preserves the original timestamp.
 - **`markAllRead()`**: uses `WHERE read_at IS NULL` — already-read rows are untouched.
 
 ## Cross-user access
 
-`markRead()` returns `false` for wrong-user access without throwing or returning a specific error status. Callers should return 404, not 403, to avoid confirming that a given notification ID exists for another user.
+`markRead()` returns `false` when the notification belongs to another user; it does not throw or return a specific error status. Callers should return 404, not 403, to avoid confirming that a given notification ID exists for another user.
 
 ## Pagination
 
-The current implementation returns all notifications. Add cursor-based pagination before production if the inbox can grow large:
+The current implementation returns all notifications. Add cursor-based pagination before going to production if the inbox can grow large:
 
 ```sql
 -- cursor = last seen id

@@ -1,12 +1,12 @@
 # IDOR Prevention (Object-Level Authorization)
 
-IDOR (Insecure Direct Object Reference) is the vulnerability class where a user can access, modify, or delete another user's resource by guessing or iterating an id. It is OWASP API Security Top 10 #1 (Broken Object Level Authorization).
+IDOR (Insecure Direct Object Reference) is the vulnerability class where a user can access, modify, or delete another user's resource by guessing an id or iterating through ids. It is #1 in the OWASP API Security Top 10 (Broken Object Level Authorization).
 
 NeNe provides no automatic ownership guard — every controller that serves owned resources must enforce it explicitly. This guide shows the canonical pattern.
 
 ## The core rule
 
-**Every query that returns an owned resource must scope by both `id` AND `owner_id`.**
+**Every query that returns an owned resource must be scoped by both `id` AND `owner_id`.**
 
 Never fetch by id alone and check ownership afterward:
 
@@ -169,7 +169,7 @@ Every owned-resource endpoint needs at least these three test cases:
 2. **Other user's resource** — returns 404, not 403.
 3. **Non-existent id** — returns 404 (same response, same status).
 
-If the cross-user test and the non-existent-id test return the same 404 and are indistinguishable, ownership is correctly implemented.
+If the cross-user request and the non-existent-id request return the same, indistinguishable 404 response, ownership isolation is correctly implemented.
 
 ```php
 public function testGetNoteReturns404ForAnotherUsersNote(): void

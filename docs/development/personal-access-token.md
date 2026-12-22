@@ -27,7 +27,7 @@ CREATE INDEX idx_personal_access_tokens_prefix ON personal_access_tokens (prefix
 | Method | Description |
 | --- | --- |
 | `create(string $userId, string $name = '', array\|string $abilities = '*', ?int $expiresIn = null): array{rawToken: string, id: int}` | Create a token. Returns raw token once. |
-| `authenticate(string $rawToken, string $requiredAbility = '*'): ?array` | Authenticate and record last used. Returns record or null. |
+| `authenticate(string $rawToken, string $requiredAbility = '*'): ?array` | Authenticate and record the last-used time. Returns record or null. |
 | `list(string $userId): array` | Active tokens for a user (no token_hash). |
 | `revoke(int $tokenId, string $userId): bool` | Revoke by owner. Returns true if revoked. |
 
@@ -69,7 +69,7 @@ Abilities are stored as JSON array text or the literal `'*'` wildcard:
 | `["read","write"]` | Only `read` and `write` |
 | `["*"]` | All abilities (wildcard in array) |
 
-`authenticate($token, 'deploy')` succeeds if:
+`authenticate($token, 'deploy')` succeeds if any of the following is true:
 - `abilities === '*'`
 - `requiredAbility === '*'`
 - abilities array contains `'*'` or `'deploy'`
@@ -80,14 +80,14 @@ Abilities are stored as JSON array text or the literal `'*'` wildcard:
 | --- | --- | --- |
 | Token prefix | `nk_` | `pat_` |
 | Authorization model | Scope hierarchy (`read⊃write⊃admin`) | Ability list / wildcard |
-| Last-used tracking | No | Yes — updated on every authenticate |
+| Last-used tracking | No | Yes — updated on every successful authentication |
 | Target use case | Server-to-server API access | User-managed dashboard tokens |
 
 ## Key design points
 
 - **Hash storage**: SHA-256 of raw token; raw token shown once at creation.
 - **Prefix lookup**: first 16 chars stored for O(1) indexed lookup before hash comparison.
-- **last_used_at**: updated within the same `authenticate()` call, not a separate explicit call.
+- **last_used_at**: updated within the `authenticate()` call itself, not by a separate call.
 - **token_hash never exposed**: neither `authenticate()` nor `list()` includes `token_hash` in results.
 - **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.
 

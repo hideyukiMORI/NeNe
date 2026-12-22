@@ -10,7 +10,7 @@ type(scope): summary
 body
 ```
 
-The `type` and optional `scope` should be short English identifiers. The summary and body may be Japanese when that is clearer for the project.
+The `type` and optional `scope` should be short English identifiers. The summary and body may be in Japanese when that is clearer for the project.
 
 ## Types
 
@@ -18,7 +18,7 @@ The `type` and optional `scope` should be short English identifiers. The summary
 - `fix`: Bug fix.
 - `docs`: Documentation only.
 - `style`: Formatting only, no behavior change.
-- `refactor`: Code restructuring without feature or bug fix intent.
+- `refactor`: Code restructuring that neither adds a feature nor fixes a bug.
 - `test`: Tests.
 - `chore`: Maintenance, dependency updates, tooling.
 - `security`: Security-specific change.
@@ -39,7 +39,7 @@ fix(router): 存在しないアクションの404処理を安定させる
 
 ## Guidelines
 
-- One commit should explain one coherent change.
+- Each commit should contain one coherent change.
 - Mention the Issue or PR in the body when useful.
 - Avoid vague messages such as `update` or `fix`.
-- Do not use commits to hide unrelated cleanup.
+- Do not hide unrelated cleanup in a commit.

@@ -1,6 +1,6 @@
 # Waitlist / FIFO Queue
 
-How to implement a FIFO waitlist where users join named queues and are served in order. Position is derived (never stored), and the history is preserved via soft-status.
+How to implement a FIFO waitlist where users join named queues and are served in order. Position is derived (never stored), and history is preserved by updating a status column instead of deleting rows.
 
 ## The position-derivation pattern
 
@@ -14,7 +14,7 @@ WHERE queue = :queue
   AND joined_at <= :target_joined_at
 ```
 
-This returns the user's 1-based ordinal position. The result is always accurate without any update cascade.
+This returns the user's 1-based ordinal position. The result is always accurate without any cascading updates.
 
 ## Schema
 
@@ -177,7 +177,7 @@ class WaitlistMapper extends \Nene\Xion\DataMapperBase
 }
 ```
 
-> **SQLite note:** `FOR UPDATE` is MySQL only. For SQLite, use `BEGIN EXCLUSIVE` (`$this->DB->exec('BEGIN EXCLUSIVE')`) or rely on SQLite's file-level locking.
+> **SQLite note:** `FOR UPDATE` is MySQL-only. For SQLite, use `BEGIN EXCLUSIVE` (`$this->DB->exec('BEGIN EXCLUSIVE')`) or rely on SQLite's file-level locking.
 
 ## Error codes
 
@@ -196,7 +196,7 @@ class WaitlistMapper extends \Nene\Xion\DataMapperBase
 | Soft-status model | Rows are never deleted. `status IN ('waiting', 'served', 'left')` preserves history. |
 | Re-join after leaving | Not supported with soft-status + UNIQUE constraint. Remove the UNIQUE constraint or add application-layer logic if re-join is required. |
 | Position in list response | Assign sequentially in PHP after ORDER BY `joined_at ASC` — avoids N+1. |
-| Concurrent advance | `FOR UPDATE` (MySQL) or `BEGIN EXCLUSIVE` (SQLite) prevents two `advance` calls serving the same entry. |
+| Concurrent advance | `FOR UPDATE` (MySQL) or `BEGIN EXCLUSIVE` (SQLite) prevents two `advance` calls from serving the same entry. |
 | Empty queue | `advance` returns `null` → 404, not 409. There is nothing wrong with the request; the queue is just empty. |
 
 ## Related

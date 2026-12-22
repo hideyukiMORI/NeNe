@@ -4,7 +4,7 @@ NeNe ships `Nene\Kit\LoginAttemptTracker` — a DB-backed class that counts cons
 
 ## Why account lockout matters
 
-Without lockout, an attacker can issue unlimited `POST /session/login` requests against a known user ID, attempting passwords at network speed. Even a modest rate (500 req/s) exhausts an 8-character alphanumeric space in hours. A lockout after N failures halts that attack and forces the attacker to deal with an unlock flow (which can involve email or admin intervention), dramatically raising the cost of an online brute-force.
+Without lockout, an attacker can issue unlimited `POST /session/login` requests against a known user ID, attempting passwords at network speed. Even a modest rate (500 req/s) exhausts an 8-character alphanumeric space in hours. A lockout after N failures halts that attack and forces the attacker to deal with an unlock flow (which can involve email or admin intervention), dramatically raising the cost of an online brute-force attack.
 
 Combined with rate limiting (see `docs/development/rate-limiting.md`) and strong password hashing (bcrypt/argon2), lockout closes the most common vector for credential stuffing.
 
@@ -21,21 +21,21 @@ CREATE TABLE login_attempts (
 );
 ```
 
-For MySQL the `updated_at` column can be given `ON UPDATE CURRENT_TIMESTAMP` if you want automatic refresh on every write. The class manages `updated_at` explicitly so both MySQL and SQLite behave the same way.
+For MySQL, you can define the `updated_at` column with `ON UPDATE CURRENT_TIMESTAMP` if you want it refreshed automatically on every write. The class manages `updated_at` explicitly so both MySQL and SQLite behave the same way.
 
 ## `LoginAttemptTracker` API
 
 | Method | Signature | Description |
 |---|---|---|
 | `__construct` | `(?PDO $db, int $maxFailures, string $table)` | All parameters optional. Defaults: live DB connection, 5 failures, `login_attempts` table. |
-| `recordFailure` | `(string $userId): int` | Increment the failure counter. Returns the new count. Sets `locked_at` when the count reaches `$maxFailures`. |
+| `recordFailure` | `(string $userId): int` | Increments the failure counter. Returns the new count. Sets `locked_at` when the count reaches `$maxFailures`. |
 | `isLocked` | `(string $userId): bool` | Returns `true` when `locked_at IS NOT NULL` for the user. Returns `false` for users with no record. |
 | `reset` | `(string $userId): void` | Sets `failures = 0` and `locked_at = NULL`. Call after a successful login. Safe to call for users with no prior record. |
 | `failureCount` | `(string $userId): int` | Returns the current failure count. Returns `0` for users with no record. |
 
 ## Controller pattern
 
-Check lock status before verifying credentials so that a locked account gets a `423` response before any password hash work:
+Check lock status before verifying credentials so that a locked account gets a `423` response before any password hashing is done:
 
 ```php
 use Nene\Kit\LoginAttemptTracker;
@@ -61,7 +61,7 @@ $tracker->reset($userId);
 // start session, return 200
 ```
 
-After 5 consecutive failures (the default), `isLocked()` returns `true` and the account is refused until an admin resets it.
+After 5 consecutive failures (the default), `isLocked()` returns `true` and login attempts for the account are refused until an admin resets it.
 
 ## Unlocking manually
 

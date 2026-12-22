@@ -32,7 +32,7 @@ vendor/bin/phpunit
 
 `composer test` runs the lightweight unit test suite only.
 
-For CI-style verification that also confirms HTTP tests are either runnable or safely skipped:
+For CI-style verification that also confirms that HTTP tests are either runnable or safely skipped, run:
 
 ```sh
 composer check
@@ -66,7 +66,7 @@ docker compose run --rm app sh -lc "composer install --no-interaction --prefer-d
 
 HTTP runtime tests exercise the Docker-served application through real HTTP requests. They cover the top page, explicit URL routing, Swagger UI, session login/logout, TODO CRUD, REST method handling, and the JSON-only REST response policy.
 
-These tests are conditional. They require `NENE_HTTP_BASE_URL` to point to a running NeNe instance, and they are all skipped when the variable is empty or the target is unreachable. This keeps `composer test` fast and independent from Docker, while keeping `composer test:http` available for full runtime verification on demand.
+These tests are conditional. They require `NENE_HTTP_BASE_URL` to point to a running NeNe instance, and they are all skipped when the variable is empty or the target is unreachable. This keeps `composer test` fast and independent of Docker, while keeping `composer test:http` available for full runtime verification on demand.
 
 ### Required environment variables
 
@@ -91,7 +91,7 @@ Then run from the host shell:
 NENE_HTTP_BASE_URL=http://localhost:8080 composer test:http
 ```
 
-For a full local runtime check together with unit tests and static analysis:
+For a full local runtime check together with unit tests and static analysis, run:
 
 ```sh
 docker compose up --build -d
@@ -126,7 +126,7 @@ The test confirms that database connection failures return a generic `Internal S
 
 `OpenApiRuntimeContractTest` reads `docs/api/openapi.yaml` with `symfony/yaml` and verifies a small runtime contract: documented REST operations must exist, and observed runtime HTTP statuses must be listed in OpenAPI.
 
-This is not a full OpenAPI validator. When OpenAPI grows to require response body schema validation, evaluate an OpenAPI/JSON Schema validator separately instead of expanding this smoke test into a custom validator.
+This is not a full OpenAPI validator. If the OpenAPI contract grows to require response body schema validation, evaluate an OpenAPI/JSON Schema validator separately instead of expanding this smoke test into a custom validator.
 
 ## Strategy for Coupled Code
 
@@ -138,4 +138,4 @@ For coupled framework code, prefer this order:
 4. Add PHPUnit tests for the extracted logic.
 5. Keep the legacy public behavior unchanged unless an Issue explicitly allows a breaking change.
 
-Dispatcher and REST behavior should be improved together with Issue #10.
+Dispatcher and REST behavior should be improved as part of Issue #10.

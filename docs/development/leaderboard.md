@@ -23,7 +23,7 @@ CREATE INDEX idx_lb_scores ON leaderboard_scores (leaderboard_id, score DESC);
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `submit(leaderboardId, userId, score)` | `{is_best, score}` | Submit score. Kept only if it's a new personal best. |
-| `rankings(leaderboardId, limit)` | `array[]` | Top entries. Tied scores share rank. Limit clamped to 1–100. |
+| `rankings(leaderboardId, limit)` | `array[]` | Top entries. Tied scores share the same rank. Limit clamped to 1–100. |
 | `rank(leaderboardId, userId)` | `{rank, score}\|null` | Personal rank and best score. Null if no score. |
 | `remove(leaderboardId, userId)` | `bool` | Remove a user's score. |
 

@@ -11,11 +11,11 @@ Audience: anyone authoring an endpoint that receives a file. Trial sources: FT12
 | Typed wrapper for one `$_FILES` entry | `Nene\Xion\UploadedFile` |
 | Fluent upload helper that throws HttpTermination directly | `Nene\Xion\FileUpload` |
 | Read an uploaded file from the request | `Nene\Xion\Request::getFile(string $key): ?UploadedFile` |
-| Validate (size, mime) — `UploadedFile` style | `UploadedFile::validate(['maxBytes' => N, 'allowedMime' => [...]])` |
-| Validate (size, mime) — `FileUpload` style | `FileUpload::require()->validateSize(N)->validateMime([...])` |
+| Validate (size, MIME type) — `UploadedFile` style | `UploadedFile::validate(['maxBytes' => N, 'allowedMime' => [...]])` |
+| Validate (size, MIME type) — `FileUpload` style | `FileUpload::require()->validateSize(N)->validateMime([...])` |
 | Move to a final destination | `UploadedFile::moveTo(string $target): bool` / `FileUpload::moveTo(string $dir): string` |
 | Send a stored file back as a binary response | `ControllerBase::sendFile(string $path, string $mime, ?string $downloadName = null): never` |
-| Suggested storage root | `data/uploads/` (mkdir'd by `init.sh`) |
+| Suggested storage root | `data/uploads/` (created by `init.sh`) |
 | Upload size env overrides | `NENE_UPLOAD_MAX_FILESIZE`, `NENE_POST_MAX_SIZE` |
 | Error codes | `UPLOAD-FILE-REQUIRED` (400), `UPLOAD-TOO-LARGE` (413), `UPLOAD-MIME-REJECTED` (415) |
 
@@ -27,7 +27,7 @@ Audience: anyone authoring an endpoint that receives a file. Trial sources: FT12
 
 | Method | Description |
 | --- | --- |
-| `FileUpload::require(string $field, ?array $files = null): self` | Load the field; throw 400 (`UPLOAD-FILE-REQUIRED`) if absent or errored. |
+| `FileUpload::require(string $field, ?array $files = null): self` | Load the field; throw 400 (`UPLOAD-FILE-REQUIRED`) if the field is absent or the upload failed. |
 | `FileUpload::load(string $field, ?array $files = null): ?self` | Load the field; return `null` if absent (`UPLOAD_ERR_NO_FILE`). |
 | `->validateSize(int $maxBytes): static` | Throw 413 (`UPLOAD-TOO-LARGE`) if `size > $maxBytes`. |
 | `->validateMime(string[] $allowed): static` | Throw 415 (`UPLOAD-MIME-REJECTED`) if detected MIME is not in `$allowed`. |
@@ -74,9 +74,9 @@ Each validation step returns `$this` for chaining. A failure throws `HttpTermina
 
 The destination directory must exist before calling `moveTo()`. Recommended practice:
 
-- Store files **outside the webroot** (`data/uploads/` rather than `htdocs/uploads/`) so PHP cannot serve them as executable scripts even if a `.htaccess` guard is missing.
+- Store files **outside the webroot** (`data/uploads/` rather than `htdocs/uploads/`) so uploaded files cannot be requested directly and executed as PHP scripts, even if a `.htaccess` guard is missing.
 - Create per-user or per-entity sub-directories on demand (as shown above).
-- Set ownership and permissions to `www-data:www-data` with mode `775` (matching `init.sh`'s conventions for `data/`).
+- Set the ownership to `www-data:www-data` and the mode to `775` (matching `init.sh`'s conventions for `data/`).
 
 ### Generating safe filenames
 
@@ -84,7 +84,7 @@ The destination directory must exist before calling `moveTo()`. Recommended prac
 
 - Prevents collisions (128 bits of entropy).
 - Avoids path-traversal attacks (the client filename is never used verbatim).
-- Preserves the extension for readability without trusting the MIME the client claims.
+- Preserves the extension for readability without trusting the MIME type the client claims.
 
 Pass a `$filename` override only in tests or when the destination filename is determined by a preceding database insert.
 
@@ -131,13 +131,13 @@ class AttachmentController extends ControllerBase
 }
 ```
 
-`validate()` raises `DomainException` with the appropriate catalog code on failure; the top-level catch in `htdocs/index.php` turns that into the ADR-0003 JSON envelope automatically. Before validation, `getFile()` returns `null` when the form field is missing — surface that as `UPLOAD-FILE-REQUIRED` manually (the helper does not assume "missing field" means "client error" because some endpoints accept optional uploads).
+`validate()` raises `DomainException` with the appropriate catalog code on failure; the top-level catch in `htdocs/index.php` turns that into the ADR-0003 JSON envelope automatically. Before validation, `getFile()` returns `null` when the form field is missing — in that case, return `UPLOAD-FILE-REQUIRED` yourself (the helper does not assume "missing field" means "client error" because some endpoints accept optional uploads).
 
-The mime detection inside `UploadedFile` uses `finfo` on the moved tmp file. **The client-supplied `$_FILES['file']['type']` is ignored** — it is forgeable and must not be trusted.
+The MIME detection inside `UploadedFile` uses `finfo` on the temporary upload file. **The client-supplied `$_FILES['file']['type']` is ignored** — it is forgeable and must not be trusted.
 
 ## Returning a file
 
-REST handlers normally return arrays (`ControllerBase::run()` JSON-encodes them). For binary downloads use `sendFile()`:
+REST handlers normally return arrays (`ControllerBase::run()` JSON-encodes them). For binary downloads, use `sendFile()`:
 
 ```php
 public function itemGetRest(): array
@@ -159,7 +159,7 @@ public function itemGetRest(): array
 }
 ```
 
-`sendFile()` throws `HttpTermination` after building the response, so a `return $this->API_RESPONSE->...` line placed beneath it would be unreachable (the function signature is annotated `never`). On a missing file it falls back to the framework's `notFound()` 404. Add `$downloadName` to switch from inline preview to `Content-Disposition: attachment` download.
+`sendFile()` throws `HttpTermination` after building the response, so a `return $this->API_RESPONSE->...` line placed beneath it would be unreachable (the function signature is annotated `never`). If the file is missing, it falls back to the framework's `notFound()` 404 response. Pass `$downloadName` to switch from an inline preview to a `Content-Disposition: attachment` download.
 
 ## Storage convention
 
@@ -168,11 +168,11 @@ public function itemGetRest(): array
 - `data/uploads/<entity>/<id>.<ext>` — when the upload always attaches to a single entity row.
 - `data/uploads/<yyyy>/<mm>/<random>.<ext>` — for date-bucketed retention.
 
-`data/uploads/` is inside the project tree (and inside the Docker bind mount in dev). In production, mount a volume there or point a future `NENE_UPLOAD_PATH`-style override at it (not yet implemented — see FT11 follow-ups for the path-override pattern with `NENE_LOG_PATH`).
+`data/uploads/` is inside the project tree (and inside the Docker bind mount in dev). In production, mount a volume there. A `NENE_UPLOAD_PATH`-style override is not implemented yet (see the FT11 follow-ups for the path-override pattern with `NENE_LOG_PATH`).
 
 ## Size limits
 
-PHP defaults are `upload_max_filesize = 2M` / `post_max_size = 8M`. A 3 MB file is silently rejected with a 413 *before* the controller sees the request, and the response does not follow the ADR-0003 shape. Override via env:
+PHP defaults are `upload_max_filesize = 2M` / `post_max_size = 8M`. A 3 MB file is rejected with a 413 *before* the controller sees the request, and the response does not follow the ADR-0003 shape. Override via env:
 
 ```yaml
 # compose.prod.yaml (or .env at the project root)
@@ -185,18 +185,18 @@ services:
 
 `init.sh` writes the values into `/usr/local/etc/php/conf.d/zz-nene-runtime.ini` on every container start. Constraint: `NENE_POST_MAX_SIZE` must be at least as large as `NENE_UPLOAD_MAX_FILESIZE`. See `docs/development/production-deployment.md` for the full env matrix.
 
-The controller-level `maxBytes` constraint on `UploadedFile::validate()` is a **separate** check that runs *after* PHP has accepted the request — use both: PHP-level limit as the hard wall, controller-level limit for per-endpoint policy.
+The controller-level `maxBytes` constraint on `UploadedFile::validate()` is a **separate** check that runs *after* PHP has accepted the request — use both: the PHP-level limit as the hard ceiling and the controller-level limit for per-endpoint policy.
 
 ## Security checklist
 
 `docs/review/file-upload.md` carries the full checklist. The four-line summary:
 
-1. **`finfo` mime, not client mime.** `$_FILES[]['type']` is forgeable.
-2. **Server-derived extension.** Pick the extension from the validated mime, not from `$_FILES[]['name']`. Reject `.php` / `.phtml` / `.html` / `.htaccess` even if the mime is plausible.
-3. **Scope the storage path.** Include `<user_id>` (or another scope identifier) in the path so a future bug in id parsing cannot cross-pollinate two users' files.
-4. **Bound the retrieve id.** Match `id_<X>` against an allowlist regex (`^[a-f0-9]{16}\.(png|jpg|pdf)$` in the example above) before concatenating it into a filesystem path.
+1. **`finfo` MIME type, not client MIME type.** `$_FILES[]['type']` is forgeable.
+2. **Server-derived extension.** Pick the extension from the validated MIME type, not from `$_FILES[]['name']`. Reject `.php` / `.phtml` / `.html` / `.htaccess` even if the MIME type is plausible.
+3. **Scope the storage path.** Include `<user_id>` (or another scope identifier) in the path so a future bug in id parsing cannot mix up two users' files.
+4. **Constrain the retrieval id.** Match `id_<X>` against an allowlist regex (`^[a-f0-9]{16}\.(png|jpg|pdf)$` in the example above) before concatenating it into a filesystem path.
 
-The framework helper enforces #1 (`UploadedFile::mime()` uses `finfo`); the other three are the controller's responsibility because the right shape depends on the app.
+The framework helper enforces #1 (`UploadedFile::mime()` uses `finfo`); the other three are the controller's responsibility because the right implementation depends on the app.
 
 ## OpenAPI
 
@@ -209,7 +209,7 @@ Multipart endpoints document their request body as `multipart/form-data` with a 
 - `docs/development/error-rendering.md` — how `DomainException('UPLOAD-...')` renders on REST vs HTML paths.
 - `docs/review/file-upload.md` — review checklist.
 - `docs/tutorials/building-a-service.md` § "Update OpenAPI" → "File upload (multipart) operations" — yaml shape.
-- `docs/field-trials/2026-05-field-trial-12.md` — the trial that surfaced every behavior in the `UploadedFile` section.
+- `docs/field-trials/2026-05-field-trial-12.md` — the trial that surfaced the `UploadedFile` behavior described on this page.
 - `docs/field-trials/2026-05-field-trial-46.md` — the trial that introduced the fluent `FileUpload` helper.
 - `class/xion/UploadedFile.php` — original wrapper source.
 - `class/xion/FileUpload.php` — fluent helper source (FT46).
