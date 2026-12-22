@@ -33,6 +33,7 @@ The goal is not to replace Laravel, Symfony, CodeIgniter, or Laminas. The goal i
 
 ## Documentation
 
+- Documentation site: <https://ayane.co.jp/en/docs/nene/> (tutorial, how-to guides, overview; built from `docs/`)
 - Project overview: `docs/project.md`
 - Documentation index: `docs/README.md`
 - Contributor guide: `docs/CONTRIBUTING.md`
@@ -128,9 +129,9 @@ composer require hideyukimori/nene-mcp
 
 Add a NENE2-compatible tool catalog (convention: `docs/mcp/tools.json`) aligned with `docs/api/openapi.yaml`, then point your MCP client at `vendor/bin/nene-mcp`. Integration details:
 
-- **[nene-mcp documentation site](https://hideyukimori.github.io/nene-mcp/howto/integrate-nene)** — bootstrap NeNe + MCP (integrator-facing)
+- **[nene-mcp documentation site](https://ayane.co.jp/en/docs/nene-mcp/howto/integrate-nene.html)** — bootstrap NeNe + MCP (integrator-facing)
 - [NeNe integration guide (repo)](https://github.com/hideyukiMORI/nene-mcp/blob/main/docs/integration/nene.md)
-- [Health catalog example (docs site)](https://hideyukimori.github.io/nene-mcp/howto/health-catalog-example)
+- [Health catalog example (docs site)](https://ayane.co.jp/en/docs/nene-mcp/howto/health-catalog-example.html)
 
 MCP stdio handling stays in `vendor/`; do not add MCP code under `class/xion/`.
 
