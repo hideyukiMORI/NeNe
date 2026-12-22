@@ -137,7 +137,7 @@ if ($id === null || !ctype_digit((string)$id)) {
 $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
 ```
 
-`ctype_digit()` rejects strings that `(int)` would silently truncate to 0 (e.g., `42abc` → `42`).
+`ctype_digit()` rejects strings that `(int)` would silently truncate (e.g., `42abc` → `42`).
 
 ## Summary
 

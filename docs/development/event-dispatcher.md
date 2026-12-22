@@ -20,7 +20,7 @@ use Nene\Func\EventDispatcher;
 
 | Method | Description |
 | --- | --- |
-| `EventDispatcher::listen(string $event, callable $listener): void` | Register a listener for the given event. Multiple listeners per event are allowed; fired FIFO. |
+| `EventDispatcher::listen(string $event, callable $listener): void` | Register a listener for the given event. Multiple listeners per event are allowed; they fire in FIFO order. |
 | `EventDispatcher::emit(string $event, array $payload = [], bool $stopOnError = true): array` | Emit an event, invoking all registered listeners. Returns collected `\Throwable`s when `$stopOnError = false`; always `[]` when `true`. |
 | `EventDispatcher::listeners(string $event): array` | Return all registered listeners for the event (useful in tests). |
 | `EventDispatcher::forget(?string $event = null): void` | Remove all listeners for one event, or all events when `null`. |
@@ -136,4 +136,4 @@ self::assertCount(1, EventDispatcher::listeners('user.deleted'));
 ## Related
 
 - `Nene\Func\I18n` — message catalog; can be used inside listeners to build localised notifications.
-- `Nene\Xion\HttpTermination` — use `emit()` before throwing termination to give listeners a chance to log or clean up.
+- `Nene\Xion\HttpTermination` — use `emit()` before throwing the termination exception to give listeners a chance to log or clean up.

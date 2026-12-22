@@ -20,7 +20,7 @@ The composite primary key `(follower_id, followee_id)` ensures uniqueness and se
 
 | Method | Description |
 | --- | --- |
-| `follow(string $followerId, string $followeeId): bool` | Follow a user. Returns `true` on success, `false` if already following or self-follow attempt. |
+| `follow(string $followerId, string $followeeId): bool` | Follow a user. Returns `true` on success, `false` if already following or on a self-follow attempt. |
 | `unfollow(string $followerId, string $followeeId): bool` | Unfollow a user. Returns `true` if removed, `false` if not following. |
 | `isFollowing(string $followerId, string $followeeId): bool` | Check whether $followerId follows $followeeId. |
 | `followers(string $userId): array` | List users following $userId. |

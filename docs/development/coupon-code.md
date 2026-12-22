@@ -76,7 +76,7 @@ $coupons->find('SUMMER20');
 | `max_uses` reached | null |
 | User already redeemed this code | null |
 
-All failures return null — no specific error code is exposed to prevent oracle attacks.
+All failures return null — to prevent oracle attacks, no specific error code is exposed.
 
 ## `discount` semantics
 
@@ -88,7 +88,7 @@ All failures return null — no specific error code is exposed to prevent oracle
 
 ## Key design points
 
-- **Two tables**: `coupon_codes` (definition) + `coupon_redemptions` (audit trail). Usage count derived from `COUNT(*)`.
+- **Two tables**: `coupon_codes` (definition) + `coupon_redemptions` (audit trail). The usage count is derived from `COUNT(*)`.
 - **Per-user prevention**: DB-enforced `UNIQUE (coupon_id, user_id)`.
 - **Atomic redeem**: transaction + UNIQUE constraint together prevent double-redemption races.
 - **PDO injection**: `__construct(private readonly ?PDO $db = null)`.

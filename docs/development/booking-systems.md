@@ -131,7 +131,7 @@ Check `rowCount() === 1` after execution. If 0, capacity was already reached.
 
 In Pattern A (UNIQUE constraint), both "already booked by me" and "booked by someone else" result in a constraint violation — you get a 409 for both and cannot easily distinguish them without an extra query.
 
-In Pattern B (COUNT check), you know exactly why the insert failed (capacity hit). If you also need "I already booked this" detection, add a UNIQUE on `(resource_id, user_id, booked_date)` for per-user exclusivity.
+In Pattern B (COUNT check), you know exactly why the insert failed (capacity hit). If you also need "I already booked this" detection, add a UNIQUE constraint on `(resource_id, user_id, booked_date)` for per-user exclusivity.
 
 ## Testing
 

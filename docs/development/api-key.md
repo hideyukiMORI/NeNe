@@ -77,7 +77,7 @@ $manager->revoke($id, ownerId: 'user:42');
 
 ## Rotation pattern
 
-Rotate creates a new key **before** revoking the old one. If creation fails, the old key remains active — no lockout risk.
+Rotation creates a new key **before** revoking the old one. If creation fails, the old key remains active — no lockout risk.
 
 ```php
 $result = $manager->rotate($oldKeyId, ownerId: 'user:42');
@@ -99,7 +99,7 @@ $manager->create('user:42', scope: 'read', expiresIn: 90 * 86400);
 
 ## Security notes
 
-- **SHA-256 without HMAC is acceptable** for API keys because 256-bit random values cannot be brute-forced regardless. HMAC would provide marginal defense-in-depth at added operational complexity.
+- **SHA-256 without HMAC is acceptable** for API keys because 256-bit random values cannot be brute-forced regardless. HMAC would provide marginal defense-in-depth at the cost of added operational complexity.
 - **Unified 401** for all `authenticate()` failures (invalid, expired, revoked, wrong scope) — prevents state disclosure.
 - **`key_hash` never exposed** in `authenticate()` or `list()` return values.
 - **Ownership check on revoke/rotate** — returns `false`/`null` for wrong owner (not 403, to avoid disclosing key existence to non-owners).

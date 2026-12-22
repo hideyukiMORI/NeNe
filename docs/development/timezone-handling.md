@@ -1,6 +1,6 @@
 # Timezone Handling
 
-How to accept, validate, store, and render timezone-aware datetimes in NeNe APIs. Pair with **`docs/development/temporal-data.md`** for date-range storage patterns.
+How to accept, validate, store, and render timezone-aware datetimes in NeNe APIs. Read this together with **`docs/development/temporal-data.md`** for date-range storage patterns.
 
 ## The core rule: store UTC, display local
 
@@ -23,9 +23,9 @@ new DateTimeZone('EST');    // succeeds — no exception
 new DateTimeZone('Foobar'); // throws: Unknown or bad timezone
 ```
 
-But `"EST"` is not an IANA identifier — it is a legacy abbreviation. DST-unaware, fragile, and not in `DateTimeZone::listIdentifiers()`.
+But `"EST"` is not an IANA identifier — it is a legacy abbreviation. It is DST-unaware, fragile, and not in `DateTimeZone::listIdentifiers()`.
 
-**Always validate with membership check:**
+**Always validate with a membership check:**
 
 ```php
 function isValidIanaTimezone(string $tz): bool

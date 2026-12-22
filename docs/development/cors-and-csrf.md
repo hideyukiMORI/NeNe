@@ -43,15 +43,15 @@ Configure CORS restrictively when:
 - Your API is accessed by browser-based clients from a known origin.
 - You want to prevent untrusted origins from reading API responses (even non-session API responses).
 
-NeNe does not ship a CORS middleware — add a `header('Access-Control-Allow-Origin: ...')` in `htdocs/index.php` or in a `preAction()` hook if your deployment needs cross-origin access.
+NeNe does not ship a CORS middleware — add a `header('Access-Control-Allow-Origin: ...')` call in `htdocs/index.php` or in a `preAction()` hook if your deployment needs cross-origin access.
 
 ## Summary
 
 | Concern | Mechanism | Who enforces |
 |---|---|---|
 | Prevent cross-origin JS from reading response | CORS (`Access-Control-Allow-Origin`) | Browser |
-| Prevent cross-site state-changing requests by authenticated user | CSRF token | Server |
-| Prevent state-changing requests without explicit credential | Bearer token + `Authorization` header | Server |
+| Prevent cross-site state-changing requests by an authenticated user | CSRF token | Server |
+| Prevent state-changing requests without an explicit credential | Bearer token + `Authorization` header | Server |
 
 **Do not rely on CORS as a CSRF defense.** Use NeNe's `X-CSRF-Token` for browser sessions, or Bearer auth for stateless clients.
 

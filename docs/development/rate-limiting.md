@@ -95,7 +95,7 @@ $key = 'rate:api:key:' . hash('sha256', $apiKey);
 $key = 'rate:global:endpoint:' . $endpointName;
 ```
 
-Namespace keys with `rate:` to distinguish from session and feature-flag keys in the same Redis instance.
+Namespace keys with `rate:` to distinguish them from session and feature-flag keys in the same Redis instance.
 
 ## Response headers
 
@@ -115,7 +115,7 @@ On a 429 response, `Retry-After` is also set to the same TTL value so clients ca
 
 ## RedisConnection
 
-NeNe already has `class/xion/RedisConnection.php` (singleton Predis client). Check the connection uses the same Redis instance as session storage. The rate limiter keys live alongside session keys — use distinct prefixes to avoid collisions.
+NeNe already has `class/xion/RedisConnection.php` (singleton Predis client). Check that the connection uses the same Redis instance as session storage. The rate limiter keys live alongside session keys — use distinct prefixes to avoid collisions.
 
 ```php
 $storage = new \Nene\Func\RedisRateLimiterStorage(\Nene\Xion\RedisConnection::getInstance());
@@ -128,13 +128,13 @@ $limiter = new \Nene\Func\RateLimiter($storage);
 |---|---|
 | Race on INCR + EXPIRE (two calls, not atomic) | Use a Lua script or Redis `SET key 0 EX <window> NX` for atomic initialization |
 | Fixed-window resets allow bursts at boundary | Use a sliding-window log (ZADD / ZREMRANGEBYSCORE) for strict rate control |
-| No distributed coordination across multiple PHP workers | Redis handles this natively — all workers share the same counter |
+| Coordination across multiple PHP workers | Redis handles this natively — all workers share the same counter |
 
 For most NeNe use cases (protecting login and registration endpoints on a single server), the simple INCR pattern is sufficient.
 
 ## Lua script for atomic initialization
 
-If the race between `INCR` and `EXPIRE` is a concern, use a Lua script that sets both atomically:
+If the race between `INCR` and `EXPIRE` is a concern, use a Lua script that runs both atomically:
 
 ```lua
 -- rate_limit.lua

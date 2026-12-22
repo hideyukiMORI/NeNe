@@ -89,7 +89,7 @@ $owner = bin2hex(random_bytes(8));   // 16-char hex
 $owner = \Ramsey\Uuid\Uuid::uuid4()->toString(); // UUIDv4
 ```
 
-A fixed hostname like `worker-1` becomes the same after restart, allowing a new process to accidentally reclaim a lock held by a crashed sibling with the same name.
+A fixed hostname like `worker-1` stays the same after a restart, allowing a new process to accidentally reclaim a lock held by a crashed sibling with the same name.
 
 ## Error semantics
 

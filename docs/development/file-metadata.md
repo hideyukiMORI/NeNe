@@ -2,7 +2,7 @@
 
 `Nene\Kit\FileMetadata` — file storage metadata management with soft delete.
 
-Records file metadata (path, MIME type, size, owner, storage backend) in the database. Does **not** manage the physical file — upload and deletion of the actual bytes is the application's responsibility.
+Records file metadata (path, MIME type, size, owner, storage backend) in the database. Does **not** manage the physical file — uploading and deleting the actual bytes is the application's responsibility.
 
 ## Schema
 
@@ -62,7 +62,7 @@ $fm->delete($id, 'user:1');   // false — already deleted
 
 ## Soft delete
 
-`delete()` sets `deleted_at` but keeps the row. `findByOwner()` excludes deleted files. `find()` returns deleted files (for admin/audit use). The physical file deletion is the application's responsibility.
+`delete()` sets `deleted_at` but keeps the row. `findByOwner()` excludes deleted files. `find()` returns deleted files (for admin/audit use). Deleting the physical file is the application's responsibility.
 
 ## MIME type filter
 
@@ -77,9 +77,9 @@ $fm->findByOwner('user:1', 'application/pdf');   // exact
 ## Key design points
 
 - **Metadata only**: no file I/O — decoupled from storage layer.
-- **`storage` field**: identifies the backend (`'local'`, `'s3'`, `'gcs'`); app uses it to route deletion.
+- **`storage` field**: identifies the backend (`'local'`, `'s3'`, `'gcs'`); the app uses it to route deletion.
 - **Soft delete**: owner-enforced; `deleted_at IS NULL` filter in `findByOwner()`.
-- **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
+- **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.
 
 ## Test patterns
 

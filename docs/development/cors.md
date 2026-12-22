@@ -56,7 +56,7 @@ The response will include `Access-Control-Allow-Origin: *`. This is appropriate 
 
 ### Explicit allow-list
 
-Pass a list of specific origins. The `Origin` request header is matched case-insensitively. If the incoming origin is in the list, it is reflected back in `Access-Control-Allow-Origin` (required for credentials). If not matched, no CORS headers are sent at all.
+Pass a list of specific origins. The `Origin` request header is matched case-insensitively. If the incoming origin is in the list, it is reflected back in `Access-Control-Allow-Origin` (required for credentials). If it does not match, no CORS headers are sent at all.
 
 ```php
 Cors::sendHeaders(

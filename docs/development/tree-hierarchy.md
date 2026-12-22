@@ -50,7 +50,7 @@ CREATE TABLE categories (
 );
 ```
 
-Root nodes use `parent_id = NULL`. A partial index on `parent_id` speeds up both
+Root nodes use `parent_id = NULL`. An index on `parent_id` speeds up both
 "fetch roots" queries and subtree queries.
 
 ---

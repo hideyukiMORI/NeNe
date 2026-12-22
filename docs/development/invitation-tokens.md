@@ -178,13 +178,13 @@ public function revokeDeleteRest(string $code): array
 ## Security notes
 
 - **Return 404, not 403, when an issuer tries to revoke someone else's code.** Returning 403 confirms the code exists and belongs to a different issuer — an information leak.
-- **The `WHERE code = :code AND status = :pending` guard in the UPDATE** prevents a race condition where two simultaneous claims could both succeed (each checks status before the other updates it). Both cannot match after the first UPDATE — the second UPDATE affects 0 rows.
+- **The `WHERE code = :code AND status = :pending` guard in the UPDATE** prevents a race condition where two simultaneous claims could both succeed (each checks status before the other updates it). Only the first UPDATE can match; the second affects 0 rows.
 - **Never expose the `claimed_by` user ID in responses to non-issuers.** Claiming proves the code is valid; who claimed it is the issuer's business only.
 - **Set a short expiry for registration invitations.** 24–72 hours is typical. A null `expires_at` is appropriate only for special cases (admin-issued permanent access, beta testers).
 
 ## Expiry format
 
-Store `expires_at` as `YYYY-MM-DD HH:MM:SS` UTC string. String comparison with `<` works correctly for lexicographic ISO datetime ordering:
+Store `expires_at` as a `YYYY-MM-DD HH:MM:SS` UTC string. String comparison with `<` works correctly because strings in this format sort chronologically:
 
 ```php
 if ($row['expires_at'] !== null && $row['expires_at'] < (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s')) {

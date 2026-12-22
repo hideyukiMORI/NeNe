@@ -188,7 +188,7 @@ public function summaryGetRest(int $itemId): array
 }
 ```
 
-`average` is `null` when no ratings exist (returns `null` instead of 0 to distinguish "no data" from "zero average").
+`average` is `null` when no ratings exist (`null` rather than 0, to distinguish "no data" from "zero average").
 
 ## Error codes
 
@@ -200,7 +200,7 @@ public function summaryGetRest(int $itemId): array
 
 ## MySQL upsert alternative
 
-MySQL supports `ON DUPLICATE KEY UPDATE` which avoids the try-catch pattern:
+MySQL supports `ON DUPLICATE KEY UPDATE`, which avoids the try-catch pattern:
 
 ```sql
 INSERT INTO ratings (item_id, rater_id, score, review)

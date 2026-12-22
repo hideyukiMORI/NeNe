@@ -47,11 +47,11 @@ public function itemPutRest(): array
 ## How it works
 
 1. **GET** returns the resource with an `ETag` header: `ETag: "v3"` (based on a `version` column).
-2. **PUT/DELETE** client sends `If-Match: "v3"`.
+2. On **PUT/DELETE**, the client sends `If-Match: "v3"`.
 3. Server checks: if the stored version matches, apply the write and increment `version`. If not, return `412 Precondition Failed`.
 4. If `If-Match` is absent, return `428 Precondition Required`.
 
-The client retries on 412 by fetching the latest version first.
+On 412, the client fetches the latest version and then retries.
 
 ## Schema
 
@@ -71,7 +71,7 @@ Add a `version` column to any resource that needs optimistic locking:
 ],
 ```
 
-Seed the `version` to `1` on insert. Increment on every successful update.
+Set `version` to `1` on insert. Increment it on every successful update.
 
 ## Mapper
 
@@ -185,7 +185,7 @@ public function itemPutRest(): array
 
 ## Caveats
 
-- Optimistic locking is appropriate for low-to-medium concurrency scenarios. Under very high write contention, clients spend most time retrying — consider pessimistic locking (SELECT ... FOR UPDATE) in those cases.
+- Optimistic locking is appropriate for low-to-medium concurrency scenarios. Under very high write contention, clients spend most of their time retrying — consider pessimistic locking (SELECT ... FOR UPDATE) in those cases.
 - If you cannot distinguish "not found" from "version mismatch" (because the update affected 0 rows for both reasons), returning 412 for both is acceptable. A subsequent GET will reveal whether the document exists.
 - `$_SERVER['HTTP_IF_MATCH']` works in NeNe's Apache-based Docker setup. In other environments, confirm the header is forwarded (some load balancers strip unknown headers).
 
@@ -194,7 +194,7 @@ public function itemPutRest(): array
 Use optimistic locking when:
 - Multiple users can edit the same resource (documents, shared notes, configs).
 - Writes are infrequent relative to reads.
-- A lost-update causes user-visible data loss.
+- A lost update causes user-visible data loss.
 
 Skip it for single-owner resources (the owner is the only writer — no concurrency risk).
 

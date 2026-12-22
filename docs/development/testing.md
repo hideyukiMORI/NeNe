@@ -10,7 +10,7 @@ Good early targets:
 
 - `Nene\Func\Text`
 - Small value transformation helpers
-- Extracted routing parser functions, after they exist
+- Extracted routing parser functions, once they exist
 
 Avoid as first targets:
 

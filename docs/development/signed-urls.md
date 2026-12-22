@@ -7,10 +7,10 @@ Time-limited, tamper-evident access tokens embedded directly in URLs. Generated 
 | Use case | Typical TTL | Notes |
 |---|---|---|
 | File / invoice download links | 1 hour | Short-lived to reduce unauthorized forwarding |
-| Email confirmation links | 24 hours | User must confirm before link expires |
+| Email confirmation links | 24 hours | User must confirm before the link expires |
 | Password-reset links | 1 hour | Short window to minimize brute-force exposure |
 | Admin invitation links | 72 hours | Long enough for the recipient to act |
-| One-time payment receipts | 30 days | Use replay-protection log if one-time enforcement is required |
+| One-time payment receipts | 30 days | Use a replay-protection log if one-time enforcement is required |
 
 Signed URLs let a resource be accessed **without session authentication** — the URL itself is the credential. They are ideal for links sent over email or SMS where the recipient may not be logged in.
 
@@ -36,7 +36,7 @@ $url = $signer->sign('/download/invoice', ['id' => 42]);
 // → /download/invoice?expires=1716858000&id=42&signature=<64-char-hex>
 ```
 
-Parameters are sorted by key before signing so the signature is key-order-independent. The `signature` parameter is always appended last (after sorting) and is not itself sorted into the payload.
+Parameters are sorted by key before signing so the signature is key-order-independent. The `signature` parameter is always appended last (after sorting) and is not part of the signed payload.
 
 ### `verify()`
 

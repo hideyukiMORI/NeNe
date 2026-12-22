@@ -6,7 +6,7 @@ How to add HTTP cache headers to NeNe REST endpoints using `Nene\Xion\HttpCache`
 
 HTTP caching avoids regenerating or retransmitting responses that have not changed. For a list endpoint that queries a database and serialises JSON, a cache hit means:
 
-- The client skips the request body entirely (304 Not Modified, zero-byte body).
+- The client skips downloading the response body entirely (304 Not Modified, zero-byte body).
 - A CDN or reverse proxy can serve cached responses without reaching PHP at all.
 - Database load drops for endpoints polled frequently.
 
@@ -37,7 +37,7 @@ NeNe's `HttpCache` is a thin static utility class. It does not introduce middlew
 
 ## Conditional GET flow
 
-When a client has a cached response it will send `If-Modified-Since: <timestamp>` on the next request. The controller checks this before doing any expensive work:
+When a client has a cached response, it sends `If-Modified-Since: <timestamp>` on the next request. The controller checks this before doing any expensive work:
 
 ```
 Client                           Controller / PHP

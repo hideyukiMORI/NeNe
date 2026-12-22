@@ -18,7 +18,7 @@ How to implement a secure token-based password reset in NeNe.
 - **User enumeration prevention**: `POST /password-reset` always returns 202 regardless of whether the email is registered.
 - **One-time use**: Set `used_at = NOW()` on completion. Reject already-used tokens with 409.
 - **Expiry**: Reject expired tokens with 410 Gone (not 404 — the token existed but is no longer valid).
-- **Old token invalidation**: On new reset request, invalidate previous unused tokens for the same user.
+- **Old token invalidation**: On a new reset request, invalidate previous unused tokens for the same user.
 
 ## Schema example
 

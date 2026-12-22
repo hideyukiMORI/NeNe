@@ -5,7 +5,7 @@ How to implement emoji / like reactions on arbitrary targets: toggle semantics (
 ## Design
 
 - **Toggle semantics:** a single PUT endpoint adds the reaction if absent, removes it if present. Different reaction types from the same user on the same target are independent.
-- **Polymorphic target:** store `target_type` + `target_id` to react on heterogeneous entities (posts, comments, replies) with a single table.
+- **Polymorphic target:** store `target_type` + `target_id` to react to heterogeneous entities (posts, comments, replies) with a single table.
 - **UNIQUE constraint as toggle key:** `(target_id, target_type, reaction_type, user_id)` prevents double reactions and is the key used to detect existing reactions.
 
 ## Schema
@@ -197,14 +197,14 @@ public function summaryGetRest(string $targetType, int $targetId): array
 
 ## API design note: toggle status codes
 
-The toggle endpoint can return different HTTP status codes to help callers distinguish outcome without parsing the body:
+The toggle endpoint can return different HTTP status codes to help callers distinguish the outcome without parsing the body:
 
 | Outcome | HTTP status | Rationale |
 |---|---|---|
 | Reaction added | 201 Created | A new resource was created |
 | Reaction removed | 200 OK | The resource was deleted |
 
-This deviates from pure REST (PUT is normally idempotent and returns the same status), but is pragmatic for toggle APIs. An alternative is always returning 200 with `"action": "added"|"removed"` in the body.
+This deviates from pure REST (PUT is normally idempotent and returns the same status), but is pragmatic for toggle APIs. An alternative is to always return 200 with `"action": "added"|"removed"` in the body.
 
 ## Related
 

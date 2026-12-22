@@ -35,7 +35,7 @@ id  effective_from      effective_to        price
 ],
 ```
 
-Store dates as `VARCHAR(10)` in `YYYY-MM-DD` ISO format rather than `DATETIME` for date-only precision. MySQL and SQLite compare ISO date strings lexicographically correctly.
+Store dates as `VARCHAR(10)` in `YYYY-MM-DD` ISO format rather than `DATETIME` for date-only precision. Lexicographic comparison of ISO date strings works correctly in both MySQL and SQLite.
 
 ## Mapper — current record lookup
 

@@ -84,7 +84,7 @@ public function postAction(): void
 }
 ```
 
-The `VALIDATION-FAILED` error code returns HTTP 422 Unprocessable Entity. The field-level errors can be embedded in the response body as additional data before calling `failure()`.
+The `VALIDATION-FAILED` error code returns HTTP 422 Unprocessable Entity. You can embed the field-level errors in the response body as additional data before calling `failure()`.
 
 ## Custom error messages with regex()
 

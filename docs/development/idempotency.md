@@ -150,7 +150,7 @@ if (strlen($rawKey) > 256) {
 ```
 
 Since the key is hashed before storage, the DB column is always 64 chars
-regardless of input length; the validation is only to protect against
+regardless of input length; the validation only protects against
 intentionally oversized requests.
 
 **TTL and purge strategy** — idempotency keys should not accumulate forever.

@@ -64,7 +64,7 @@ The bundled `mailpit` service catches every outgoing message. Open the web UI to
 http://localhost:8025/
 ```
 
-mailpit accepts SMTP on port 1025 inside the compose network and any auth credential (`MP_SMTP_AUTH_ACCEPT_ANY=1`). It is **dev-only** — production deploys must replace `NENE_MAIL_DSN` with a real SMTP relay (see "Production").
+mailpit accepts SMTP with any auth credential on port 1025 inside the compose network (`MP_SMTP_AUTH_ACCEPT_ANY=1`). It is **dev-only** — production deploys must replace `NENE_MAIL_DSN` with a real SMTP relay (see "Production").
 
 ## Testing
 
@@ -124,7 +124,7 @@ The framework's `MailMessage` is single-recipient by design:
 - **Templated bodies** — pass the rendered string in `body:`; if you want Smarty-rendered email, render the template in the controller and hand the result to `MailMessage`.
 - **Queued / batched send** — every `send()` is synchronous.
 
-Each of these is a separate ADR if a real app surfaces the need. The trial that surfaces it will weigh whether `MailMessage` grows arms or a sibling helper appears.
+Each of these would need its own ADR if a real app surfaces the need. The trial that surfaces it will weigh whether `MailMessage` is extended or a sibling helper is added.
 
 ## Related
 

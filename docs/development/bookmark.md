@@ -23,7 +23,7 @@ CREATE INDEX idx_bookmarks_user ON bookmarks (user_id, collection);
 
 | Method | Description |
 | --- | --- |
-| `save(string $userId, string $entityType, string $entityId, string $collection = ''): bool` | Bookmark an entity. Returns true if new, false if already exists. |
+| `save(string $userId, string $entityType, string $entityId, string $collection = ''): bool` | Bookmark an entity. Returns true if new, false if it already exists. |
 | `remove(string $userId, string $entityType, string $entityId): bool` | Remove bookmark. Returns true if deleted. |
 | `isSaved(string $userId, string $entityType, string $entityId): bool` | Check bookmark status. |
 | `list(string $userId, ?string $entityType = null, ?string $collection = null): array` | List bookmarks; optionally filter by type and/or collection. |
@@ -72,8 +72,8 @@ Pass `$collection = null` to `list()` to return all collections.
 
 ## Key design points
 
-- **UNIQUE (user_id, entity_type, entity_id)**: prevents duplicate bookmarks at DB layer.
-- **`save()` idempotent**: `INSERT OR IGNORE` / `INSERT IGNORE` — duplicate is a no-op returning `false`.
+- **UNIQUE (user_id, entity_type, entity_id)**: prevents duplicate bookmarks at the DB layer.
+- **`save()` is idempotent**: `INSERT OR IGNORE` / `INSERT IGNORE` — duplicate is a no-op returning `false`.
 - **Collection default `''`**: uncategorised bookmarks use an empty string, not NULL.
 - **`(entity_type, entity_id)`**: entity-agnostic — reuse across all content types.
 - **`list()` order**: `created_at DESC, id DESC` — most recently bookmarked first.

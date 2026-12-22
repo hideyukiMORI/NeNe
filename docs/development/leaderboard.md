@@ -62,7 +62,7 @@ if ($rank !== null) {
 
 ## Tied scores
 
-Users with identical scores share the same rank. The `rankings()` response uses dense-like ranking (the rank after two tied 1st-place entries is 3, not 2).
+Users with identical scores share the same rank. The `rankings()` response uses standard competition ranking (the rank after two tied 1st-place entries is 3, not 2).
 
 ## Leaderboard ID convention
 

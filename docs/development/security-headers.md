@@ -1,8 +1,8 @@
 # Security Headers
 
-How NeNe adds cross-cutting response headers (security or otherwise) to every PHP-generated response. Pair with ADR-0007 (`docs/adr/0007-response-decoration-boundary.md`).
+How NeNe adds cross-cutting response headers (security or otherwise) to every PHP-generated response. Read this together with ADR-0007 (`docs/adr/0007-response-decoration-boundary.md`).
 
-Audience: anyone hardening a production deployment or wiring an observability concern that needs a header on every response. Trial source: FT14 (`docs/field-trials/2026-05-field-trial-14.md`). Predicted by FT7 F-6 + FT8 F-4 and resolved by FT14.
+Audience: anyone hardening a production deployment or wiring an observability concern that needs a header on every response. Trial source: FT14 (`docs/field-trials/2026-05-field-trial-14.md`). The need was predicted by FT7 F-6 + FT8 F-4 and resolved by FT14.
 
 ## The pieces
 
@@ -22,10 +22,10 @@ Audience: anyone hardening a production deployment or wiring an observability co
 | `Content-Security-Policy` | unset | `NENE_SECURITY_CSP` | `default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'` |
 | `X-Frame-Options` | unset | `NENE_SECURITY_FRAME_OPTIONS` | `DENY` (or `SAMEORIGIN` if the app needs same-origin embedding) |
 | `Referrer-Policy` | unset | `NENE_SECURITY_REFERRER_POLICY` | `strict-origin-when-cross-origin` |
-| `Strict-Transport-Security` | unset | `NENE_SECURITY_HSTS` | `max-age=31536000; includeSubDomains` (HTTPS terminator必須) |
+| `Strict-Transport-Security` | unset | `NENE_SECURITY_HSTS` | `max-age=31536000; includeSubDomains` (requires an HTTPS terminator) |
 | `Permissions-Policy` | unset | `NENE_SECURITY_PERMISSIONS_POLICY` | `geolocation=(), microphone=(), camera=()` (deny by default; expand as features require) |
 
-Set values in `compose.prod.yaml` (or the equivalent overlay), one env var per header. NeNe ships **no** opinionated value — every CSP that ships is wrong for some deploy.
+Set values in `compose.prod.yaml` (or the equivalent overlay), one env var per header. NeNe ships **no** opinionated value — any CSP shipped as a default would be wrong for some deployment.
 
 ## How decoration reaches every response
 
@@ -65,7 +65,7 @@ If a production deploy needs CSP on static files too, add an Apache directive (t
 </FilesMatch>
 ```
 
-then `a2enconf` it in `Dockerfile`. The `zz-` prefix is intentional (FT8 trap — must load after `security.conf`).
+Then enable it with `a2enconf` in the `Dockerfile`. The `zz-` prefix is intentional (FT8 trap — must load after `security.conf`).
 
 ## Testing
 

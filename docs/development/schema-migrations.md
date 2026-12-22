@@ -32,10 +32,10 @@ That's the whole workflow. No Phinx, no Liquibase, no auto-apply.
 
 ## Why no auto-apply
 
-ADR-0009 picked **operator-applied** as the deliberate choice. The framework will never silently mutate your production schema. Three reasons:
+ADR-0009 deliberately chose **operator-applied** migrations. The framework will never silently mutate your production schema. Three reasons:
 
-1. **Destructive operations need data semantics.** Dropping a column means deciding whether to back up its data first. Renaming a column means deciding whether to copy-then-drop or `RENAME COLUMN`. Those decisions live in operator brains, not in a tool.
-2. **Rollback fantasy.** Even Phinx ships with caveats around rollback. NeNe does not pretend it can revert. The operator owns the consequence.
+1. **Destructive operations need data semantics.** Dropping a column means deciding whether to back up its data first. Renaming a column means deciding whether to copy-then-drop or `RENAME COLUMN`. Those decisions live in operators' heads, not in a tool.
+2. **Rollback is a fantasy.** Even Phinx ships with caveats around rollback. NeNe does not pretend it can revert. The operator owns the consequence.
 3. **Review-before-apply is the right pace.** A small framework with quarterly schema changes does not need pipeline integration. A bigger system that does can layer Phinx on top — NeNe does not preclude it.
 
 ## What `composer schema:diff` emits
@@ -129,13 +129,13 @@ Treat each `migrations/<date>-<slug>.sql` as a first-class artifact:
 
 - Commit it to the deploy repo (or the operator's runbook).
 - Include the output of `composer schema:check` as a sibling artifact so reviewers can confirm `SchemaDefinition` and `docker/mysql/init/001_schema.sql` match.
-- After applying, add a one-liner note in your release log: "applied 2026-05-23-add-archive-flag.sql to prod".
+- After applying, add a one-line note in your release log: "applied 2026-05-23-add-archive-flag.sql to prod".
 
 NeNe does not provide a migration history table. Operators who need multi-version tracking (Phinx-style "this migration ran on 2026-02-01") layer Phinx or a similar tool on top — `SchemaDefinition` stays the source of truth either way.
 
 ## Test coverage
 
-The `SchemaDiffer` engine is covered by `tests/Unit/Xion/SchemaDifferTest.php` (10 cases). Live verify against MySQL is part of the FT17 trial report; SQLite is unit-test-only because the dev compose stack doesn't include a SQLite DSN.
+The `SchemaDiffer` engine is covered by `tests/Unit/Xion/SchemaDifferTest.php` (10 cases). Live verification against MySQL is part of the FT17 trial report; SQLite is unit-test-only because the dev compose stack doesn't include a SQLite DSN.
 
 ## Related
 

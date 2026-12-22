@@ -75,7 +75,7 @@ For a multilingual search box, test with the actual target collation (`utf8mb4_u
 
 ## Common validation snippet
 
-A reusable pattern for validated string inputs:
+A reusable pattern for validating string inputs:
 
 ```php
 /**

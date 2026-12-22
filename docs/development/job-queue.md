@@ -27,7 +27,7 @@ CREATE INDEX idx_job_queue_dequeue ON job_queue (queue, status, available_at);
 | `enqueue(array $payload, string $queue = 'default', int $maxAttempts = 3, int $delaySeconds = 0): int` | Add job. Returns ID. |
 | `dequeue(string $queue = 'default'): ?array` | Claim next job atomically. Returns null when empty. |
 | `complete(int $jobId): void` | Mark as completed. |
-| `fail(int $jobId, string $error = ''): void` | Mark as failed or re-queue if retries remain. |
+| `fail(int $jobId, string $error = ''): void` | Re-queue if retries remain; otherwise mark as failed. |
 | `count(string $queue = 'default', ?string $status = null): int` | Count jobs (all or by status). |
 
 ## Status values
@@ -94,7 +94,7 @@ This prevents two workers from claiming the same job.
 - **FIFO**: `dequeue()` orders by `id ASC`.
 - **Multi-queue**: jobs are isolated by `queue` name; use separate queues for priority tiers.
 - **JSON payload**: `enqueue()` JSON-encodes; `dequeue()` JSON-decodes.
-- **PDO injection**: `__construct(private readonly ?PDO $db = null)`.
+- **PDO dependency injection**: `__construct(private readonly ?PDO $db = null)`.
 
 ## Test patterns
 

@@ -1,6 +1,6 @@
 # Agent Bearer Authentication
 
-How NeNe accepts an optional `Authorization: Bearer <token>` for stateless agent / MCP clients, alongside the existing browser session-cookie + CSRF flow. Pair with **ADR-0008** (`docs/adr/0008-optional-bearer-for-agent-routes.md`).
+How NeNe accepts an optional `Authorization: Bearer <token>` for stateless agent / MCP clients, alongside the existing browser session-cookie + CSRF flow. Read it together with **ADR-0008** (`docs/adr/0008-optional-bearer-for-agent-routes.md`).
 
 Audience: anyone integrating NeNe with an MCP server (e.g. `nene-mcp`), a script, an automation agent, or anything else that cannot maintain a cookie jar. Trial source: FT16 (`docs/field-trials/2026-05-field-trial-16.md`), driven by the cross-repo handoff from nene-mcp Issue #380.
 
@@ -56,7 +56,7 @@ No Apache configuration change is required. The same recipe is useful for any ot
 `AuthSession::bindBearer()` stores the bearer-bound user in a private instance field, **not** in `$_SESSION`. This is intentional:
 
 - The PHP session cookie is not generated or rotated for Bearer requests.
-- Two concurrent requests with the same Bearer get fresh authenticate-per-request — no shared state.
+- Two concurrent requests with the same Bearer are each authenticated afresh — no shared state.
 - The next request from the same client must re-authenticate (re-send the header). This is the correct stateless property.
 
 `isLoggedIn()` / `user()` / `userId()` return the bearer-bound user with precedence over any `$_SESSION` content, so an agent request that happens to carry both a Bearer header and a stale `PHPSESSID` cookie sees the Bearer user (the request's intent).
@@ -88,9 +88,9 @@ Either path authenticates the request. New endpoints that should accept agents a
 
 - **Choose a long random token.** Minimum recommendation: 32 bytes of entropy (`openssl rand -hex 32`). The framework does not validate token strength.
 - **Do not log the token.** The framework logs the resolved user identity, never the token bytes. Avoid `print_r($_SERVER)` or similar diagnostic dumps in custom controllers.
-- **Rotate by changing env.** No graceful overlap window — when the env changes, the old token immediately invalidates. Coordinate with the integrator before flipping the value.
-- **Token == admin.** The current design maps one env token to one user. Anyone with the token has that user's full read/write surface. A real multi-integrator deploy needs per-user personal-access-tokens (future ADR).
-- **HTTPS in production.** A Bearer token sent over plain HTTP is captured by anyone on the network path. Always deploy NeNe behind an HTTPS terminator.
+- **Rotate by changing env.** No graceful overlap window — when the env changes, the old token is immediately invalidated. Coordinate with the integrator before flipping the value.
+- **Token == admin.** The current design maps one env token to one user. Anyone with the token has that user's full read/write surface. A real multi-integrator deployment needs per-user personal-access-tokens (future ADR).
+- **HTTPS in production.** A Bearer token sent over plain HTTP can be captured by anyone on the network path. Always deploy NeNe behind an HTTPS terminator.
 
 ## Future direction: per-user personal access tokens
 

@@ -73,6 +73,6 @@ Never expose write endpoints (`POST /audit`, `DELETE /audit/{id}`) for audit rec
 
 ## Security notes
 
-- **Do not log secrets**: never include passwords, tokens, or API keys in payload.
+- **Do not log secrets**: never include passwords, tokens, or API keys in the payload.
 - **Actor from JWT claims**: always use `$claims['sub']` as `$actorId`, never a user-supplied value.
 - **Audit failures must not break primary operations**: `AuditLogger::record()` catches `PDOException` internally and logs the error via Monolog — the main operation continues.
