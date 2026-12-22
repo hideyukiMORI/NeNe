@@ -54,7 +54,7 @@ minLon         maxLon
 
 ## Formula
 
-Uses the **Haversine formula** for great-circle distances on a sphere (Earth radius = 6371 km). Accurate to within ~0.3% for distances up to thousands of kilometres.
+Uses the **Haversine formula** for great-circle distances on a sphere (Earth radius = 6371 km). Accurate to within ~0.6% for distances up to thousands of kilometres.
 
 ```
 a = sin²(Δlat/2) + cos(lat1) · cos(lat2) · sin²(Δlon/2)
@@ -66,5 +66,5 @@ d = R · c
 
 - **Static helper**: no state or DB dependency — pure math.
 - **No external dependencies**: standard PHP math functions only.
-- **Coordinate order**: `(lat, lon)` — not `(lon, lat)` as used by some GeoJSON libraries.
+- **Coordinate order**: `(lat, lon)` — not `(lon, lat)`, the order that GeoJSON uses.
 - **Boundary clamping**: `boundingBox()` clamps output to valid ranges (-90..90 lat, -180..180 lon).

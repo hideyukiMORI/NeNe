@@ -176,8 +176,10 @@ public function summaryGetRest(string $targetType, int $targetId): array
 
 ```json
 {
-    "status": "success",
+    "Result": true,
     "Data": {
+        "status": "success",
+        "errorCode": "",
         "total": 5,
         "by_type": { "like": 3, "heart": 2 },
         "user_reactions": ["like"]

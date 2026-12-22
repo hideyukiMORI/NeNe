@@ -43,7 +43,7 @@ The full list of env vars NeNe reads at boot lives in `ini/xSystemIni.php`. The 
 | `NENE_SECURITY_CSP`      | unset                     | `default-src 'self'; img-src 'self' data: https:; ...` | Content-Security-Policy emitted by `ResponseDecorator` (#387, ADR-0007). See `docs/development/security-headers.md` for a starting cookbook. |
 | `NENE_SECURITY_FRAME_OPTIONS` | unset                | `DENY` (or `SAMEORIGIN`) | X-Frame-Options. Browsers honor CSP `frame-ancestors` when both are set. |
 | `NENE_SECURITY_REFERRER_POLICY` | unset              | `strict-origin-when-cross-origin` | Referrer-Policy. |
-| `NENE_SECURITY_HSTS`     | unset                     | `max-age=31536000; includeSubDomains` | Strict-Transport-Security. **Only** set after HTTPS termination is verified — HSTS over plain HTTP traps browsers in a broken state. |
+| `NENE_SECURITY_HSTS`     | unset                     | `max-age=31536000; includeSubDomains` | Strict-Transport-Security. **Only** set after HTTPS termination is verified — if HTTPS then stops working, HSTS locks browsers out of the site until `max-age` expires. |
 | `NENE_SECURITY_PERMISSIONS_POLICY` | unset           | `geolocation=(), microphone=(), camera=()` | Permissions-Policy. Deny by default; expand as features require. |
 | `NENE_REQUEST_ID_HEADER` | `X-Request-ID` (compose default) | `X-Request-ID` or the proxy's existing name | Response header that carries the per-request id (#393). Empty string disables emission (logs are still tagged). See `docs/development/observability.md`. |
 | `NENE_REQUEST_ID_TRUST_INBOUND` | `1` (compose default)   | `1` behind a trusted proxy; `0` when the app is the public boundary | Whether to honor an inbound request-id. Generates a fresh ID when `0`. |
@@ -51,7 +51,7 @@ The full list of env vars NeNe reads at boot lives in `ini/xSystemIni.php`. The 
 | `NENE_AGENT_BEARER_USER` | `admin` (compose default) | the `user_id` the Bearer maps to | Identity the token authenticates as. Must exist in the `users` table. |
 | `NENE_ALLOWED_EXTERNAL_REDIRECTS` | empty (deny external) | comma-separated host allowlist, e.g. `example.com,partner.example.org` | Allowlist for `ControllerBase::location($uri, false)` open-redirect guard (#408). Empty / unset = every external redirect is rejected with HTTP 403 (fail-closed). |
 
-**Important**: setting `NENE_APP_ENV=production` *alone* switches `NENE_APP_DEBUG` (`0`) and `NENE_SESSION_SECURE` (`1`) to their safe defaults. If you set `NENE_APP_DEBUG=1` and forget `NENE_APP_ENV`, your "production" deploy will not have `Secure` cookies. The overlay `compose.prod.yaml` sets all three explicitly, so the bundled deploy avoids this pitfall.
+**Important**: setting `NENE_APP_ENV=production` *alone* switches `NENE_APP_DEBUG` (`0`) and `NENE_SESSION_SECURE` (`1`) to their safe defaults. If you set only `NENE_APP_DEBUG=0` and forget `NENE_APP_ENV`, your "production" deploy will not have `Secure` cookies. The overlay `compose.prod.yaml` sets all three explicitly, so the bundled deploy avoids this pitfall.
 
 ## Docker image surface
 
@@ -69,7 +69,7 @@ The image hardening drop-ins are always active (dev and prod), since they affect
 
 ## opcache
 
-The bundled image keeps PHP's opcache defaults (`opcache.validate_timestamps = On`), so PHP stats every included file on every request. For a busy production deploy, set `opcache.validate_timestamps = 0` (or a longer `revalidate_freq`) and run `opcache_reset()` (or restart the container) on each deploy. Drop the value into `docker/php/conf.d/zz-nene.ini` or override via a deploy-time conf.d drop-in.
+The bundled image keeps PHP's opcache defaults (`opcache.validate_timestamps = On`), so PHP keeps re-checking the timestamps of included files (every `opcache.revalidate_freq` seconds, 2 by default). For a busy production deploy, set `opcache.validate_timestamps = 0` (or a longer `revalidate_freq`) and run `opcache_reset()` (or restart the container) on each deploy. Drop the value into `docker/php/conf.d/zz-nene.ini` or override via a deploy-time conf.d drop-in.
 
 The framework does not ship this override itself because it makes the image less friendly for local development (template changes would not be picked up without a container restart).
 
@@ -105,7 +105,7 @@ The operator must ensure the target directory exists and is writable by the cont
 
 ## Secure cookies over plain HTTP
 
-Running the production-overlay container behind plain HTTP (port 8080 without a TLS terminator) will *not* break session login *with curl*, because curl ignores the `Secure` attribute on outbound cookies. It *will* break sessions in a real browser, because browsers refuse to send a `Secure` cookie over HTTP. Always deploy NeNe behind an HTTPS reverse proxy, or set `NENE_SESSION_SECURE=0` if you intentionally want to test the production bundle over HTTP.
+Running the production-overlay container behind plain HTTP (port 8080 without a TLS terminator) will *not* break session login *with curl on `localhost`*, because curl accepts and sends `Secure` cookies over plain HTTP for `localhost`. It *will* break sessions in a real browser, because browsers refuse to send a `Secure` cookie over HTTP. Always deploy NeNe behind an HTTPS reverse proxy, or set `NENE_SESSION_SECURE=0` if you intentionally want to test the production bundle over HTTP.
 
 ## Deployment checklist
 

@@ -46,7 +46,7 @@ The examples use a contact–group scenario (each owner's contacts can belong to
 ],
 ```
 
-> `contact_group_members` has no `id` or `created_at` — the composite primary key is the pair `(contact_id, group_id)`. Add `created_at` only if you need membership timestamps (e.g., "added to group on ...").
+> `contact_group_members` has no `id` or `created_at` — the composite unique key is the pair `(contact_id, group_id)`. Add `created_at` only if you need membership timestamps (e.g., "added to group on ...").
 
 ## Mapper: add to group (idempotent)
 

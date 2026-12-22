@@ -17,7 +17,7 @@ Both T1 and T2 pass the check, and both insert. The application must serialize t
 
 ## Pattern A — UNIQUE constraint (exclusive slots)
 
-For resources with one slot per time unit (hotel room nights, doctor appointments, parking spaces), a UNIQUE constraint on `(resource_id, date)` is the simplest guard:
+For resources with one slot per time unit (hotel room nights, doctor appointments, parking spaces), a UNIQUE constraint on `(resource_id, booked_date)` is the simplest guard:
 
 ```php
 // SchemaDefinition

@@ -74,7 +74,7 @@ See the tutorial at `docs/tutorials/building-a-service.md` § "Protect an Authen
 
 ## Method-mismatch (405)
 
-`Dispatcher::resolveActionRoute()` returns status 405 when the action exists in REST mode for *other* verbs but not for the requested one. The dispatcher emits the `METHOD-NOT-ALLOWED` envelope with the `Allow:` header listing supported verbs. This path is JSON-only — the framework does not currently render a 405 HTML page. If you have an HTML form that must reject a wrong verb, branch on `$this->method` inside `actionAction()` and render the response yourself.
+`Dispatcher::resolveActionRoute()` returns status 405 when the action exists in REST mode for *other* verbs but not for the requested one. The dispatcher emits the `METHOD-NOT-ALLOWED` envelope with the `Allow:` header listing supported verbs. This path is JSON-only — the framework does not currently render a 405 HTML page. If you have an HTML form that must reject a wrong verb, branch on `$this->method` inside `*Action()` and render the response yourself.
 
 ## Authoring an HTML controller error response
 
@@ -91,7 +91,7 @@ When the response is purely controller-driven (validation, business rules), the 
 
 ## Decoration ordering reminder
 
-Several error paths exit before `ControllerBase::run()` returns. Cross-cutting response decoration (security headers, request IDs) belongs in `HttpEmitter` (or a wrapper around it) rather than at the tail of `run()`. See the "Response decoration and the error-path early-exit trap" section in `docs/development/error-codes.md` for the full list.
+Several error paths exit before `ControllerBase::run()` returns. Cross-cutting response decoration (security headers, request IDs) belongs in `ResponseDecorator` rather than at the tail of `run()`. See the "Response decoration and the error-path early-exit trap" section in `docs/development/error-codes.md` for the full list.
 
 ## Related
 

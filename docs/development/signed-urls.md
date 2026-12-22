@@ -150,13 +150,13 @@ Signed URLs are valid until their `expires` timestamp — the same URL may be us
 
 1. After the first successful use, record the URL's `signature` in a `used_tokens` table.
 2. On subsequent requests, check the table before calling `requireValid()`. If the signature is already recorded, return 410 or 409.
-3. Clean up expired tokens periodically (e.g., `DELETE FROM used_tokens WHERE used_at < NOW() - INTERVAL 7 DAY`).
+3. Clean up old records periodically, but keep each one at least as long as the longest TTL you issue (e.g., `DELETE FROM used_tokens WHERE used_at < NOW() - INTERVAL 7 DAY` if no TTL exceeds 7 days).
 
 NeNe does not ship a built-in one-time-use enforcement layer — this is intentionally left to the application because the storage backend and cleanup strategy differ per project.
 
 ### What "expires" means
 
-The `expires` parameter is a Unix timestamp (seconds since epoch). The comparison uses `time()` on the server. Signed URLs do not account for client clock skew — if you need to tolerate small skew, add a grace period to the TTL (e.g., add 30 seconds).
+The `expires` parameter is a Unix timestamp (seconds since epoch). The comparison uses `time()` on the server. Client clocks play no part. If the signing and verifying servers' clocks may differ slightly, add a grace period to the TTL (e.g., add 30 seconds).
 
 ### HMAC algorithm
 
@@ -165,7 +165,7 @@ HMAC-SHA256 is used. The payload is `path?sorted_query_params` where parameters 
 ## Related files
 
 - `class/kit/SignedUrl.php` — implementation.
-- `tests/Unit/Kit/SignedUrlTest.php` — unit tests (15 tests).
+- `tests/Unit/Kit/SignedUrlTest.php` — unit tests.
 - `config/error_codes.php` — `SIGNED-URL-EXPIRED` (410) and `SIGNED-URL-INVALID` (403).
 - `docs/development/error-codes.md` — error code catalog.
 - `docs/development/invitation-tokens.md` — related pattern for invitation tokens.

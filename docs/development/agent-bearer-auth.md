@@ -25,7 +25,7 @@ Browser users continue to log in with `POST /session/login` and use the resultin
 3. If the token matches `NENE_AGENT_BEARER_TOKEN` (via `hash_equals` — constant-time), the helper looks up the user identified by `NENE_AGENT_BEARER_USER` (default `admin`) and calls `AuthSession::bindBearer($userRow)`.
 4. From this point in the request, `AUTH_SESSION->isLoggedIn()` returns `true`, `AUTH_SESSION->user()` returns the bearer-bound user, and `AUTH_SESSION->isBearerAuthenticated()` returns `true`.
 5. `CsrfProtectionPolicy::requiresToken()` sees the bearer flag and returns `false`, so state-changing requests do not need `X-CSRF-Token`.
-6. The next request starts from scratch — Bearer authentication is **stateless** on the server side: the bearer user is **not** stored in `$_SESSION`, and the PHP session cookie is never touched.
+6. The next request starts from scratch — Bearer authentication is **stateless** on the server side: the bearer user is **not** stored in `$_SESSION`, and `BearerAuth` never touches the PHP session cookie.
 
 When `NENE_AGENT_BEARER_TOKEN` is empty (the default), `resolve()` is a no-op — the cookie+CSRF path runs unchanged.
 
@@ -55,7 +55,7 @@ No Apache configuration change is required. The same recipe is useful for any fu
 
 `AuthSession::bindBearer()` stores the bearer-bound user in a private instance field, **not** in `$_SESSION`. This is intentional:
 
-- The PHP session cookie is not generated or rotated for Bearer requests.
+- `bindBearer()` does not generate or rotate the PHP session cookie. (`session_start()` runs earlier, so PHP may still send one.)
 - Two concurrent requests with the same Bearer token are each authenticated afresh — no shared state.
 - The next request from the same client must re-authenticate (re-send the header). This is the intended stateless behavior.
 

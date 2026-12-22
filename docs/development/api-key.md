@@ -8,7 +8,7 @@
 |----------|--------|
 | Format | `nk_{base64url(32 random bytes)}` — type-prefixed, 256-bit entropy |
 | Storage | SHA-256 hash only. The raw key is returned once at creation and never stored. |
-| Lookup | 16-character prefix stored in `prefix` column (indexed) → O(1) lookup before hash comparison |
+| Lookup | 16-character prefix stored in `prefix` column (indexed) → fast lookup before hash comparison |
 | Hash comparison | `hash_equals()` — timing-safe, prevents prefix oracle attacks |
 
 ## Schema

@@ -82,7 +82,7 @@ class InvitationMapper extends \Nene\Xion\DataMapperBase
         if ($row['status'] !== 'pending') {
             return 'already_used';
         }
-        if ($row['expires_at'] !== null && $row['expires_at'] < (new \DateTime())->format('Y-m-d H:i:s')) {
+        if ($row['expires_at'] !== null && $row['expires_at'] < (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s')) {
             return 'expired';
         }
 
@@ -98,7 +98,7 @@ class InvitationMapper extends \Nene\Xion\DataMapperBase
         $stmt->bindValue(':pending', 'pending',                                    PDO::PARAM_STR);
         $this->execute($stmt);
 
-        return 'ok';
+        return $stmt->rowCount() > 0 ? 'ok' : 'already_used';
     }
 
     /** @return 'ok'|'not_found'|'not_pending' */

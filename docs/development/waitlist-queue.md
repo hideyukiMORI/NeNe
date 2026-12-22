@@ -14,7 +14,7 @@ WHERE queue = :queue
   AND joined_at <= :target_joined_at
 ```
 
-This returns the user's 1-based ordinal position. The result is always accurate without any cascading updates.
+This returns the user's 1-based ordinal position. No cascading updates are needed. (Users who join in the same second share the same position.)
 
 ## Schema
 

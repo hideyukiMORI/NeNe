@@ -2,7 +2,7 @@
 
 This tutorial shows the common implementation path for a small NeNe service.
 
-Read this as a guide for a renovated legacy framework. NeNe intentionally keeps the familiar shape of older PHP frameworks: URL segments select a controller and action, HTML pages use `actionAction()` methods, and data access stays close to small mapper classes. The modern parts are added around that shape: method-specific REST handlers, API response catalogs, OpenAPI, tests, Docker, and explicit security defaults.
+Read this as a guide for a renovated legacy framework. NeNe intentionally keeps the familiar shape of older PHP frameworks: URL segments select a controller and action, HTML pages use `{action}Action()` methods, and data access stays close to small mapper classes. The modern parts are added around that shape: method-specific REST handlers, API response catalogs, OpenAPI, tests, Docker, and explicit security defaults.
 
 If you know frameworks such as CodeIgniter 2/3 or Zend Framework 1, the flow should feel familiar. The difference is that NeNe keeps the core much smaller and documents the modern safety rails you should add when building services.
 
@@ -200,8 +200,8 @@ Form template (`view/source/note/new.tpl`):
 
 Two cautions worth knowing up front:
 
-- `actionAction()` is invoked for **any** HTTP method when no method-specific REST handler exists. If you write a `createAction()`, it is reachable at `GET /note/create` and runs on GET too — guard with `$this->method !== 'POST'` before performing any side effect, or use the `indexAction` + internal dispatch shape shown above so that the write logic runs only inside the 'POST' branch.
-- The framework enforces CSRF checks only in REST mode (`indexPostRest`, etc.), and only when the user is logged in. HTML actions reached as `actionAction` skip the framework's CSRF gate by design — for authenticated state-changing forms, see "Protect an Authenticated Form" below.
+- `{action}Action()` is invoked for **any** HTTP method when no method-specific REST handler exists. If you write a `createAction()`, it is reachable at `GET /note/create` and runs on GET too — guard with `$this->method !== 'POST'` before performing any side effect, or use the `indexAction` + internal dispatch shape shown above so that the write logic runs only inside the 'POST' branch.
+- The framework enforces CSRF checks only in REST mode (`indexPostRest`, etc.), and only when the user is logged in. HTML actions reached as `{action}Action` skip the framework's CSRF gate by design — for authenticated state-changing forms, see "Protect an Authenticated Form" below.
 
 ## Protect an Authenticated Form
 
@@ -215,7 +215,7 @@ When a server-rendered form submits state-changing data behind a login (creating
 Skeleton:
 
 ```php
-class PrivateNoteController extends ControllerBase
+class PrivatenoteController extends ControllerBase
 {
     public function newAction(): void
     {
@@ -340,7 +340,7 @@ State-changing REST requests such as `POST`, `PUT`, `PATCH`, and `DELETE` requir
 
 ### Normalize the row before returning
 
-Mappers return raw `PDOStatement::fetch(PDO::FETCH_ASSOC)` rows. Every value is a `string` (or `null`) — PDO does not type-cast columns by default. Returning a raw row as JSON sends `"id": "1"`, `"is_completed": "0"`, and other loosely typed values.
+Mappers return raw `PDOStatement::fetch(PDO::FETCH_ASSOC)` rows. PDO returns integer columns as `int`, but booleans arrive as `0` / `1` and `DECIMAL` values as strings. Returning a raw row as JSON sends `"is_completed": 0` and other loosely typed values.
 
 Define a small per-controller `normalizeRow()` helper that casts each column to its intended PHP type, and use it on every row the controller returns:
 
@@ -368,7 +368,7 @@ class ArticleController extends ControllerBase
         return [
             'id' => (int)$row['id'],
             'title' => (string)$row['title'],
-            'is_published' => (bool)$row['is_published'],
+            'body' => (string)$row['body'],
             'created_at' => (string)$row['created_at'],
         ];
     }
@@ -379,8 +379,8 @@ The helper is intentionally per-entity — each table has its own column list an
 
 Two reasons to do this even on a one-off endpoint:
 
-- JSON consumers (browsers, JS clients, the contract test) rely on declared types. `"is_published": "0"` is truthy in JavaScript.
-- The OpenAPI schema you author (`type: integer`, `type: boolean`) does not reshape the response — it only describes the intended shape. The contract test asserts the wire data conforms.
+- JSON consumers (browsers, JS clients) rely on declared types. `"is_completed": 0` is not `=== false` in JavaScript.
+- The OpenAPI schema you author (`type: integer`, `type: boolean`) does not reshape the response — it only describes the intended shape. The contract test checks only operations and HTTP statuses, not response bodies, so it will not catch a mismatch.
 
 ## Keep Controllers Thin
 
@@ -630,18 +630,18 @@ class ArticleMapper extends DataMapperBase
 }
 ```
 
-When you add a new table, keep MySQL and SQLite setup aligned:
+When you add a new table, define it in `SchemaDefinition`, then run `composer schema:generate` to update the MySQL init file. SQLite setup reads the definition directly. The files that change:
 
 ```text
+class/xion/SchemaDefinition.php
 docker/mysql/init/001_schema.sql
-cli/initSQLite.php
 ```
 
 ### Reserved method names in DataMapperBase
 
 `DataMapperBase` already declares `insert()`, `update()`, `delete()`, `find()`, `findALL()`, `countById()`, and `countAll()` as public methods. Overriding any of these with an incompatible signature causes a PHP fatal error.
 
-Name your own mapper methods to avoid collisions. For soft-delete (setting `is_deleted = 1`) the conventional choice is `softDelete(int $id): bool`.
+Name your own mapper methods to avoid collisions. For soft-delete (setting `is_deleted = 1`), use a name such as `markDeleted(int $id): bool`; `softDelete()` is also taken by `DataMapperBase`.
 
 ### Column nullability
 

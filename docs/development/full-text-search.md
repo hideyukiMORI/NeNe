@@ -121,7 +121,7 @@ ORDER BY MATCH(title, body) AGAINST(:q IN NATURAL LANGUAGE MODE) DESC
 LIMIT 20;
 ```
 
-MySQL FULLTEXT has a minimum word length (default 4 characters) and stopwords that can affect results. For short terms, fall back to LIKE.
+MySQL FULLTEXT has a minimum word length (default 3 characters for InnoDB) and stopwords that can affect results. For short terms, fall back to LIKE.
 
 ---
 

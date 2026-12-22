@@ -2,7 +2,7 @@
 
 How to track user sessions — tokens, heartbeats, and revocation — on top of NeNe's existing cookie-based auth. Useful for "active devices" UIs, multi-device logouts, and security audit logs.
 
-This is an application-layer session table, not a replacement for `$_SESSION`. NeNe's PHP session cookie handles auth; this table tracks metadata about that session (IP, user agent, last seen) and supports bulk revocation.
+This is an application-layer session table, not a replacement for `$_SESSION`. NeNe's PHP session cookie handles auth; this table tracks metadata about that session (IP, user agent, last seen) and supports bulk revocation. Revoking a row does not end the PHP session by itself; your request handling must also check `revoked_at`.
 
 ## Schema
 

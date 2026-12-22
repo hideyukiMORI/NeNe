@@ -60,11 +60,11 @@ final class NoteController extends ControllerBase
 }
 ```
 
-This emits three RFC 8594 headers on every response from that controller:
+This emits three deprecation-related headers on every response from that controller:
 
 ```
 Deprecation: true
-Sunset: Wed, 01 Jan 2027 23:59:59 GMT
+Sunset: Fri, 01 Jan 2027 23:59:59 GMT
 Link: </v2/notes>; rel="successor-version"
 ```
 

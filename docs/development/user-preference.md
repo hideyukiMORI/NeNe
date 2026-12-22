@@ -20,7 +20,7 @@ The composite primary key `(user_id, pref_key)` ensures one value per user per k
 
 | Method | Description |
 | --- | --- |
-| `get(string $userId, string $key, ?string $default = null): ?string` | Get preference as string, or $default if not set. |
+| `get(string $userId, string $key, string $default = ''): string` | Get preference as string, or $default if not set. |
 | `getInt(string $userId, string $key, int $default = 0): int` | Get preference cast to int. |
 | `getBool(string $userId, string $key, bool $default = false): bool` | Get preference cast to bool. |
 | `set(string $userId, string $key, string $value): void` | Create or overwrite a preference. |

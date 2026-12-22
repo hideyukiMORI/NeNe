@@ -165,7 +165,7 @@ Two options:
 2. **On-read TTL:** check `created_at` in `get()` and treat expired rows as
    cache misses. Requires adding the expiry logic to `IdempotencyStore::get()`.
 
-Choose option 1 (cron purge) for simplicity unless the table is expected to
+Choose option 1 (cron purge) for simplicity, especially if the table is expected to
 grow very large.
 
 **Key scope** — if the service is multi-tenant, include the user or tenant ID

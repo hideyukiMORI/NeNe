@@ -94,7 +94,7 @@ The first match wins. **There is no `Accept`-header content negotiation.** A req
 
 A few points worth flagging:
 
-- **Do not define `{action}{Verb}Rest` and `{action}Action` for the same `action` on the same controller.** The HTML caller will receive JSON because the REST handler wins. If you need both shapes, split them into separate URLs — for example, `/notes/index` (HTML) and `/notes/list` (JSON) — or branch on `$this->method` inside `actionAction()` and emit JSON manually only for explicit API verbs.
+- **Do not define `{action}{Verb}Rest` and `{action}Action` for the same `action` on the same controller.** The HTML caller will receive JSON because the REST handler wins. If you need both shapes, split them into separate URLs — for example, `/notes/index` (HTML) and `/notes/list` (JSON) — or branch on `$this->method` inside `{action}Action()` and emit JSON manually only for explicit API verbs.
 - `*Rest` and `*Action` methods *can* coexist on the same controller for **different** actions (most controllers do this). The restriction applies only to the same `action` name and verb.
 - Surveyed and confirmed in FT7 (`docs/field-trials/2026-05-field-trial-7.md` F-4): trying to mix shapes silently breaks the FT5 unauthenticated-HTML redirect because the REST handler is preferred and returns a JSON 401 envelope instead.
 
@@ -127,7 +127,7 @@ A few consequences worth flagging when generating routes (by hand or with an AI 
 - The path on the wire is `/{controller}/{action}/id_X`, not `/{controller}/{action}/{id}`.
 - OpenAPI `paths` keys use the literal underscore form (`/todo/item/id_{id}`) so the documented and runtime paths stay aligned.
 - Query strings (`?key=value`) still work via `Request::getQuery($key)` when filter-style parameters are needed instead.
-- A REST client written against a `{id}` template will hit 404 because the dispatcher takes only the first two URL segments as controller and action.
+- A REST client written against a `{id}` template will fail: the dispatcher takes only the first two URL segments as controller and action, so `/todo/42` is a 404, and a bare `42` in `/todo/item/42` is ignored because it is not a `key_value` pair.
 
 When in doubt, read `class/xion/UrlParameter.php` for the parsing logic and see `class/controller/TodoController.php` for existing samples.
 
@@ -203,7 +203,7 @@ Do not create an alternate transaction helper for new features unless an Issue a
 
 ### Surfacing domain errors from inside a transaction
 
-A `TransactionManager::run()` callback that throws a plain `Throwable` rolls back the transaction, but the exception then escapes to `htdocs/index.php`'s catch-all and produces a plain-text 500 response. That is the wrong shape for domain-level failures such as "referenced row not found" or "duplicate name".
+A `TransactionManager::run()` callback that throws a plain `Throwable` rolls back the transaction, but the exception then escapes to `htdocs/index.php`'s catch-all and produces a generic 500 response. That is the wrong shape for domain-level failures such as "referenced row not found" or "duplicate name".
 
 For these cases, throw `Nene\Xion\DomainException` with a registered error code. The top-level handler in `htdocs/index.php` catches it and converts it to the standard JSON failure envelope with the HTTP status declared in `config/error_codes.php`:
 
@@ -212,7 +212,7 @@ use Nene\Xion\DomainException;
 use Nene\Xion\TransactionManager;
 
 $transaction = new TransactionManager();
-$transaction->run(function () use ($bookmarkMapper, $junctionMapper, $tagIds): void {
+$transaction->run(function () use ($tagMapper, $junctionMapper, $bookmarkId, $tagIds): void {
     foreach ($tagIds as $tagId) {
         if (!$tagMapper->exists($tagId)) {
             throw new DomainException('BOOKMARK-TAG-IDS-INVALID');

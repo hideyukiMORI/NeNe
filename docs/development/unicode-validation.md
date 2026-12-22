@@ -8,7 +8,7 @@ NeNe applications often handle multilingual input — Japanese, Arabic, emoji, a
 
 ```json
 {"title": "ホーム"}       // ✅ readable
-{"title": "ホーム"}  // ❌ old behavior
+{"title": "\u30db\u30fc\u30e0"}  // ❌ old behavior
 ```
 
 > **Note for `<script>` context:** `View::encodeScriptJson()` intentionally does NOT use `JSON_UNESCAPED_UNICODE` because it outputs JSON inside an HTML `<script>` tag where unescaped line terminators (U+2028, U+2029) could break the script block. Use `json_encode` with the `JSON_HEX_*` flags for that context.
@@ -69,7 +69,7 @@ $value = str_replace("\x00", '', $value);
 
 ## LIKE search with non-ASCII
 
-LIKE pattern matching is case-insensitive for ASCII but case-sensitive for non-ASCII in most MySQL collations. For Japanese, MySQL's `utf8mb4_unicode_ci` collation handles case folding for Latin characters; Hiragana/Katakana are treated as distinct.
+In SQLite, LIKE is case-insensitive for ASCII but case-sensitive for non-ASCII. In MySQL it depends on the collation: `utf8mb4_unicode_ci` ignores case for non-ASCII letters too, and it treats corresponding Hiragana and Katakana as equal.
 
 For a multilingual search box, test with the actual target collation (`utf8mb4_unicode_ci` is the NeNe default).
 

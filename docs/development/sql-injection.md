@@ -61,7 +61,7 @@ Validate the sort column against a strict whitelist before interpolation:
 class ArticleMapper extends DataMapperBase
 {
     /** @var array<string, string> Allowed sort columns (input => SQL column). */
-    private const SORT_COLUMNS = [
+    public const SORT_COLUMNS = [
         'id'         => 'id',
         'title'      => 'title',
         'created_at' => 'created_at',

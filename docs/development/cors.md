@@ -84,7 +84,7 @@ This is useful in middleware that needs to gate logic before headers are emitted
 
 ## Credential and cookie flows
 
-When your SPA sends session cookies or `Authorization` headers cross-origin, both sides must opt in:
+When your SPA sends session cookies cross-origin, both sides must opt in:
 
 **Server side** — pass `credentials: true` to `sendHeaders()`:
 

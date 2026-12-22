@@ -68,7 +68,7 @@ function utcToLocal(string $utcDatetime, string $ianaTimezone): string
 
 ## Schema
 
-Store `started_at_utc` as a `DATETIME`-equivalent string (`YYYY-MM-DD HH:MM:SS`). Also store the original timezone name so that the local time can be reconstructed later:
+Store `started_at` in UTC as a `DATETIME`-equivalent string (`YYYY-MM-DD HH:MM:SS`). Also store the original timezone name so that the local time can be reconstructed later:
 
 ```php
 // class/xion/SchemaDefinition.php
@@ -152,11 +152,11 @@ PHP's `DateTimeImmutable` resolves ambiguous times to the **first occurrence** (
 
 ### Non-existent times (clock springs forward)
 
-When a clock springs forward, some local times do not exist (e.g., `2026-03-08 02:30:00 America/New_York`) — the clock jumps from 02:00 to 03:00. PHP silently adjusts to the nearest valid time. For user-facing input, validate that the local → UTC → local round trip reproduces the original input:
+When a clock springs forward, some local times do not exist (e.g., `2026-03-08 02:30:00 America/New_York`) — the clock jumps from 02:00 to 03:00. PHP silently shifts the time forward by the length of the gap (02:30 becomes 03:30). For user-facing input, validate that the local → UTC → local round trip reproduces the original input:
 
 ```php
 $reconstructed = utcToLocal(localToUtc($localDt, $tz), $tz);
-if ($reconstructed !== $localDt) {
+if ($reconstructed !== str_replace('T', ' ', $localDt)) {
     return $this->API_RESPONSE->failure('EVENT-START-NONEXISTENT'); // DST gap
 }
 ```

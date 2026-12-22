@@ -15,7 +15,7 @@ How to implement a secure token-based password reset in NeNe.
 ## Security design
 
 - **Store only the hash**: `PasswordResetToken::hash($raw)` goes to the DB; `$raw` goes to the user via email.
-- **User enumeration prevention**: `POST /password-reset` always returns 202 regardless of whether the email is registered.
+- **User enumeration prevention**: `POST /password-reset` always returns the same response regardless of whether the email is registered.
 - **One-time use**: Set `used_at = NOW()` on completion. Reject already-used tokens with 409.
 - **Expiry**: Reject expired tokens with 410 Gone (not 404 — the token existed but is no longer valid).
 - **Old token invalidation**: On a new reset request, invalidate previous unused tokens for the same user.
@@ -60,7 +60,7 @@ public function indexPostRest(): array
         // Send email with $raw (URL: /password-reset/{$raw})
         $this->mailer->send($email, 'Reset your password', "Link: /password-reset/{$raw}");
     }
-    // Always return 202 — prevents user enumeration
+    // Always return the same response — prevents user enumeration
     return $this->API_RESPONSE->success(['message' => 'If the email is registered, a reset link has been sent.']);
 }
 ```
@@ -92,7 +92,7 @@ public function completePostRest(): array
 }
 ```
 
-## Error codes to add in `config/error_codes.php`
+## Error codes in `config/error_codes.php`
 
 ```php
 'TOKEN-EXPIRED' => [

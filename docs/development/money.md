@@ -16,8 +16,8 @@ fractions exactly. The classic example:
 var_dump(0.1 + 0.2 === 0.3); // bool(false)
 ```
 
-In financial code this causes invisible rounding errors. A 10% tax on ¥999
-calculated with floats may produce ¥99.89999… which rounds incorrectly.
+In financial code this causes invisible rounding errors. For example,
+`(int) (19.99 * 100)` gives `1998`, not `1999`.
 
 By storing amounts as plain `int` (smallest unit), all arithmetic uses exact
 integer operations. The only rounding decision is explicit, at the moment you

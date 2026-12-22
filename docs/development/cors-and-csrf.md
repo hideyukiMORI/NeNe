@@ -43,7 +43,7 @@ Configure CORS restrictively when:
 - Your API is accessed by browser-based clients from a known origin.
 - You want to prevent untrusted origins from reading API responses (even non-session API responses).
 
-NeNe does not ship a CORS middleware — add a `header('Access-Control-Allow-Origin: ...')` call in `htdocs/index.php` or in a `preAction()` hook if your deployment needs cross-origin access.
+NeNe does not send CORS headers by default — call `Nene\Kit\Cors::sendHeaders()` in a `preAction()` hook if your deployment needs cross-origin access (see `docs/development/cors.md`).
 
 ## Summary
 

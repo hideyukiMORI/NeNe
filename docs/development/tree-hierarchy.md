@@ -120,7 +120,7 @@ $flat   = $categoryMapper->findAll();
 $tree   = TreeHelper::build($flat);
 $items  = TreeHelper::flatten($tree);
 
-// $items is a depth-sorted flat list; each node has a `_depth` key.
+// $items is a depth-first flat list; each node has a `_depth` key.
 // Render an indented <option> list:
 foreach ($items as $item) {
     $indent = str_repeat('　', $item['_depth']);   // full-width space for visual indent
@@ -180,7 +180,7 @@ $depth = TreeHelper::depth($flat, $nodeId);
 if ($depth === -1) {
     // node does not exist
 }
-// depth 0 = root, 1 = first child, 2 = grandchild, …
+// depth 0 = root, 1 = child, 2 = grandchild, …
 ```
 
 ---
