@@ -67,7 +67,7 @@ final class RateLimiter
             header('Retry-After: ' . $ttl);
             throw new HttpTermination(
                 JsonResponder::response(
-                    ['Result' => false, 'Data' => [
+                    ['Result' => true, 'Data' => [
                         'status'       => 'failure',
                         'errorCode'    => 'RATE-LIMIT-EXCEEDED',
                         'errorMessage' => 'Too many requests. Please retry after ' . $ttl . ' seconds.',

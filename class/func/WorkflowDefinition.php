@@ -124,7 +124,7 @@ final class WorkflowDefinition
         if (!self::canTransition($workflow, $fromState, $toState)) {
             throw new \Nene\Xion\HttpTermination(
                 \Nene\Xion\JsonResponder::response(
-                    ['Result' => false, 'Data' => [
+                    ['Result' => true, 'Data' => [
                         'status'       => 'failure',
                         'errorCode'    => 'INVALID-TRANSITION',
                         'errorMessage' => "Transition from '{$fromState}' to '{$toState}' is not allowed.",
