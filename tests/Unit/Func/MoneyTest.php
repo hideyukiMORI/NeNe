@@ -56,13 +56,30 @@ final class MoneyTest extends TestCase
         self::assertSame(100, $result->amount());
     }
 
-    public function testRoundAfterMultiply(): void
+    public function testMultiplyTruncatesByDefault(): void
     {
-        // 1000 * 0.108 = 108.0 — floating-point is actually 107.99999..., truncated to 107
-        // round() brings it back to 108
-        $m = Money::of(1000, 'JPY');
-        $result = $m->multiply(0.108)->round();
-        self::assertSame(108, $result->amount());
+        // 999 * 0.1 = 99.9 — the fraction is dropped
+        self::assertSame(99, Money::of(999, 'JPY')->multiply(0.1)->amount());
+    }
+
+    public function testMultiplyWithRoundingMode(): void
+    {
+        self::assertSame(100, Money::of(999, 'JPY')->multiply(0.1, PHP_ROUND_HALF_UP)->amount());
+        self::assertSame(160, Money::of(1999, 'JPY')->multiply(0.08, PHP_ROUND_HALF_UP)->amount());
+        self::assertSame(115, Money::of(100, 'JPY')->multiply(1.15, PHP_ROUND_HALF_UP)->amount());
+        self::assertSame(108, Money::of(1000, 'JPY')->multiply(0.108, PHP_ROUND_HALF_UP)->amount());
+    }
+
+    public function testMultiplyRoundsNegativeAmountsAwayFromZero(): void
+    {
+        self::assertSame(-100, Money::of(-999, 'JPY')->multiply(0.1, PHP_ROUND_HALF_UP)->amount());
+        self::assertSame(-99, Money::of(-999, 'JPY')->multiply(0.1)->amount());
+    }
+
+    public function testRoundDoesNotRecoverATruncatedMultiply(): void
+    {
+        // multiply() already returned an integer, so round() has nothing to round
+        self::assertSame(99, Money::of(999, 'JPY')->multiply(0.1)->round()->amount());
     }
 
     public function testNegate(): void
