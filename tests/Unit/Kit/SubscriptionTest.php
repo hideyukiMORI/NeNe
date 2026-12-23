@@ -176,6 +176,68 @@ final class SubscriptionTest extends TestCase
 
     // ── listForUser ───────────────────────────────────────────────────────────
 
+    public function testPeriodEndIsStoredInUtcWhateverZoneIsPassed(): void
+    {
+        $this->sub->subscribe(
+            'u1',
+            'pro',
+            new \DateTimeImmutable('2030-02-01 00:00:00', new \DateTimeZone('Asia/Tokyo')),
+            new \DateTimeImmutable('2030-01-20 09:00:00', new \DateTimeZone('Asia/Tokyo'))
+        );
+        $row = $this->sub->find('u1', 'pro');
+        $this->assertSame('2030-01-31 15:00:00', $row['current_period_ends_at'] ?? null);
+        $this->assertSame('2030-01-20 00:00:00', $row['trial_ends_at'] ?? null);
+
+        $this->sub->renew('u1', 'pro', new \DateTimeImmutable('2030-03-01 00:00:00', new \DateTimeZone('America/New_York')));
+        $row = $this->sub->find('u1', 'pro');
+        $this->assertSame('2030-03-01 05:00:00', $row['current_period_ends_at'] ?? null);
+    }
+
+    public function testUtcPeriodEndInOneHourIsActiveUnderTokyoDefaultZone(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+        try {
+            $utc = new \DateTimeZone('UTC');
+            $this->sub->subscribe('u1', 'pro', new \DateTimeImmutable('+1 hour', $utc));
+            $this->assertTrue($this->sub->isActive('u1'));
+            $this->assertSame('active', $this->sub->status('u1', 'pro'));
+
+            $this->sub->subscribe('u2', 'pro', new \DateTimeImmutable('-1 hour', $utc));
+            $this->assertFalse($this->sub->isActive('u2'));
+            $this->assertSame('expired', $this->sub->status('u2', 'pro'));
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testTokyoPeriodEndIsJudgedTheSameUnderUtcDefaultZone(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('UTC');
+        try {
+            $tokyo = new \DateTimeZone('Asia/Tokyo');
+            $this->sub->subscribe('u1', 'pro', new \DateTimeImmutable('+1 hour', $tokyo));
+            $this->assertTrue($this->sub->isActive('u1'));
+
+            $this->sub->subscribe('u2', 'pro', new \DateTimeImmutable('-1 hour', $tokyo));
+            $this->assertFalse($this->sub->isActive('u2'));
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testCancelledAtIsUtc(): void
+    {
+        $this->sub->subscribe('u1', 'pro', new \DateTimeImmutable('+1 month'));
+        $before = gmdate('Y-m-d H:i:s');
+        $this->sub->cancel('u1', 'pro');
+        $after = gmdate('Y-m-d H:i:s');
+        $at    = (string)($this->sub->find('u1', 'pro')['cancelled_at'] ?? '');
+        $this->assertGreaterThanOrEqual($before, $at);
+        $this->assertLessThanOrEqual($after, $at);
+    }
+
     public function testListForUserReturnsAllPlans(): void
     {
         $this->sub->subscribe('user-1', 'pro', $this->future());

@@ -82,8 +82,8 @@ final class Subscription
         $driver          = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
 
         $status  = $trialEndsAt !== null ? 'trialing' : 'active';
-        $periodStr = $currentPeriodEndsAt->format('Y-m-d H:i:s');
-        $trialStr  = $trialEndsAt?->format('Y-m-d H:i:s');
+        $periodStr = $this->utc($currentPeriodEndsAt);
+        $trialStr  = $trialEndsAt !== null ? $this->utc($trialEndsAt) : null;
 
         if ($driver === 'sqlite') {
             $db->prepare(
@@ -114,7 +114,8 @@ final class Subscription
     }
 
     /**
-     * Cancel a subscription (sets cancelled_at; preserves access until period ends).
+     * Cancel a subscription. Access ends at once: status becomes 'cancelled' and
+     * isActive() / isSubscribed() return false, even if the paid period has not ended.
      *
      * @return bool True if an active/trialing subscription was found and cancelled.
      */
@@ -123,10 +124,10 @@ final class Subscription
         [$userId, $plan] = $this->normalise($userId, $plan);
         $stmt            = $this->db()->prepare(
             "UPDATE subscriptions
-             SET status = 'cancelled', cancelled_at = CURRENT_TIMESTAMP
+             SET status = 'cancelled', cancelled_at = :now
              WHERE user_id = :uid AND plan = :plan AND status IN ('active', 'trialing')"
         );
-        $stmt->execute([':uid' => $userId, ':plan' => $plan]);
+        $stmt->execute([':uid' => $userId, ':plan' => $plan, ':now' => gmdate('Y-m-d H:i:s')]);
         return $stmt->rowCount() > 0;
     }
 
@@ -144,7 +145,7 @@ final class Subscription
              WHERE user_id = :uid AND plan = :plan"
         );
         $stmt->execute([
-            ':period' => $newPeriodEndsAt->format('Y-m-d H:i:s'),
+            ':period' => $this->utc($newPeriodEndsAt),
             ':uid'    => $userId,
             ':plan'   => $plan,
         ]);
@@ -195,7 +196,7 @@ final class Subscription
             return null;
         }
         // Auto-expire if period has passed
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        $now = gmdate('Y-m-d H:i:s');
         if (in_array($row['status'], ['active', 'trialing'], true) && $row['current_period_ends_at'] < $now) {
             return 'expired';
         }
@@ -208,7 +209,7 @@ final class Subscription
     public function isActive(string $userId): bool
     {
         $userId = trim($userId);
-        $now    = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        $now    = gmdate('Y-m-d H:i:s');
         $stmt   = $this->db()->prepare(
             "SELECT COUNT(*) FROM subscriptions
              WHERE user_id = :uid AND status IN ('active', 'trialing')
@@ -244,6 +245,15 @@ final class Subscription
     }
 
     // ── internal helpers ─────────────────────────────────────────────────────
+
+    /**
+     * Format a date for storage. Every date column holds UTC, whatever time zone
+     * the caller's object is in.
+     */
+    private function utc(\DateTimeImmutable $at): string
+    {
+        return $at->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    }
 
     private function db(): PDO
     {
