@@ -110,7 +110,7 @@ $row = $sub->find('user-3', 'pro');
 $hasAccess = $sub->isSubscribed('user-3', 'pro')
     || ($row !== null
         && $row['status'] === 'cancelled'
-        && $row['current_period_ends_at'] >= date('Y-m-d H:i:s'));  // true
+        && $row['current_period_ends_at'] >= gmdate('Y-m-d H:i:s'));  // true
 ```
 
 ## Trials
@@ -132,23 +132,20 @@ $sub->status('user-4', 'pro');  // 'active'
 
 ## Time zones
 
-The class stores the dates you pass as they are, without converting the time zone. It then compares them with the current time in PHP's default time zone. `htdocs/index.php` sets that to `Asia/Tokyo`.
-
-`new \DateTimeImmutable('+1 month')` already uses the default time zone. Convert a date that comes from elsewhere, such as a UTC date from a payment provider:
+The class stores every date in UTC. `subscribe()` and `renew()` convert the date you pass to UTC, so you can pass a date in any time zone. The checks compare the stored date with the current time in UTC. PHP's default time zone does not affect the result.
 
 ```php
-$periodEnd = new \DateTimeImmutable('2030-01-31 15:00:00', new \DateTimeZone('UTC'));
+$periodEnd = new \DateTimeImmutable('2030-02-01 00:00:00', new \DateTimeZone('Asia/Tokyo'));
 
-$sub->subscribe(
-    'user-5',
-    'pro',
-    $periodEnd->setTimezone(new \DateTimeZone(date_default_timezone_get()))
-);
+$sub->subscribe('user-5', 'pro', $periodEnd);
+
+$row = $sub->find('user-5', 'pro');
+$row['current_period_ends_at'];  // '2030-01-31 15:00:00'
 ```
 
-Command-line scripts must use the same default time zone as the web application.
+The dates that `find()` and `listForUser()` return are in UTC. Convert them before you show them to a user. See [Timezone handling](./timezone-handling.md).
 
-`cancelled_at` and `created_at` are set by the database with `CURRENT_TIMESTAMP`. On SQLite that is UTC.
+`cancelled_at` is also written in UTC. `created_at` is set by the database with `CURRENT_TIMESTAMP`. On SQLite that is UTC.
 
 ## Key design points
 
