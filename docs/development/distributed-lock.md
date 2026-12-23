@@ -30,7 +30,7 @@ CREATE TABLE distributed_locks (
 | `renew(resource, owner, ttlSeconds)` | `bool` | Extend the TTL. Returns `false` if expired, not found, or wrong owner. |
 | `isHeld(resource)` | `bool` | Check whether any unexpired lock exists on `$resource`. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\DistributedLock;

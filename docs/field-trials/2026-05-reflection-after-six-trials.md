@@ -42,11 +42,11 @@ None of these are framework defects. They are tribal knowledge that the trials f
 
 NeNe is small on purpose. `class/xion/` is genuinely readable end-to-end. `ControllerBase::run()` fits in thirty lines and shows the entire dispatch shape. This is the opposite of "trust the magic" frameworks, and it pays directly into reviewability — the Phase 6 thesis is grounded.
 
-"Small" does not mean "missing." OpenAPI contract + CSRF + password hashing + session cookie attributes + Docker development + dual database + tests + ADR practice + field-trial methodology are all present. The framework knows what it does not need, which is a harder property than it sounds.
+"Small" does not mean "missing." OpenAPI contract + CSRF + password hashing + session cookie attributes + Docker development + dual database + tests + ADR practice + Field Trial methodology are all present. The framework knows what it does not need, which is a harder property than it sounds.
 
 ## The methodology is the headline win
 
-Looking past the framework itself, the **field-trial cadence** (ADR 0002) is what made the 24-hour FT3 → FT6 push possible:
+Looking past the framework itself, the **Field Trial cadence** (ADR 0002) is what made the 24-hour FT3 → FT6 push possible:
 
 - Each trial produced concrete findings (`F-N`) that turned directly into closed Issues.
 - Deferred findings (`docs/field-trials/follow-ups.md`) had re-evaluation triggers, so escalation was rule-based rather than negotiation-based. FT2 F-5 → ADR 0003 was a clean example of the trigger firing.

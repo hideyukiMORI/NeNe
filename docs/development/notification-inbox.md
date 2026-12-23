@@ -36,7 +36,7 @@ Use a nullable `read_at` timestamp instead of a boolean `is_read` column:
 | `markAllRead(userId)` | `int` | Mark all unread notifications as read. Returns count of rows marked. |
 | `unreadCount(userId)` | `int` | Count unread notifications for badge display. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\NotificationInbox;

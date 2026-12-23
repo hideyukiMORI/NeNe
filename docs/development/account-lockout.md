@@ -96,7 +96,7 @@ $tracker = new LoginAttemptTracker(table: 'admin_login_attempts');
 $tracker = new LoginAttemptTracker($pdo, 3, 'login_attempts');
 ```
 
-## Related files
+## Related
 
 - `class/kit/LoginAttemptTracker.php` — implementation
 - `config/error_codes.php` — `ACCOUNT-LOCKED` entry (HTTP 423)

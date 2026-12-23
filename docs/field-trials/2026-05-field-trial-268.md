@@ -6,7 +6,7 @@
 
 ## Goal
 
-Add `Nene\Xion\DataRetention` — a central table→TTL retention policy registry and purge driver. Many Xion helpers ship their own `purgeOlderThan($days)`; this centralises *how long* each table is kept so one retention cron can drive them all.
+Add `Nene\Xion\DataRetention` — a central table→TTL retention policy registry and purge driver. Many Xion helpers ship their own `purgeOlderThan($days)`; this centralizes *how long* each table is kept so one retention cron can drive them all.
 
 ## What was built
 

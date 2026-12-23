@@ -17,7 +17,7 @@ A single short trial is more valuable than a large list of speculative improveme
 
 ## Clone Layout
 
-All NeNe field trials are run from a fresh `git clone` placed under the `../NeNe-FT/` directory next to this repository. The directory structure is:
+All NeNe Field Trials are run from a fresh `git clone` placed under the `../NeNe-FT/` directory next to this repository. The directory structure is:
 
 ```text
 ~/github/
@@ -129,7 +129,7 @@ If a trial cannot recommend a Decision yet, mark the row `defer` and explain why
 
 ## What Not to Record
 
-A field trial report is committed to a public repository. Do not include:
+A Field Trial report is committed to a public repository. Do not include:
 
 - Secrets, tokens, API keys, or session cookies.
 - Local `.env` contents or credentials.

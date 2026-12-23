@@ -9,7 +9,7 @@
 
 ## What was done
 
-A systematic review of 20 NENE2 field trials (FT80–FT99) was conducted to extract patterns applicable to NeNe. NENE2 is a separate PHP framework that runs similar field trials; its findings on security, data modeling, and API design patterns translate directly.
+A systematic review of 20 NENE2 Field Trials (FT80–FT99) was conducted to extract patterns applicable to NeNe. NENE2 is a separate PHP framework that runs similar Field Trials; its findings on security, data modeling, and API design patterns translate directly.
 
 From the review, 23 candidate ideas were identified. All were incorporated into NeNe in this trial:
 

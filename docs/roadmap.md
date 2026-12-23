@@ -137,11 +137,11 @@ Future candidates:
 
 ## 6. Reviewable Small-Service Delivery
 
-Status: substantially complete as of 2026-05-21. The phase's principles are now reinforced by the field-trial loop (Phase 7) plus four trial-driven artifacts:
+Status: substantially complete as of 2026-05-21. The phase's principles are now reinforced by the Field Trial loop (Phase 7) plus four trial-driven artifacts:
 
 - ADR 0003 (canonical OpenAPI failure envelope shape) keeps API contracts uniform across endpoints.
 - ADR 0004 (`ControllerBase::unauthorizedRedirect()` hook) keeps auth-redirect behavior overridable per controller without breaking the dispatch invariant.
-- `docs/review/` self-review checklists (REST controller, HTML controller, database, OpenAPI contract, docs/ADR, release/CI, field-trial report) document the standard shape humans and AI agents should produce.
+- `docs/review/` self-review checklists (REST controller, HTML controller, database, OpenAPI contract, docs/ADR, release/CI, Field Trial report) document the standard shape humans and AI agents should produce.
 - The tutorial `docs/tutorials/building-a-service.md` now covers HTML form POST, Protect an Authenticated Form, HTML login form, asset auto-discovery, URL controller naming, OpenAPI integration — the previously missing reference flows.
 
 The two "reference implementation" Issues that originally framed this phase (#145, #165) were closed on 2026-05-21 because the trial-driven work delivers the same value through smaller, reviewable PRs.
@@ -192,7 +192,7 @@ Goal:
 
 Verify NeNe from the outside by cloning it into `../NeNe-FT/ft{N}-{topic}/` and building a small realistic service while recording every point of friction as a numbered finding (`F-1`, `F-2`, ...). Trials drive small framework and documentation Issues. Findings that turn out to be intentional legacy shapes are recorded as `legacy-preserved` with a documentation-only decision, rather than as defects.
 
-Field trials are a continuous quality gate rather than a single project. A new trial should run whenever a meaningful release, modernization step, or documentation rewrite lands and external usability should be re-checked.
+Field Trials are a continuous quality gate rather than a single project. A new trial should run whenever a meaningful release, modernization step, or documentation rewrite lands and external usability should be re-checked.
 
 Principles:
 

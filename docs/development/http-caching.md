@@ -4,7 +4,7 @@ How to add HTTP cache headers to NeNe REST endpoints using `Nene\Xion\HttpCache`
 
 ## Why HTTP caching matters for REST APIs
 
-HTTP caching avoids regenerating or retransmitting responses that have not changed. For a list endpoint that queries a database and serialises JSON, a cache hit means:
+HTTP caching avoids regenerating or retransmitting responses that have not changed. For a list endpoint that queries a database and serializes JSON, a cache hit means:
 
 - The client skips downloading the response body entirely (304 Not Modified, zero-byte body).
 - A CDN or reverse proxy can serve cached responses without reaching PHP at all.
@@ -114,7 +114,7 @@ Choosing `max-age`:
 ## CDN compatibility notes
 
 - `Cache-Control: public, max-age=N` instructs CDNs (Cloudflare, CloudFront, Fastly) to cache the response at the edge. The CDN serves subsequent requests without reaching the origin.
-- `Cache-Control: private` explicitly excludes shared caches. Most CDNs honour this directive.
+- `Cache-Control: private` explicitly excludes shared caches. Most CDNs honor this directive.
 - `Last-Modified` combined with `If-Modified-Since` works for client-side conditional GET, but CDNs typically use `ETag` for their own revalidation. `HttpCache` does not implement ETag; add it as a future extension if CDN-level revalidation is needed.
 - When a CDN is in front of NeNe, set `max-age` to the edge TTL you want the CDN to use, and configure the CDN's origin TTL separately if needed.
 

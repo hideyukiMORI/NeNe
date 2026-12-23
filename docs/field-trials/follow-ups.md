@@ -1,6 +1,6 @@
 # Field Trial Follow-ups
 
-This file consolidates findings from past field trial reports that were recorded as `defer` or `legacy-preserved` and were therefore **not filed as their own GitHub Issue**. Reports themselves are frozen at completion time, so this file is the durable index that future trials should check before recording the same friction.
+This file consolidates findings from past Field Trial reports that were recorded as `defer` or `legacy-preserved` and were therefore **not filed as their own GitHub Issue**. Reports themselves are frozen at completion time, so this file is the durable index that future trials should check before recording the same friction.
 
 Methodology reference: `docs/field-trials/README.md`. Decision authority: ADR 0002.
 

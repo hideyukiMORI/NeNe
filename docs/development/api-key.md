@@ -44,7 +44,7 @@ An `admin` key satisfies any scope requirement. A `read` key is rejected by endp
 | `revoke(keyId, ownerId)` | `bool` | Mark the key as revoked. Owner only. |
 | `rotate(oldKeyId, ownerId)` | `{rawKey, id}\|null` | Create new + revoke old (create-first to avoid lockout). |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\ApiKey;

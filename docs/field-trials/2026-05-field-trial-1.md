@@ -8,7 +8,7 @@ Methodology reference: `docs/field-trials/README.md`. Report skeleton: `docs/tem
 
 ## Baseline
 
-- NeNe ref: `2b28eef` (Merge PR #221, the commit that introduced the field trial methodology)
+- NeNe ref: `2b28eef` (Merge PR #221, the commit that introduced the Field Trial methodology)
 - Clone path: `../NeNe-FT/ft1-bookmarklog/`
 - Trial host: WSL 2 (stock Ubuntu 22.04 image) on Windows, no native PHP, Docker Desktop providing the runtime
 - PHP: 8.4.21 (from the `php:8.4-apache` container)
@@ -17,7 +17,7 @@ Methodology reference: `docs/field-trials/README.md`. Report skeleton: `docs/tem
 
 ## Goal
 
-Validate the field trial methodology that PR #221 just introduced, by running the very first trial against the same `main`. The intended scope was a small two-entity REST service (Bookmark + Tag, with `bookmark_tags` junction) to exercise the M:N + transaction surfaces. The actual scope shifted to **baseline verification only** after the baseline phase produced enough findings to fill its own trial.
+Validate the Field Trial methodology that PR #221 just introduced, by running the very first trial against the same `main`. The intended scope was a small two-entity REST service (Bookmark + Tag, with `bookmark_tags` junction) to exercise the M:N + transaction surfaces. The actual scope shifted to **baseline verification only** after the baseline phase produced enough findings to fill its own trial.
 
 The Bookmark + Tag implementation is now planned as FT2 against the cleaner baseline that FT1 produced.
 

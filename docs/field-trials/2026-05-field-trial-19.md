@@ -54,7 +54,7 @@ Log aggregator queries by `extra.request_id` work without any additional process
 
 ### F-5 — Unknown `NENE_LOG_FORMAT` values fall back to text (fail-safe)
 
-`LogFormatterFactory::create()` treats any unrecognised string as `text`. A typo like `NENE_LOG_FORMAT=jsno` silently degrades to text rather than throwing. Logged to error log via `error_log()` is considered unnecessary overhead for a formatter selection — the env var name is visible in the deploy config.
+`LogFormatterFactory::create()` treats any unrecognized string as `text`. A typo like `NENE_LOG_FORMAT=jsno` silently degrades to text rather than throwing. Logged to error log via `error_log()` is considered unnecessary overhead for a formatter selection — the env var name is visible in the deploy config.
 
 ## Implementation
 

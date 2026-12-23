@@ -66,4 +66,4 @@ $secret = WebhookSigner::generateSecret();  // 64-char hex
 - Default tolerance: ±300 seconds. `verify()` rejects requests outside this window.
 - Never expose the raw secret in API responses after it is first shown. Store it encrypted, not hashed: signing needs the raw value.
 - SSRF: validate webhook destination URLs against private IP ranges before sending.
-  See `docs/development/idor-prevention.md` for general defence patterns.
+  See `docs/development/idor-prevention.md` for general defense patterns.

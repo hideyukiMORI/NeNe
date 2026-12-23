@@ -39,7 +39,7 @@ CREATE TABLE login_attempts (
 |---|---|
 | `config/error_codes.php` | Added `ACCOUNT-LOCKED` → HTTP 423 |
 | `docs/development/error-codes.md` | Added `ACCOUNT-LOCKED` row to catalog table |
-| `docs/development/account-lockout.md` | New how-to: schema, API table, controller pattern, unlocking, customisation |
+| `docs/development/account-lockout.md` | New how-to: schema, API table, controller pattern, unlocking, customization |
 
 ### Tests
 

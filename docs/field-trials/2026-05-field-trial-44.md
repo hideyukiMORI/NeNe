@@ -47,7 +47,7 @@ January 14, 2026 is a Wednesday, not Monday. An initial test used `'Mon, 14 Jan 
 
 The framework's Docker image sets `date.timezone = UTC` in `ini/php.ini`. Tests pass and the comparison is correct under UTC. A production deployment in a non-UTC timezone should either keep the PHP timezone as UTC or ensure `$lastModified` values include an explicit timezone when passing them to `strtotime()`.
 
-This is documented in `docs/development/http-caching.md` rather than changed in the implementation, as forcing UTC inside the method would be surprising behaviour.
+This is documented in `docs/development/http-caching.md` rather than changed in the implementation, as forcing UTC inside the method would be surprising behavior.
 
 ---
 

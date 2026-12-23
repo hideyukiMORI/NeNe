@@ -47,7 +47,7 @@ Static helper providing:
 
 ### Howto (`docs/development/i18n.md`)
 
-Covers: API table, `load` at bootstrap, placeholder syntax, fallback chain, locale naming conventions, test isolation with `reset()`, organising catalogs in separate files.
+Covers: API table, `load` at bootstrap, placeholder syntax, fallback chain, locale naming conventions, test isolation with `reset()`, organizing catalogs in separate files.
 
 ## Findings
 

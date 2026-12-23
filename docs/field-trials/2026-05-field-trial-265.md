@@ -23,7 +23,7 @@ A small helper that hands out monotonically increasing integers per named `scope
 
 Key design points:
 
-- **Atomic increment**: `next()` runs the upsert (`current_value = current_value + 1`) and the read inside one transaction; the row-level write lock serialises concurrent callers so each gets a distinct value with no gaps.
+- **Atomic increment**: `next()` runs the upsert (`current_value = current_value + 1`) and the read inside one transaction; the row-level write lock serializes concurrent callers so each gets a distinct value with no gaps.
 - **Transaction reuse**: if a transaction is already open, the existing one is reused rather than nested (`inTransaction()` guard); the helper only begins/commits/rolls back the transaction it owns.
 - **Cross-driver upsert**: uses `DbUpsert::run()` with `updateExprs` (raw `current_value + 1`) — works identically on SQLite (`ON CONFLICT … DO UPDATE`) and MySQL (`ON DUPLICATE KEY UPDATE`).
 - **PDO injection**: `__construct(private readonly ?PDO $db = null)`.

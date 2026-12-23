@@ -31,7 +31,7 @@ Key design points:
 
 ### Tests (`tests/Unit/Xion/ExchangeRateTest.php`)
 
-19 unit tests (27 assertions): rateAt boundary (on/before/after revision, +1-day-before-effective null), latest, idempotent per-date overwrite, code upper-normalisation, directional pairs, convertCents (with date / latest / half-up / below-half / negative / zero / null-when-no-rate), history ordering, and validation (non-positive rate, empty code, overflow date).
+19 unit tests (27 assertions): rateAt boundary (on/before/after revision, +1-day-before-effective null), latest, idempotent per-date overwrite, code upper-normalization, directional pairs, convertCents (with date / latest / half-up / below-half / negative / zero / null-when-no-rate), history ordering, and validation (non-positive rate, empty code, overflow date).
 
 ## Findings
 

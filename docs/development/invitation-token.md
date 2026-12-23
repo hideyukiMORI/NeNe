@@ -2,7 +2,7 @@
 
 `Nene\Kit\InvitationToken` provides a token-based user invitation system: existing users can invite new users by email with a time-limited, high-entropy token.
 
-## Lifecycle
+## State machine
 
 ```
 pending ──accept()──► accepted
@@ -37,7 +37,7 @@ CREATE INDEX idx_invitations_token ON invitations (token);
 | `cancel(token, inviterId)` | `bool` | Cancel. Owner-enforced. False = wrong owner, not pending, expired, or not found. |
 | `find(token)` | `array\|null` | Look up an invitation by token. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\InvitationToken;

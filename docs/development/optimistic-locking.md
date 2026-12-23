@@ -189,7 +189,7 @@ public function itemPutRest(): array
 - If you cannot distinguish "not found" from "version mismatch" (because the update affected 0 rows for both reasons), returning 412 for both is acceptable. A subsequent GET will reveal whether the document exists.
 - `$_SERVER['HTTP_IF_MATCH']` works in NeNe's Apache-based Docker setup. In other environments, confirm the header is forwarded (some load balancers strip unknown headers).
 
-## When to use it
+## When to use
 
 Use optimistic locking when:
 - Multiple users can edit the same resource (documents, shared notes, configs).

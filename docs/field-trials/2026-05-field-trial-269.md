@@ -28,7 +28,7 @@ Key design points:
 - **Half-open `[start, end)`**: start inclusive, end exclusive (consistent with the wave's range convention).
 - **Overlap resolution**: `activeWindow` returns the soonest-ending covering window (`ORDER BY ends_at`).
 - **Deterministic time**: `asOf` parameter for testable, reproducible queries.
-- **PDO injection**; timestamps normalised via `strtotime` → `'Y-m-d H:i:s'`.
+- **PDO injection**; timestamps normalized via `strtotime` → `'Y-m-d H:i:s'`.
 
 ### Tests (`tests/Unit/Xion/MaintenanceWindowTest.php`)
 

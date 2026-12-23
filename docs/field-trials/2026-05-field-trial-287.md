@@ -23,7 +23,7 @@ Add `Nene\Xion\ChecksumRegistry` — a content integrity / tamper-detection regi
 Key design points:
 
 - **Any `hash_algos()` algorithm** (default sha256), validated against the runtime list; `verify` re-hashes with the *stored* algorithm.
-- **Timing-safe compare** via `hash_equals`; hex checksums normalised to lowercase so case never causes a false mismatch.
+- **Timing-safe compare** via `hash_equals`; hex checksums normalized to lowercase so case never causes a false mismatch.
 - **Cross-driver upsert**; **PDO injection**.
 
 ### Tests (`tests/Unit/Xion/ChecksumRegistryTest.php`)

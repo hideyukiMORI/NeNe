@@ -74,7 +74,7 @@ Pass `$collection = null` to `list()` to return bookmarks from all collections.
 
 - **UNIQUE (user_id, entity_type, entity_id)**: prevents duplicate bookmarks at the DB layer.
 - **`save()` is idempotent**: `INSERT OR IGNORE` / `INSERT IGNORE` — a duplicate is a no-op that returns `false`.
-- **Collection default `''`**: uncategorised bookmarks use an empty string, not NULL.
+- **Collection default `''`**: uncategorized bookmarks use an empty string, not NULL.
 - **`(entity_type, entity_id)`**: entity-agnostic — reuse across all content types.
 - **`list()` order**: `created_at DESC, id DESC` — most recently bookmarked first.
 - **PDO injection**: `__construct(private readonly ?PDO $db = null)`.

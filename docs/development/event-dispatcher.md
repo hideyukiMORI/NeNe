@@ -8,7 +8,7 @@ Use `EventDispatcher` when you need to:
 
 - Notify multiple subsystems of a domain event (user registered, order placed, etc.) without coupling them to each other
 - Run side effects (email, audit log, cache invalidation) after a core action, without littering that action with unrelated code
-- Build a plugin or hook system where modules register behaviour dynamically
+- Build a plugin or hook system where modules register behavior dynamically
 
 For cross-process or persistent queues, use a dedicated message broker instead.
 
@@ -135,5 +135,5 @@ self::assertCount(1, EventDispatcher::listeners('user.deleted'));
 
 ## Related
 
-- `Nene\Func\I18n` — message catalog; can be used inside listeners to build localised notifications.
+- `Nene\Func\I18n` — message catalog; can be used inside listeners to build localized notifications.
 - `Nene\Xion\HttpTermination` — use `emit()` before throwing the termination exception to give listeners a chance to log or clean up.

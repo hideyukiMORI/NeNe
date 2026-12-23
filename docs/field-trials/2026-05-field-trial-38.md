@@ -60,7 +60,7 @@ Callers should check for `$safeQuery === ''` before executing the MATCH query an
 
 ### F-3 — `likePattern()` unknown mode falls back silently to 'contains' (by design)
 
-The `match` statement uses `default` to catch any unrecognised mode string. A strict alternative would throw `\ValueError`. The silent fallback was kept intentionally: callers typically pass a hardcoded mode string, and a fallback to `contains` is the least surprising behavior for an unknown value. If the project needs strict mode validation in the future, replacing `default` with a `throw new \ValueError(...)` arm is a one-line change.
+The `match` statement uses `default` to catch any unrecognized mode string. A strict alternative would throw `\ValueError`. The silent fallback was kept intentionally: callers typically pass a hardcoded mode string, and a fallback to `contains` is the least surprising behavior for an unknown value. If the project needs strict mode validation in the future, replacing `default` with a `throw new \ValueError(...)` arm is a one-line change.
 
 ---
 

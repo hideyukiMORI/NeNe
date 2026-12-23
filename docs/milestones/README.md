@@ -129,7 +129,7 @@ Additional artifacts that consolidate this milestone:
 
 - ADR 0003 (canonical OpenAPI failure envelope shape).
 - ADR 0004 (`ControllerBase::unauthorizedRedirect()` hook for per-controller redirect targets).
-- `docs/review/` self-review checklists: REST controller, HTML controller, database, OpenAPI contract, docs/ADR, release/CI, field-trial report (PR #291, adapted from NENE2's pattern).
+- `docs/review/` self-review checklists: REST controller, HTML controller, database, OpenAPI contract, docs/ADR, release/CI, Field Trial report (PR #291, adapted from NENE2's pattern).
 - `docs/tutorials/building-a-service.md` now covers HTML form POST handling, Protect an Authenticated Form, HTML login form, asset auto-discovery convention, and URL controller naming, in addition to the original REST flow.
 - `docs/development/cli.md` (new) declares `cli/setupDatabase.php` as the canonical installer and `cli/initSQLite.php` as the legacy alternative.
 
@@ -137,7 +137,7 @@ Additional artifacts that consolidate this milestone:
 
 Status: continuous, running since 2026-05-20.
 
-Goal: keep external usability evidence-driven by running fresh-clone field trials (`tools/nene-ft-new.sh {topic}`) on different surfaces and closing every spawned Issue before the next trial starts.
+Goal: keep external usability evidence-driven by running fresh-clone Field Trials (`tools/nene-ft-new.sh {topic}`) on different surfaces and closing every spawned Issue before the next trial starts.
 
 Context: methodology is documented in ADR 0002 and `docs/field-trials/README.md`. The loop is described as a continuous quality gate rather than a one-off project, so it lives as a rolling milestone instead of a closeable goal.
 

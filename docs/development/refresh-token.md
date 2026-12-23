@@ -42,7 +42,7 @@ CREATE INDEX idx_refresh_tokens_user ON refresh_tokens (user_id);
 | `revoke(rawToken)` | `void` | Revoke a specific token. No-op for unknown tokens. |
 | `revokeAll(userId)` | `void` | Revoke all active tokens for a user. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Xion\JwtCodec;

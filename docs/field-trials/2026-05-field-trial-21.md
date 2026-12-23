@@ -31,7 +31,7 @@ PHPUnit runs all tests in one process; without guards the second test file that 
 
 ### F-3 — `getSearchARRAY()` handles all delimiter variants correctly
 
-The method correctly normalises full-width comma (`、`), full-width space (`　`), ASCII comma, and ASCII space — including multi-space collapse and leading/trailing trim. 8 test cases (single space, comma, full-width comma, full-width space, multi-space collapse, trim, single keyword, mixed delimiters) all pass as expected.
+The method correctly normalizes full-width comma (`、`), full-width space (`　`), ASCII comma, and ASCII space — including multi-space collapse and leading/trailing trim. 8 test cases (single space, comma, full-width comma, full-width space, multi-space collapse, trim, single keyword, mixed delimiters) all pass as expected.
 
 ### F-4 — `getTableColumn()` KEY_SID exclusion is unconditional
 

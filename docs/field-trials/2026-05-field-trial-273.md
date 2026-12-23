@@ -6,7 +6,7 @@
 
 ## Goal
 
-Add `Nene\Xion\Heartbeat` — liveness / dead-man-switch tracking per service. A single last-seen timestamp per service, optimised for "is X still running?". Distinct from `HealthCheck` (FT225), which logs rich check results over time.
+Add `Nene\Xion\Heartbeat` — liveness / dead-man-switch tracking per service. A single last-seen timestamp per service, optimized for "is X still running?". Distinct from `HealthCheck` (FT225), which logs rich check results over time.
 
 ## What was built
 

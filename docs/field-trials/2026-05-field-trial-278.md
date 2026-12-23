@@ -14,7 +14,7 @@ Add `Nene\Xion\TermGlossary` — a DB-backed glossary of domain terms and defini
 
 | Method | Description |
 | --- | --- |
-| `define(term, definition, category='')` | Upsert by normalised slug. |
+| `define(term, definition, category='')` | Upsert by normalized slug. |
 | `get(term) / has(term)` | Case-insensitive lookup. |
 | `search(query)` | Substring match on term or definition. |
 | `byCategory(cat) / categories()` | Filter / distinct list. |

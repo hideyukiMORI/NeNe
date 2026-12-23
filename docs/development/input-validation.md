@@ -88,7 +88,7 @@ The `VALIDATION-FAILED` error code returns HTTP 422 Unprocessable Entity. You ca
 
 ## Custom error messages with regex()
 
-When `regex()` is called without a custom message, the default error reads `"The {field} field has an invalid format."`. Pass a third argument to customise it:
+When `regex()` is called without a custom message, the default error reads `"The {field} field has an invalid format."`. Pass a third argument to customize it:
 
 ```php
 $v->regex('postcode', '/^\d{3}-\d{4}$/', 'Postcode must be in NNN-NNNN format.');

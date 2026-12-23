@@ -31,9 +31,9 @@ A `Nene\Xion\Command` abstract base class that all CLI scripts now extend. The f
 
 | Class | Thin shell | Key change |
 |---|---|---|
-| `SetupDatabaseCommand` | `cli/setupDatabase.php` | Logic extracted, behaviour unchanged |
+| `SetupDatabaseCommand` | `cli/setupDatabase.php` | Logic extracted, behavior unchanged |
 | `InitSqliteCommand` | `cli/initSQLite.php` | **Hardcoded DDL removed**; now uses `DatabaseInstaller::install()` + `SchemaCompiler` |
-| `GenerateSchemaSqlCommand` | `cli/generateSchemaSql.php` | Logic extracted, behaviour unchanged |
+| `GenerateSchemaSqlCommand` | `cli/generateSchemaSql.php` | Logic extracted, behavior unchanged |
 | `SchemaDiffCommand` | `cli/schemaDiff.php` | Introspect helpers moved to private methods |
 
 ### Tests

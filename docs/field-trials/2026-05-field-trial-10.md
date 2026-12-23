@@ -42,7 +42,7 @@ Read `docs/tutorials/building-a-service.md` § "Update OpenAPI" and `docs/review
 
 ### 2. Model + mapper + controller (copy-paste from Todo)
 
-Created `class/db/Memo.php` and `class/db/MemoMapper.php` modelled on `Todo` / `TodoMapper`. Wrote `MemoController` with `indexPostRest` (`POST /memo/index`, create memo) and `itemGetRest` (`GET /memo/item/id_{id}`, read memo).
+Created `class/db/Memo.php` and `class/db/MemoMapper.php` modeled on `Todo` / `TodoMapper`. Wrote `MemoController` with `indexPostRest` (`POST /memo/index`, create memo) and `itemGetRest` (`GET /memo/item/id_{id}`, read memo).
 
 First request → HTTP 500. Error log: `Call to undefined method Nene\Controller\MemoController::getLoginUserId()`.
 
@@ -50,7 +50,7 @@ First request → HTTP 500. Error log: `Call to undefined method Nene\Controller
 
 ### 3. Same again for `normalizeRow()`
 
-After adding the local `getLoginUserId()`, the create endpoint then 500'd on `Call to undefined method MemoController::normalizeRow()`. `normalizeRow()` is *also* a TodoController private helper, but in this case the per-entity nature is correct (each entity decides its own JSON shape — `is_completed` vs `body`, etc.). The friction is that this *pattern* (always normalise before returning) is not documented.
+After adding the local `getLoginUserId()`, the create endpoint then 500'd on `Call to undefined method MemoController::normalizeRow()`. `normalizeRow()` is *also* a TodoController private helper, but in this case the per-entity nature is correct (each entity decides its own JSON shape — `is_completed` vs `body`, etc.). The friction is that this *pattern* (always normalize before returning) is not documented.
 
 **Finding (F-2)**: Document the "normalize row before returning" pattern in `docs/tutorials/building-a-service.md` § "Add a REST Endpoint" or in `docs/review/rest-controller.md`. Without it, naive contributors return raw DB rows and ship loose types (string IDs, `"0"` booleans).
 
@@ -143,5 +143,5 @@ None for FT10's other findings. The Memo round-trip succeeded; everything blocke
 ## Aftermath
 
 - Probe files (`class/db/Memo*.php`, `class/controller/MemoController.php`, schema edits) stay in the clone; not committed back.
-- One Issue per actionable F-N (#347 onwards). F-6 deferred to `docs/field-trials/follow-ups.md` only if it surfaces again.
+- One Issue per actionable F-N (#347 onward). F-6 deferred to `docs/field-trials/follow-ups.md` only if it surfaces again.
 - All Issues closed by merged PR before FT11 (schema consolidation, the ADR-class candidate flagged by F-3) starts.

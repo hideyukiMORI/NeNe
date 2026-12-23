@@ -151,7 +151,7 @@ Cors::sendHeaders(
 ## Security notes
 
 - **Always use explicit origin lists in production.** `allowedOrigins: ['*']` is only appropriate for fully public, read-only, unauthenticated APIs. Any API that uses session cookies or JWTs, or that returns user-specific data, should enumerate the allowed origins.
-- **CORS is not a substitute for authentication or authorisation.** It controls what browsers can read; it does not prevent server-side execution of the request.
+- **CORS is not a substitute for authentication or authorization.** It controls what browsers can read; it does not prevent server-side execution of the request.
 - **CORS does not prevent CSRF.** A cross-origin request still arrives at your server. Use NeNe's `X-CSRF-Token` mechanism for browser-session endpoints. See `docs/development/cors-and-csrf.md`.
 - **Validate the Origin header server-side if you gate logic on it.** `isAllowed()` compares the whole origin string case-insensitively; it does not perform DNS resolution or subdomain wildcard matching.
 

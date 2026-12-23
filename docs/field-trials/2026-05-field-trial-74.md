@@ -39,7 +39,7 @@ Key design points:
 - distanceMi is less than km
 - distanceMi conversion ratio (~0.621371)
 - boundingBox returns all keys
-- boundingBox centre is inside box
+- boundingBox center is inside box
 - boundingBox larger radius gives larger box
 - boundingBox clamps to valid range (pole edge case)
 - boundingBox zero radius throws

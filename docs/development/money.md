@@ -151,7 +151,7 @@ $m    = Money::of($data['amount'], $data['currency']);
 
 ---
 
-## `format()` behaviour per currency
+## `format()` behavior per currency
 
 `format()` requires no `intl` extension. It uses a built-in symbol table:
 

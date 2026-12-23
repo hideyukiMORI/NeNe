@@ -2,7 +2,7 @@
 
 `Nene\Kit\ContentDraft` manages a content lifecycle with three states: `draft → published → archived`. Reverse transitions are not allowed.
 
-## State transitions
+## State machine
 
 ```
 draft ──publish()──▶ published ──archive()──▶ archived
@@ -45,7 +45,7 @@ CREATE INDEX idx_contents_published ON contents (status, published_at);
 | `find(contentId, viewerId)` | `array\|null` | Get an item. Non-authors get null for draft or archived items. |
 | `listPublished()` | `array[]` | Published items, newest first. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\ContentDraft;

@@ -23,7 +23,7 @@
 Key design points:
 - When `allowedOrigins` is `['*']`, emits `Access-Control-Allow-Origin: *`.
 - When a specific allow-list is given, reflects the matched origin back (required for credentials) and adds `Vary: Origin`.
-- Unrecognised origins cause `sendHeaders()` to return early — no CORS headers are emitted, so the browser sees a denied preflight.
+- Unrecognized origins cause `sendHeaders()` to return early — no CORS headers are emitted, so the browser sees a denied preflight.
 - `credentials: true` adds `Access-Control-Allow-Credentials: true`; callers are responsible for not combining this with `['*']`.
 - `exposeHeaders` controls which response headers the browser exposes to JavaScript.
 
@@ -44,7 +44,7 @@ Key design points:
 
 This left every project to re-implement origin matching, `Vary: Origin`, preflight handling, and `Access-Control-Allow-Credentials`. Projects that cargo-culted `header('Access-Control-Allow-Origin: *')` from Stack Overflow would silently break credential flows.
 
-**Fix:** `Nene\Xion\Cors` centralises the logic. The `cors-and-csrf.md` cross-reference is retained; a new `cors.md` adds usage guidance.
+**Fix:** `Nene\Xion\Cors` centralizes the logic. The `cors-and-csrf.md` cross-reference is retained; a new `cors.md` adds usage guidance.
 
 ### F-2 — `header()` is a no-op in CLI; OPTIONS exit path is untestable without process isolation (low, documented)
 

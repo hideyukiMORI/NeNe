@@ -6,7 +6,7 @@
 
 ## Goal
 
-Add `Nene\Xion\IpReputation` — a running reputation score per IP from observed behaviour. The soft, additive signal that can feed a blocklist decision; distinct from `IpAllowlist`/`IpBlocklist` (FT121/FT148) hard binary lists.
+Add `Nene\Xion\IpReputation` — a running reputation score per IP from observed behavior. The soft, additive signal that can feed a blocklist decision; distinct from `IpAllowlist`/`IpBlocklist` (FT121/FT148) hard binary lists.
 
 ## What was built
 

@@ -27,7 +27,7 @@ Validate the ADR-0007 "future cross-cutting concern" described in `docs/developm
 
 ### F-2 — Start point matters: call `start()` before `EnvLoader::loadIfExists()`
 
-The `index.php` bootstrap order: autoload → `ServerTiming::start()` → `EnvLoader` → `Initialize` → session → dispatch. Placing `start()` immediately after `require_once 'vendor/autoload.php'` maximises the measured window. Moving it after `Initialize::init()` would miss the ~5ms it takes to parse `xSystemIni.php` and load Smarty internals — a non-trivial fraction of a 25ms request.
+The `index.php` bootstrap order: autoload → `ServerTiming::start()` → `EnvLoader` → `Initialize` → session → dispatch. Placing `start()` immediately after `require_once 'vendor/autoload.php'` maximizes the measured window. Moving it after `Initialize::init()` would miss the ~5ms it takes to parse `xSystemIni.php` and load Smarty internals — a non-trivial fraction of a 25ms request.
 
 ### F-3 — Per-request, not cached — follows `RequestId` shape exactly
 

@@ -103,7 +103,7 @@ The MySQL docker-entrypoint cannot run PHP, so the static `.sql` file must stay.
 | `DatabaseInstaller` no longer carries inline DDL | yes | yes (−99 lines) | Pass |
 | `docker/mysql/init/001_schema.sql` is byte-equal to compiler output | yes | yes (test pins it) | Pass |
 | Drift detected on hand-edit | yes | yes (`composer schema:check` exits 1) | Pass |
-| Fresh MySQL volume initialises with admin seed | yes | yes (verified) | Pass |
+| Fresh MySQL volume initializes with admin seed | yes | yes (verified) | Pass |
 | SQLite parity remains | yes | yes (`cli/setupDatabase.php --type=SQLite3` works) | Pass |
 | ALTER TABLE / migrations | out of scope | out of scope | n/a |
 
