@@ -20,6 +20,28 @@ namespace Nene\Xion;
  */
 final class FileUpload
 {
+    /**
+     * Extension written for each detected MIME type. Types not listed here
+     * are stored without an extension.
+     *
+     * @var array<string,string>
+     */
+    private const EXTENSION_BY_MIME = [
+        'image/jpeg'         => 'jpg',
+        'image/png'          => 'png',
+        'image/gif'          => 'gif',
+        'image/webp'         => 'webp',
+        'image/avif'         => 'avif',
+        'application/pdf'    => 'pdf',
+        'text/plain'         => 'txt',
+        'text/csv'           => 'csv',
+        'application/json'   => 'json',
+        'application/zip'    => 'zip',
+        'application/gzip'   => 'gz',
+        'audio/mpeg'         => 'mp3',
+        'video/mp4'          => 'mp4',
+    ];
+
     private function __construct(
         private readonly string $originalName,
         private readonly string $tmpPath,
@@ -59,7 +81,10 @@ final class FileUpload
         $finfo    = new \finfo(FILEINFO_MIME_TYPE);
         $mimeType = $finfo->file($tmpPath);
         if ($mimeType === false) {
-            $mimeType = (string) ($entry['type'] ?? 'application/octet-stream');
+            // Never fall back to the client-supplied type: it is forgeable.
+            // An undetectable file is treated as opaque bytes, which validateMime()
+            // rejects unless the caller explicitly allows application/octet-stream.
+            $mimeType = 'application/octet-stream';
         }
 
         return new self(
@@ -121,26 +146,42 @@ final class FileUpload
      * Move the uploaded file to a destination directory.
      *
      * Generates a random filename to prevent collisions and path traversal.
-     * The original extension is preserved.
+     * The extension is derived from the detected MIME type, never from the
+     * client-supplied filename: a PNG uploaded as "x.php" is stored as
+     * "<hex>.png". MIME types without a known extension are stored without one.
      *
      * @param string      $destDir  Destination directory (must exist).
-     * @param string|null $filename Override the generated filename (useful for tests).
+     * @param string|null $filename Server-chosen filename to use instead of the generated
+     *                              one. Never pass a client-supplied name. Only the
+     *                              basename is used.
      * @return string The full path to the moved file.
+     * @throws \RuntimeException If the file could not be moved.
      */
     public function moveTo(string $destDir, ?string $filename = null): string
     {
         if ($filename === null) {
-            $ext      = pathinfo($this->originalName, PATHINFO_EXTENSION);
+            $ext      = $this->extension();
             $filename = bin2hex(random_bytes(16)) . ($ext !== '' ? '.' . $ext : '');
+        } else {
+            $filename = basename($filename);
         }
         $destPath = rtrim($destDir, '/') . '/' . $filename;
         // In a real request, use move_uploaded_file(). In tests, rename() is used.
-        if (is_uploaded_file($this->tmpPath)) {
-            move_uploaded_file($this->tmpPath, $destPath);
-        } else {
-            rename($this->tmpPath, $destPath);
+        $moved = is_uploaded_file($this->tmpPath)
+            ? move_uploaded_file($this->tmpPath, $destPath)
+            : @rename($this->tmpPath, $destPath);
+        if (!$moved) {
+            throw new \RuntimeException('Could not move the uploaded file.');
         }
         return $destPath;
+    }
+
+    /**
+     * Extension for the detected MIME type, or '' when the type has no known extension.
+     */
+    public function extension(): string
+    {
+        return self::EXTENSION_BY_MIME[$this->mimeType] ?? '';
     }
 
     public function originalName(): string
