@@ -111,6 +111,45 @@ final class JobQueueTest extends TestCase
 
     // ── complete ──────────────────────────────────────────────────────────────
 
+    public function testClaimDoesNotTakeJobThatWasFailedSinceItWasSelected(): void
+    {
+        // Worker B selects the job; before B's UPDATE, worker A claims it and
+        // fails it, which puts it back to pending with run_at in the future.
+        $db = new class ('sqlite::memory:') extends PDO {
+            public ?\Closure $beforeClaimUpdate = null;
+
+            public function prepare(string $query, array $options = []): \PDOStatement|false
+            {
+                if ($this->beforeClaimUpdate !== null && str_contains($query, "SET status = 'running'")) {
+                    $hook = $this->beforeClaimUpdate;
+                    $this->beforeClaimUpdate = null;
+                    $hook();
+                }
+                return parent::prepare($query, $options);
+            }
+        };
+        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $ddl = $this->db->query("SELECT sql FROM sqlite_master WHERE name = 'job_queue'");
+        $db->exec((string)($ddl === false ? '' : $ddl->fetchColumn()));
+
+        $workerA = new JobQueue($db, 3);
+        $workerB = new JobQueue($db, 3);
+        $id = $workerA->enqueue('task');
+
+        $db->beforeClaimUpdate = function () use ($workerA, $id): void {
+            $job = $workerA->claim();
+            $this->assertNotNull($job);
+            $workerA->fail($id, 'timeout');
+        };
+
+        $this->assertNull($workerB->claim());
+
+        $row = $workerA->find($id);
+        $this->assertNotNull($row);
+        $this->assertSame('pending', $row['status'] ?? null);
+        $this->assertSame(1, (int)($row['attempts'] ?? 0));
+    }
+
     public function testCompleteMarksDone(): void
     {
         $this->jq->enqueue('task');

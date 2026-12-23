@@ -11,7 +11,8 @@ use PDO;
  * JobQueue — simple DB-backed background job queue.
  *
  * Jobs are enqueued with a type, JSON payload, and optional delay.
- * Workers claim a single job atomically, process it, then mark it done or failed.
+ * Workers claim a single job, process it, then mark it done or failed. A job that is
+ * running, or not yet due, is never handed to a second worker.
  * Failed jobs are retried up to a configurable maximum; after that they are
  * moved to a permanent `failed` status.
  *
@@ -123,9 +124,11 @@ final class JobQueue
         $stmt = $db->prepare(
             "UPDATE job_queue
              SET status = 'running', claimed_at = :now, attempts = attempts + 1
-             WHERE id = :id AND status = 'pending'"
+             WHERE id = :id AND status = 'pending' AND run_at <= :due"
         );
-        $stmt->execute([':now' => $now, ':id' => (int)$id]);
+        // run_at is checked again: another worker may have claimed and failed
+        // the job since the SELECT, which moves run_at into the future.
+        $stmt->execute([':now' => $now, ':due' => $now, ':id' => (int)$id]);
 
         if ($stmt->rowCount() === 0) {
             return null;
