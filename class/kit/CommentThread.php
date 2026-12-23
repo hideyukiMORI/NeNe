@@ -10,7 +10,8 @@ use PDO;
 /**
  * CommentThread — threaded comments attached to any entity.
  *
- * Comments can be top-level or replies to another comment (one level of nesting).
+ * Comments can be top-level or replies to another comment. add() does not limit
+ * the depth: a reply can itself have replies.
  * Soft-delete preserves thread structure while hiding body content.
  *
  * ## Usage
@@ -135,17 +136,43 @@ final class CommentThread
     }
 
     /**
-     * Hard-delete a comment (admin use, also removes orphaned replies).
+     * Hard-delete a comment and every reply below it, at any depth (admin use).
      *
      * @return bool True if the comment was found and deleted.
      */
     public function remove(int $commentId): bool
     {
         $db = $this->db();
-        $db->prepare('DELETE FROM comments WHERE parent_id = :id')->execute([':id' => $commentId]);
-        $stmt = $db->prepare('DELETE FROM comments WHERE id = :id');
+
+        // Collect the comment and its descendants level by level.
+        $ids   = [$commentId => true];
+        $level = [$commentId];
+        while ($level !== []) {
+            $next = [];
+            foreach (array_chunk($level, 500) as $chunk) {
+                $marks = implode(',', array_fill(0, count($chunk), '?'));
+                $stmt  = $db->prepare("SELECT id FROM comments WHERE parent_id IN ({$marks})");
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $childId) {
+                    $childId = (int)$childId;
+                    if (!isset($ids[$childId])) {
+                        $ids[$childId] = true;
+                        $next[]        = $childId;
+                    }
+                }
+            }
+            $level = $next;
+        }
+
+        $stmt = $db->prepare('SELECT COUNT(*) FROM comments WHERE id = :id');
         $stmt->execute([':id' => $commentId]);
-        return $stmt->rowCount() > 0;
+        $existed = (int)$stmt->fetchColumn() > 0;
+
+        foreach (array_chunk(array_keys($ids), 500) as $chunk) {
+            $marks = implode(',', array_fill(0, count($chunk), '?'));
+            $db->prepare("DELETE FROM comments WHERE id IN ({$marks})")->execute($chunk);
+        }
+        return $existed;
     }
 
     /**
