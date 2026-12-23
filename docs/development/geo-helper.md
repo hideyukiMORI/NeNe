@@ -6,7 +6,7 @@
 
 | Method | Description |
 | --- | --- |
-| `distanceKm(float $lat1, float $lon1, float $lat2, float $lon2): float` | Great-circle distance in kilometres. |
+| `distanceKm(float $lat1, float $lon1, float $lat2, float $lon2): float` | Great-circle distance in kilometers. |
 | `distanceMi(float $lat1, float $lon1, float $lat2, float $lon2): float` | Great-circle distance in miles. |
 | `boundingBox(float $lat, float $lon, float $radiusKm): array` | Bounding box for proximity pre-filtering. |
 
@@ -54,7 +54,7 @@ minLon         maxLon
 
 ## Formula
 
-Uses the **Haversine formula** for great-circle distances on a sphere (Earth radius = 6371 km). Accurate to within ~0.6% for distances up to thousands of kilometres.
+Uses the **Haversine formula** for great-circle distances on a sphere (Earth radius = 6371 km). Accurate to within ~0.6% for distances up to thousands of kilometers.
 
 ```
 a = sin²(Δlat/2) + cos(lat1) · cos(lat2) · sin²(Δlon/2)
