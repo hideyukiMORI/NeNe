@@ -27,7 +27,7 @@ CREATE INDEX idx_lb_scores ON leaderboard_scores (leaderboard_id, score DESC);
 | `rank(leaderboardId, userId)` | `{rank, score}\|null` | Personal rank and best score. Null if no score. |
 | `remove(leaderboardId, userId)` | `bool` | Remove a user's score. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\Leaderboard;

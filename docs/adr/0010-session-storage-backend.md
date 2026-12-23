@@ -25,7 +25,7 @@ Introduce a pluggable session storage backend controlled by the `NENE_SESSION_DS
 
 ### Bootstrap hook
 
-A new `configureSessionHandler()` function in `htdocs/index.php` is called between `configureSessionCookie()` and `session_start()`. When `SESSION_DSN` is empty, the function is a no-op — no behaviour change for existing deployments.
+A new `configureSessionHandler()` function in `htdocs/index.php` is called between `configureSessionCookie()` and `session_start()`. When `SESSION_DSN` is empty, the function is a no-op — no behavior change for existing deployments.
 
 ### DSN convention
 
@@ -52,7 +52,7 @@ A `redis:7-alpine` service is added to `compose.yaml` with a healthcheck. The `a
 **Positive:**
 
 - Multi-instance / load-balanced deployments now work out of the box with a single `NENE_SESSION_DSN` env change.
-- Single-server deployments are unaffected — empty DSN → no behaviour change.
+- Single-server deployments are unaffected — empty DSN → no behavior change.
 - The factory pattern is open to additional backends (Memcached, DB-backed) without touching the bootstrap.
 - Redis TTL handles session garbage collection natively; no `gc()` logic needed.
 
@@ -74,7 +74,7 @@ PHP can be told to use the `redis` save handler via INI if `ext-redis` is instal
 
 ### Session handler in `Initialize::init()`
 
-Centralising the handler registration in `Initialize::init()` would reduce the surface of `htdocs/index.php`, but `Initialize::init()` currently only loads INI files and does not interact with PHP session state. Keeping session configuration in the front controller alongside `configureSessionCookie()` is the more explicit and consistent choice.
+Centralizing the handler registration in `Initialize::init()` would reduce the surface of `htdocs/index.php`, but `Initialize::init()` currently only loads INI files and does not interact with PHP session state. Keeping session configuration in the front controller alongside `configureSessionCookie()` is the more explicit and consistent choice.
 
 ## Implementation tracking
 

@@ -8,7 +8,7 @@ Accepted
 
 NeNe's stock REST surface authenticates via PHP session cookie plus a `X-CSRF-Token` header for state-changing requests. That works perfectly for browser front-ends and for tools that can maintain a cookie jar (curl with `-c/-b`, Postman, etc.), and it is the right default for a small framework that ships an HTML sample app.
 
-It does **not** work for **stateless** API clients. Field trials in the sister project **nene-mcp** (`hideyukimori/nene-mcp`, an MCP server that proxies between LLM agents and NeNe-shaped REST APIs) confirmed this concretely:
+It does **not** work for **stateless** API clients. Field Trials in the sister project **nene-mcp** (`hideyukimori/nene-mcp`, an MCP server that proxies between LLM agents and NeNe-shaped REST APIs) confirmed this concretely:
 
 - nene-mcp FT204 (2026-05): the standard MCP transport (stdio + JSON-RPC) has no persistent state across tool calls. Login succeeds, but the returned `PHPSESSID` cookie is dropped before the next `listTodos` call can use it.
 - nene-mcp FT215: even when login is honored, the response's `Data.csrfToken` needs to land in a per-write `X-CSRF-Token` header — extra plumbing inside the MCP layer.

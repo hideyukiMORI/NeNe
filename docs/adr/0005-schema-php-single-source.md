@@ -62,4 +62,4 @@ Negative / accepted trade-offs:
 
 Neutral:
 
-- Backwards compatibility: external apps that build on NeNe and have their own `DataMapperBase` subclasses see no change — the framework still loads the same tables in the same shape. Only the *source* moves from three files to one.
+- Backward compatibility: external apps that build on NeNe and have their own `DataMapperBase` subclasses see no change — the framework still loads the same tables in the same shape. Only the *source* moves from three files to one.

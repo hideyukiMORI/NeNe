@@ -78,4 +78,4 @@ REST controllers are unaffected. The REST branch of `sessionCheck()` continues t
 - `docs/field-trials/2026-05-field-trial-5.md` F-3 — friction record.
 - PR #284 (Issue #277) — `LOGOUT_URI` env override (the global counterpart to this per-controller hook).
 - `class/xion/ControllerBase.php` — `sessionCheck()` and the new `unauthorizedRedirect()` hook.
-- ADR 0002 — field trial methodology that surfaced this decision point.
+- ADR 0002 — Field Trial methodology that surfaced this decision point.

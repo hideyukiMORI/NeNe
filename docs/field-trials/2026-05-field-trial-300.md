@@ -33,7 +33,7 @@ Key design points:
 
 ### F-1 — No finding (clean trial)
 
-Clean `Nene\Kit` helper. 12 tests pass; CS Fixer and Phan clean. (FT300 milestone — 300 field trials.)
+Clean `Nene\Kit` helper. 12 tests pass; CS Fixer and Phan clean. (FT300 milestone — 300 Field Trials.)
 
 ## Decision
 

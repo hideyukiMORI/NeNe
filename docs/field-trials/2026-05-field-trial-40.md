@@ -34,7 +34,7 @@ A `final` value object in the `Nene\Xion` namespace. Accumulates per-item outcom
 | Partial success | 207 |
 | All failed | 422 |
 
-`toArray()` serialises to `{items: [...], succeeded: N, failed: M}` for direct `json_encode`.
+`toArray()` serializes to `{items: [...], succeeded: N, failed: M}` for direct `json_encode`.
 
 ### `tests/Unit/Xion/BatchResultTest.php`
 
@@ -62,7 +62,7 @@ Examined `class/xion/` for existing patterns (ApiResponse, DomainException, Http
 
 ### 2. Design
 
-Decided on a simple accumulator: a private `$items` array, two mutation methods (`addSuccess`, `addFailure`), derived read methods, and `toArray()` for serialisation. The `httpStatus()` method encodes the RFC-standard partial-success rule: 207 when outcomes are mixed, 422 when all fail, 200 otherwise.
+Decided on a simple accumulator: a private `$items` array, two mutation methods (`addSuccess`, `addFailure`), derived read methods, and `toArray()` for serialization. The `httpStatus()` method encodes the RFC-standard partial-success rule: 207 when outcomes are mixed, 422 when all fail, 200 otherwise.
 
 Key decision: `addSuccess($index, null)` omits the `data` key entirely rather than emitting `"data": null` — cleaner JSON for callers that do not need a payload back.
 

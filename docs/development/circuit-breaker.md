@@ -6,7 +6,7 @@
 
 Without protection, a slow or failing downstream service causes every request to block and fail at the network layer, consuming threads or file handles until the application itself degrades. A circuit breaker short-circuits those calls once failures accumulate, returning an error immediately and periodically probing for recovery.
 
-## States
+## State Machine
 
 ```
            failure >= threshold
@@ -21,7 +21,7 @@ Without protection, a slow or failing downstream service causes every request to
                                 OPEN  (timer resets)
 ```
 
-| State | Behaviour |
+| State | Behavior |
 | --- | --- |
 | `closed` | Normal operation. Every call is allowed. Failures are counted. |
 | `open` | All calls are rejected immediately. No network traffic is generated. After `openSeconds` seconds the circuit transitions to `half_open`. |
@@ -61,7 +61,7 @@ CircuitBreaker::STATE_OPEN      // 'open'
 CircuitBreaker::STATE_HALF_OPEN // 'half_open'
 ```
 
-## Usage Pattern
+## Usage
 
 Wrap every external call in the same try/catch pattern:
 

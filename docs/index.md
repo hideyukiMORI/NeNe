@@ -41,7 +41,7 @@ a **project overview**. Source and issues live on
     ---
 
     What NeNe is (and is not), the routing convention, and the
-    `Nene\Xion` core vs. `Nene\Kit` helper-catalogue layout (ADR-0014).
+    `Nene\Xion` core vs. `Nene\Kit` helper-catalog layout (ADR-0014).
 
     [:octicons-arrow-right-24: Project overview](project.md)
 

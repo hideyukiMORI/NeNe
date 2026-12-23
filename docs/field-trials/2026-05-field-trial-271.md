@@ -29,7 +29,7 @@ Key design points:
 
 ### Tests (`tests/Unit/Xion/PasswordPolicyTest.php`)
 
-12 unit tests (26 assertions): default-policy behaviour + shape, set/get, all-violations collection, strong-password pass, min-length boundary (9 vs 10 at min 10), symbol detection, multibyte length (パスワード counts as chars), idempotent upsert, remove→default, validation (empty scope, zero min length).
+12 unit tests (26 assertions): default-policy behavior + shape, set/get, all-violations collection, strong-password pass, min-length boundary (9 vs 10 at min 10), symbol detection, multibyte length (パスワード counts as chars), idempotent upsert, remove→default, validation (empty scope, zero min length).
 
 ## Findings
 

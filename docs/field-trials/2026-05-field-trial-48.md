@@ -83,7 +83,7 @@ F-1: The `readonly array $items` property carries a `@param list<mixed>` annotat
 
 ### Immediate (documentation only)
 
-1. **F-1 — Phan ast extension**: Add a note to `docs/development/testing.md` (or `CONTRIBUTING.md`) that Phan requires `ext-ast` to perform full analysis; without it the tool exits 0 without analysing any files.
+1. **F-1 — Phan ast extension**: Add a note to `docs/development/testing.md` (or `CONTRIBUTING.md`) that Phan requires `ext-ast` to perform full analysis; without it the tool exits 0 without analyzing any files.
 
 ### Suggested (small framework or template change)
 

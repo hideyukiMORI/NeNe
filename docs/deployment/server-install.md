@@ -223,7 +223,7 @@ php cli/setupDatabase.php --env=.env --yes
 
 This creates the SQLite database file under `data/`, creates the `users` and `todos` tables, and inserts the default `admin` sample user. It is idempotent — re-running it is safe.
 
-`cli/initSQLite.php` is the older SQLite-only path that predates the general installer. It is kept for backwards compatibility, but new deployment guides should prefer `cli/setupDatabase.php` (see `docs/development/cli.md` for the canonical vs legacy split). If you do use the legacy path:
+`cli/initSQLite.php` is the older SQLite-only path that predates the general installer. It is kept for backward compatibility, but new deployment guides should prefer `cli/setupDatabase.php` (see `docs/development/cli.md` for the canonical vs legacy split). If you do use the legacy path:
 
 ```sh
 php cli/initSQLite.php --yes

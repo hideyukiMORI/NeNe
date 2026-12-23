@@ -63,6 +63,6 @@ This decision applies to public OpenAPI shape only. The runtime catalog (`config
 - `docs/field-trials/2026-05-field-trial-2.md` F-5 — original sighting.
 - `docs/field-trials/2026-05-field-trial-3.md` F-1 — third-sighting escalation.
 - `docs/field-trials/follow-ups.md` — the trigger rule that fired.
-- ADR 0002 — field-trial methodology that produced the escalation.
+- ADR 0002 — Field Trial methodology that produced the escalation.
 - `config/error_codes.php` — runtime source of truth for error codes.
 - `docs/development/error-codes.md` — new canonical markdown reference.

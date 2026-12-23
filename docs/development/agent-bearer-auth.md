@@ -29,7 +29,7 @@ Browser users continue to log in with `POST /session/login` and use the resultin
 
 When `NENE_AGENT_BEARER_TOKEN` is empty (the default), `resolve()` is a no-op — the cookie+CSRF path runs unchanged.
 
-## Env vars
+## Environment variables
 
 | Variable | Default | Production-safe value | What it controls |
 | --- | --- | --- | --- |

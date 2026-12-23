@@ -22,7 +22,7 @@ Add `Nene\Xion\EmailSuppression` — a do-not-send list (bounce / complaint / un
 
 Key design points:
 
-- **Normalisation**: addresses lowercased + trimmed on every path so lookups are case-insensitive; `UNIQUE (email)` dedupes.
+- **Normalization**: addresses lowercased + trimmed on every path so lookups are case-insensitive; `UNIQUE (email)` dedupes.
 - **`filter()` for the send pipeline**: one query for the whole batch (not N), preserves input order and original casing of kept addresses, drops blanks/dupes internally.
 - **Reason constants** validated against an allow-list; **cross-driver upsert**; **PDO injection**.
 

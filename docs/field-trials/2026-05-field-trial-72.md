@@ -6,7 +6,7 @@
 
 ## Goal
 
-Establish a generic bookmark / saved-item pattern for NeNe applications. Provide a user-agnostic, entity-type-agnostic helper for wishlists, favourites, and "read later" lists.
+Establish a generic bookmark / saved-item pattern for NeNe applications. Provide a user-agnostic, entity-type-agnostic helper for wishlists, favorites, and "read later" lists.
 
 ## What was built
 
@@ -25,7 +25,7 @@ Key design points:
 
 - **UNIQUE (user_id, entity_type, entity_id)**: DB-enforced deduplication.
 - **`save()` idempotent**: `INSERT OR IGNORE` / `INSERT IGNORE` — duplicate returns `false`.
-- **`collection`**: optional grouping field (default `''`); enables wishlist/favourites/read-later etc.
+- **`collection`**: optional grouping field (default `''`); enables wishlist/favorites/read-later etc.
 - **`(entity_type, entity_id)` agnostic**: reusable across all content types.
 - **`list()` filters**: type and/or collection are optional; all nullable.
 - **PDO injection**: `__construct(private readonly ?PDO $db = null)`.

@@ -40,7 +40,7 @@ php cli/initSQLite.php [--yes] [--help]
 
 Older, SQLite-only initializer that predates `setupDatabase.php`. It hard-codes the SQLite adapter and embeds its own copy of the schema, so it does not honor `NENE_DB_TYPE` and is not used by `composer setup`.
 
-Kept for backwards compatibility with existing deployment scripts. New deployment guides should use `cli/setupDatabase.php` instead, even for the SQLite case:
+Kept for backward compatibility with existing deployment scripts. New deployment guides should use `cli/setupDatabase.php` instead, even for the SQLite case:
 
 ```sh
 NENE_DB_TYPE=SQLite3 php cli/setupDatabase.php --env=.env --yes

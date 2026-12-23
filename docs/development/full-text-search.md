@@ -154,9 +154,9 @@ SearchQuery::likePattern('hello', 'ends-with');   // '%hello'
 
 ---
 
-## 4. Input normalisation
+## 4. Input normalization
 
-Always normalise user input before searching to avoid surprises from null bytes or excess whitespace:
+Always normalize user input before searching to avoid surprises from null bytes or excess whitespace:
 
 ```php
 $term = SearchQuery::normalize($rawInput); // collapse whitespace, remove null bytes, trim

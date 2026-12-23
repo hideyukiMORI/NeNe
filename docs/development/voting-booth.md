@@ -39,7 +39,7 @@ CREATE INDEX idx_votes_target ON votes (target_id);
 | `userVote(targetId, userId)` | `string\|null` | Current vote direction (`'up'`, `'down'`, or `null`). |
 | `validDirection(direction)` | `bool` | Static helper: check if string is `'up'` or `'down'`. |
 
-## Basic usage
+## Usage
 
 ```php
 use Nene\Kit\VotingBooth;

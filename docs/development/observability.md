@@ -43,7 +43,7 @@ Anything that fails validation is silently replaced by a generated id. This bloc
 
 The strict policy is intentional. If your upstream proxy uses a different header name, set `NENE_REQUEST_ID_HEADER` to that name and ensure the proxy emits a valid value.
 
-### Env vars
+### Environment variables
 
 | Variable | Default | Production-safe value | What it controls |
 | --- | --- | --- | --- |

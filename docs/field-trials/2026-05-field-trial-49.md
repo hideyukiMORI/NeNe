@@ -62,7 +62,7 @@ conversion.
 - Common patterns: price + tax, discount, accumulation loop
 - Currency conversion note (out of scope — explicit by design)
 - JSON serialization with `toArray()`
-- `format()` behaviour per currency
+- `format()` behavior per currency
 - Using in Mapper (schema as INT, wrapping in Mapper)
 - Related: FT26 soft-delete (refund/reversal workflows)
 
@@ -98,7 +98,7 @@ If locale-aware formatting is needed later, it can be added as a separate
 
 ### F-3 — Vendor symlink in worktree caused class-not-found failures
 
-The worktree was initialised with `vendor` as a symlink to the main repo's
+The worktree was initialized with `vendor` as a symlink to the main repo's
 `vendor/`. The Composer autoloader's `$baseDir` is relative to the vendor
 directory's real path, so it resolved `Nene\Func\Money` to the main repo's
 `class/func/`, not the worktree's. Tests failed with `Class "Nene\Func\Money"

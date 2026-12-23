@@ -82,7 +82,7 @@ Adding `predis/predis` transitively pulled in `egulias/email-validator` → `sym
 - `read()` returns `''` (not `false`) for missing keys, which is what PHP expects for a new session.
 
 `SessionHandlerFactory::fromDsn()`:
-- Empty string → `null` (PHP default file sessions, no behaviour change).
+- Empty string → `null` (PHP default file sessions, no behavior change).
 - `redis://host:port[/db]` → `RedisSessionHandler`.
 - Unknown scheme → `null` + `error_log` warning (fail-safe, not fail-loud).
 
@@ -90,7 +90,7 @@ Adding `predis/predis` transitively pulled in `egulias/email-validator` → `sym
 
 ### 5. Bootstrap integration
 
-A new `configureSessionHandler()` function in `htdocs/index.php` is inserted between `configureSessionCookie()` and `session_start()`. When `SESSION_DSN` is empty, the function is a no-op — zero cost and zero behaviour change for existing deployments.
+A new `configureSessionHandler()` function in `htdocs/index.php` is inserted between `configureSessionCookie()` and `session_start()`. When `SESSION_DSN` is empty, the function is a no-op — zero cost and zero behavior change for existing deployments.
 
 The `true` flag in `session_set_save_handler($handler, true)` was confirmed needed: it registers a shutdown function to write session data even if `session_write_close()` is not explicitly called. Omitting it would cause session data loss on normal request shutdown.
 
@@ -128,7 +128,7 @@ All three checks passed. Session data is stored as PHP serialized strings with t
 
 ### 8. Backward-compatibility check
 
-`NENE_SESSION_DSN=` (empty string) in `.env` → `configureSessionHandler()` calls `SessionHandlerFactory::fromDsn('')` → returns `null` → `session_set_save_handler()` is not called → PHP uses default file sessions. No behaviour change confirmed.
+`NENE_SESSION_DSN=` (empty string) in `.env` → `configureSessionHandler()` calls `SessionHandlerFactory::fromDsn('')` → returns `null` → `session_set_save_handler()` is not called → PHP uses default file sessions. No behavior change confirmed.
 
 ### 9. Test run
 
@@ -149,7 +149,7 @@ All three checks passed. Session data is stored as PHP serialized strings with t
 | Redis key has correct `sess_{id}` format | Pass |
 | TTL = `session.gc_maxlifetime` (1440 s) | Pass |
 | Login / CSRF flow works end-to-end with Redis sessions | Pass |
-| `NENE_SESSION_DSN=` empty → file sessions, no behaviour change | Pass |
+| `NENE_SESSION_DSN=` empty → file sessions, no behavior change | Pass |
 | `composer test` (unit + new handler tests) | Pass (154 / 154) |
 | `composer test:http` | Pass (29 / 29, 6 skips) |
 | `composer analyze` + `composer format:check` | Pass |

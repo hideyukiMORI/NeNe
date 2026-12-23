@@ -24,7 +24,7 @@ Create an ADR when a change affects:
 ## Index
 
 - [`0001-record-architecture-decisions.md`](0001-record-architecture-decisions.md) (Accepted): Start recording architecture decisions.
-- [`0002-adopt-field-trial-methodology.md`](0002-adopt-field-trial-methodology.md) (Accepted): Adopt the field trial methodology as a continuous quality practice.
+- [`0002-adopt-field-trial-methodology.md`](0002-adopt-field-trial-methodology.md) (Accepted): Adopt the Field Trial methodology as a continuous quality practice.
 - [`0003-openapi-failure-envelope-shape.md`](0003-openapi-failure-envelope-shape.md) (Accepted, FT3 #256): Use a single generic `ApiFailureEnvelope` schema for every REST failure status.
 - [`0004-controllerbase-unauthorized-redirect-hook.md`](0004-controllerbase-unauthorized-redirect-hook.md) (Accepted, FT5 #287): Add `unauthorizedRedirect()` hook so HTML controllers can override the global `LOGOUT_URI` per-section.
 - [`0005-schema-php-single-source.md`](0005-schema-php-single-source.md) (Accepted, FT11 #358): Make `class/xion/SchemaDefinition.php` the canonical schema source; `SchemaCompiler` generates MySQL + SQLite DDL.
@@ -36,4 +36,4 @@ Create an ADR when a change affects:
 - [`0011-smarty-as-template-engine.md`](0011-smarty-as-template-engine.md) (Accepted retrospective, #437): Smarty v5 is the template engine. Records why Smarty was chosen over Twig / Blade / plain PHP and under what conditions to reconsider.
 - [`0012-php-version-policy.md`](0012-php-version-policy.md) (Accepted, #441): PHP >=8.4 declared in composer.json; upgrade cadence policy for minor bumps, future 8.5+ and 9.0 decisions.
 - [`0013-api-versioning.md`](0013-api-versioning.md) (Accepted, FT39): URI prefix versioning (`/v1/`, `/v2/`) with RFC 8594 `Deprecation`/`Sunset`/`Link` headers via `ApiDeprecation::sendHeaders()`.
-- [`0014-xion-core-vs-kit-helper-boundary.md`](0014-xion-core-vs-kit-helper-boundary.md) (Accepted, post-v0.3.0): Split `Nene\Xion` into framework core (`Nene\Xion`, ~75 classes) and an opt-in application helper catalogue (`Nene\Kit`, `class/kit/`, ~200 field-trial classes); migrate in INDEX-domain batches.
+- [`0014-xion-core-vs-kit-helper-boundary.md`](0014-xion-core-vs-kit-helper-boundary.md) (Accepted, post-v0.3.0): Split `Nene\Xion` into framework core (`Nene\Xion`, ~75 classes) and an opt-in application helper catalog (`Nene\Kit`, `class/kit/`, ~200 Field Trial classes); migrate in INDEX-domain batches.

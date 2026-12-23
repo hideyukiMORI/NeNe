@@ -1,4 +1,4 @@
-# ADR-0014 — Split `Nene\Xion` into framework core (`Nene\Xion`) and helper catalogue (`Nene\Kit`)
+# ADR-0014 — Split `Nene\Xion` into framework core (`Nene\Xion`) and helper catalog (`Nene\Kit`)
 
 **Status**: Accepted
 **Date**: 2026-05-29
@@ -10,7 +10,7 @@ By `v0.3.0`, `class/xion/` (namespace `Nene\Xion`) holds **282 classes**.
 controller base behavior, request/session helpers, response helpers, database
 base classes, logging, and transaction boundaries." In practice only ~75 of the
 282 classes match that definition. The remaining ~200 — produced by the Phase 7
-field-trial loop (FT1–FT287) — are **application-domain helper classes**
+Field Trial loop (FT1–FT287) — are **application-domain helper classes**
 (`DailyStreak`, `AffiliateClick`, `GiftCard`, `Poll`, `UtmCampaign`, `Raffle`, …):
 small, single-purpose, DB-backed building blocks for features, not part of the
 framework runtime.
@@ -34,8 +34,8 @@ Split the single `Nene\Xion` namespace into two, **within the same repository**:
 - **`Nene\Xion` (`class/xion/`) — framework core + platform services.**
   Everything required to boot the framework, dispatch a request, render, talk to
   the database, and host cross-cutting concerns. Stays small and readable.
-- **`Nene\Kit` (`class/kit/`) — application helper catalogue.**
-  The opt-in, reusable, DB-backed feature building blocks from the field-trial
+- **`Nene\Kit` (`class/kit/`) — application helper catalog.**
+  The opt-in, reusable, DB-backed feature building blocks from the Field Trial
   loop. Each is independently usable and carries its own DDL; none is required
   for the framework to run.
 
@@ -64,9 +64,9 @@ this ADR sets the principle, not an exhaustive per-class list.
 
 - `composer make:xion` becomes the **core** scaffolder; add `composer make:kit`
   (the same skeleton, `Nene\Kit` namespace, `class/kit/`, `tests/Unit/Kit/`).
-  New field-trial helpers are generated into `Nene\Kit` going forward.
+  New Field Trial helpers are generated into `Nene\Kit` going forward.
 - `composer xion:index` → split into a core list in `class/xion/INDEX.md` and the
-  catalogue in `class/kit/INDEX.md` (add `composer kit:index`).
+  catalog in `class/kit/INDEX.md` (add `composer kit:index`).
 - Kit classes that depend on framework infra (`PdoConnection`, `DbUpsert`) gain
   explicit `use Nene\Xion\…;` imports (they currently rely on same-namespace
   resolution).
@@ -75,14 +75,14 @@ this ADR sets the principle, not an exhaustive per-class list.
 
 | Option | Why not now |
 |---|---|
-| **B — Separate Composer package (`hideyukimori/nene-kit`)** | Cleanest conceptually, but premature: no external consumer yet, and a second repo/CI/release-coupling is heavy while the catalogue is still actively growing. Revisit around `v1.0.0` once the boundary has stabilised — this ADR is the prerequisite step toward it. |
+| **B — Separate Composer package (`hideyukimori/nene-kit`)** | Cleanest conceptually, but premature: no external consumer yet, and a second repo/CI/release-coupling is heavy while the catalog is still actively growing. Revisit around `v1.0.0` once the boundary has stabilized — this ADR is the prerequisite step toward it. |
 | **C — Keep one namespace, document only** | PSR-4 cannot physically subfolder without a namespace change, so "C" reduces to the status quo (INDEX groupings). Does not restore the small-core promise or the human/AI judgability problem. |
 
 ## Consequences
 
 - **Restores the "small core" promise**: `Nene\Xion` shrinks to ~75 readable
-  classes; the helper catalogue is clearly opt-in under `Nene\Kit`.
-- **Backwards-incompatible namespace change** for the moved helpers
+  classes; the helper catalog is clearly opt-in under `Nene\Kit`.
+- **Backward-incompatible namespace change** for the moved helpers
   (`Nene\Xion\GiftCard` → `Nene\Kit\GiftCard`). Acceptable: the project is
   pre-1.0 and has no external consumers of the helper classes. The framework-core
   public surface (`Nene\Xion\ControllerBase`, etc.) is unchanged.

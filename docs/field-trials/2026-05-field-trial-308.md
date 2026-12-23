@@ -25,7 +25,7 @@ Two tables: claims + line items. Lifecycle `draft → submitted → approved | r
 Key design points:
 
 - **Status-guarded transitions** (`UPDATE … WHERE status = <from>`); items only addable while draft; submit requires ≥1 item.
-- **Integer-cent** totals computed from line items (no stored/denormalised total → no drift).
+- **Integer-cent** totals computed from line items (no stored/denormalized total → no drift).
 
 ### Tests (`tests/Unit/Kit/ExpenseClaimTest.php`)
 

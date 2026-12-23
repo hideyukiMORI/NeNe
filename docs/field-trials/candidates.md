@@ -139,7 +139,7 @@ When a candidate becomes a trial, move it to this section briefly so we can see 
 - **FT230 — RecipientGroup** (2026-05-28): `Nene\Xion\RecipientGroup` — mailing list groups; UNIQUE slug; addMember() cross-driver upsert; isMember()/groupsFor(). PR #672.
 - **FT229 — SurveyTemplate** (2026-05-28): `Nene\Xion\SurveyTemplate` — two-table form template with typed questions; inactive by default; activate()/deactivate(). PR #671.
 - **FT210 — ResourceLock** (2026-05-27): `Nene\Xion\ResourceLock` — advisory entity locking with TTL; acquire() int|null; extend(); releaseExpired() cron cleanup. PR #650.
-- **FT209 — ContentTag** (2026-05-27): `Nene\Xion\ContentTag` — flexible entity tagging; tags normalised to lowercase slugs; cloud() tag→count; entitiesWith() reverse lookup. PR #649.
+- **FT209 — ContentTag** (2026-05-27): `Nene\Xion\ContentTag` — flexible entity tagging; tags normalized to lowercase slugs; cloud() tag→count; entitiesWith() reverse lookup. PR #649.
 - **FT208 — DeviceToken** (2026-05-27): `Nene\Xion\DeviceToken` — push notification device token management per user; register() reactivates existing; deleteInactive() cleanup. PR #648.
 - **FT207 — TaxRate** (2026-05-27): `Nene\Xion\TaxRate` — regional tax rate lookup by region+category; calculateCents()/totalWithTaxCents() integer-cent safety. PR #647.
 - **FT206 — WaitlistEntry** (2026-05-27): `Nene\Xion\WaitlistEntry` — product/feature waitlist with queue positioning; inviteNext() batch; position() 1-based rank. PR #646.

@@ -8,7 +8,7 @@ This file summarizes short-term work for humans and AI agents. GitHub Issues rem
 
 No open Issues. Promotion articles (#178 Qiita / #179 DEV Community / #180 Reddit・HN) are closed — outreach is managed in a separate repository.
 
-The Phase 6 (reviewable small-service delivery) and Phase 7 (field trials) loops have been running continuously. As of 2026-05-29: all non-promotion Issues are closed; FT1–FT316 are complete (FT36 deferred as ADR-class; FT112 closed as conflicting with FT61); ADR-0001–0014 are in place. The Xion helper wave is ongoing — see **Field Trials** for the full log and **Backlog Candidates** for trigger-based future work.
+The Phase 6 (reviewable small-service delivery) and Phase 7 (Field Trials) loops have been running continuously. As of 2026-05-29: all non-promotion Issues are closed; FT1–FT316 are complete (FT36 deferred as ADR-class; FT112 closed as conflicting with FT61); ADR-0001–0014 are in place. The Xion helper wave is ongoing — see **Field Trials** for the full log and **Backlog Candidates** for trigger-based future work.
 
 **Feature work has been dormant since 2026-07-06.** What has landed since then is
 dependency and CI maintenance only (see 2026-08 below). Whether NeNe stays under
@@ -89,7 +89,7 @@ auto-disable threshold moves from mid-October to roughly **late October 2026**.
 
 ### 2026-05-28 — FT255–FT264: Xion tenth extended wave (10 trials)
 
-Continuous wave of 10 field trials adding further Xion helper patterns. All PRs #699–#708.
+Continuous wave of 10 Field Trials adding further Xion helper patterns. All PRs #699–#708.
 
 **FT255 — DailyStreak**: `DailyStreak` per-user daily activity streak tracker; checkin() increments on consecutive days, resets on gap; longestStreak() tracks all-time best; reset() preserves longest. PR #699.
 **FT256 — UserFeedback**: `UserFeedback` general satisfaction feedback (NPS/star ratings + free text) per context; averageScore(); countByScore() distribution; forUser()/recent()/clearContext(). PR #700.
@@ -104,7 +104,7 @@ Continuous wave of 10 field trials adding further Xion helper patterns. All PRs 
 
 ### 2026-05-28 — FT239–FT250: Xion ninth extended wave (12 trials)
 
-Continuous wave of 12 field trials adding further Xion helper patterns. All PRs #682–#693.
+Continuous wave of 12 Field Trials adding further Xion helper patterns. All PRs #682–#693.
 
 **FT239 — VotePoll**: `VotePoll` two-table polls with named options; one-vote-per-user cross-driver upsert; vote() validates option against JSON-stored list; close() stops further votes. PR #682.
 **FT240 — SubscriptionPlan**: `SubscriptionPlan` user subscription lifecycle; STATUS_TRIAL/ACTIVE/CANCELLED/EXPIRED; isActive() checks status+date range; cancelAtEnd()/cancelNow()/changePlan(); expireStale(). PR #683.
@@ -121,7 +121,7 @@ Continuous wave of 12 field trials adding further Xion helper patterns. All PRs 
 
 ### 2026-05-28 — FT229–FT238: Xion eighth extended wave (10 trials)
 
-Continuous wave of 10 field trials adding further Xion helper patterns. All PRs #671–#680.
+Continuous wave of 10 Field Trials adding further Xion helper patterns. All PRs #671–#680.
 
 **FT229 — SurveyTemplate**: `SurveyTemplate` two-table form/survey template definitions with typed questions (text/textarea/number/select/radio/checkbox); inactive by default. PR #671.
 **FT230 — RecipientGroup**: `RecipientGroup` mailing list / recipient group management; UNIQUE slug; addMember() cross-driver upsert; isMember()/groupsFor(). PR #672.
@@ -136,7 +136,7 @@ Continuous wave of 10 field trials adding further Xion helper patterns. All PRs 
 
 ### 2026-05-28 — FT211–FT228: Xion seventh extended wave (18 trials)
 
-Continuous wave of 18 field trials adding further Xion helper patterns. All PRs #652–#669.
+Continuous wave of 18 Field Trials adding further Xion helper patterns. All PRs #652–#669.
 
 **FT211 — PriceList**: `PriceList` product price catalog with retail/wholesale/member tiers; integer-cent amounts; effective/expiry date windows; cross-driver upsert. PR #652.
 **FT212 — AuditLog**: `AuditLog` compliance-grade append-only entity change tracking; before/after JSON snapshots; forEntity()/byActor()/ofAction()/purgeOlderThan(). PR #653.
@@ -159,7 +159,7 @@ Continuous wave of 18 field trials adding further Xion helper patterns. All PRs 
 
 ### 2026-05-27 — FT201–FT210: Xion sixth extended wave (10 trials)
 
-Continuous wave of 10 field trials adding further Xion helper patterns. All PRs #641–#650.
+Continuous wave of 10 Field Trials adding further Xion helper patterns. All PRs #641–#650.
 
 **FT201 — InventoryStock**: `InventoryStock` product/SKU stock tracking with atomic three-phase reserve/release/commit; inventory_log audit trail. PR #641.
 **FT202 — TimeEntry**: `TimeEntry` work time tracking with start/stop timers and manual entries; totalSeconds() per project. PR #642.
@@ -169,12 +169,12 @@ Continuous wave of 10 field trials adding further Xion helper patterns. All PRs 
 **FT206 — WaitlistEntry**: `WaitlistEntry` product/feature waitlist with queue positioning; inviteNext() batch; position() 1-based rank. PR #646.
 **FT207 — TaxRate**: `TaxRate` regional tax rate lookup by region+category; cross-driver upsert; calculateCents()/totalWithTaxCents() integer-cent safety. PR #647.
 **FT208 — DeviceToken**: `DeviceToken` push notification device token management per user; register() reactivates existing; deleteInactive() cleanup. PR #648.
-**FT209 — ContentTag**: `ContentTag` flexible entity tagging; tags normalised to lowercase slugs; cloud() tag→count map; entitiesWith() reverse lookup. PR #649.
+**FT209 — ContentTag**: `ContentTag` flexible entity tagging; tags normalized to lowercase slugs; cloud() tag→count map; entitiesWith() reverse lookup. PR #649.
 **FT210 — ResourceLock**: `ResourceLock` advisory entity locking with TTL; acquire() returns int|null; extend(); releaseExpired() cron cleanup. PR #650.
 
 ### 2026-05-27 — FT196–FT200: Xion fifth extended wave (5 trials)
 
-Continuous wave of 5 field trials adding further Xion helper patterns. All PRs #635–#639.
+Continuous wave of 5 Field Trials adding further Xion helper patterns. All PRs #635–#639.
 
 **FT196 — DataImportJob**: `DataImportJob` two-table CSV/data import job tracking; per-row error recording; pending→validating→processing→done|failed. PR #635.
 **FT197 — TopicSubscription**: `TopicSubscription` user subscriptions to named topics for notification routing; subscribersOf() fanout; distinct from NewsletterSubscription. PR #636.
@@ -184,7 +184,7 @@ Continuous wave of 5 field trials adding further Xion helper patterns. All PRs #
 
 ### 2026-05-27 — FT186–FT195: Xion fourth extended wave (10 trials)
 
-Continuous wave of 10 field trials adding further Xion helper patterns. All PRs #623–#633.
+Continuous wave of 10 Field Trials adding further Xion helper patterns. All PRs #623–#633.
 
 **FT186 — SupportTicket**: `SupportTicket` help-desk ticketing with ticket + reply tables; status/priority lifecycle. PR #624.
 **FT187 — EventLog**: `EventLog` append-only domain event log (event sourcing–lite); aggregate/actor/type queries. PR #625.
@@ -199,7 +199,7 @@ Continuous wave of 10 field trials adding further Xion helper patterns. All PRs 
 
 ### 2026-05-27 — FT176–FT185: Xion third extended wave (10 trials)
 
-Continuous wave of 10 field trials adding further Xion helper patterns. All PRs #613–#622.
+Continuous wave of 10 Field Trials adding further Xion helper patterns. All PRs #613–#622.
 
 **FT176 — Label**: `Label` two-table colored label system (labels + assignments); idempotent attach/detach; forEntity/entitiesWithLabel. PR #613.
 **FT177 — Checklist**: `Checklist` ordered checklist items on any entity; check/uncheck; percent() 0–100; pending() filter. PR #614.
@@ -214,7 +214,7 @@ Continuous wave of 10 field trials adding further Xion helper patterns. All PRs 
 
 ### 2026-05-27 — FT166–FT175: Xion second extended wave (10 trials)
 
-Continuous wave of 10 field trials adding new Xion helper patterns. All PRs #602–#611.
+Continuous wave of 10 Field Trials adding new Xion helper patterns. All PRs #602–#611.
 
 **FT166 — Quota**: `Quota` plan-based resource quota management; unlimited (0), optional TTL reset windows, auto-reset on consume(). PR #602.
 **FT167 — ShareLink**: `ShareLink` shareable links with optional password protection, view limits, and TTL expiry; password_hash omitted from resolve(). PR #603.
@@ -229,7 +229,7 @@ Continuous wave of 10 field trials adding new Xion helper patterns. All PRs #602
 
 ### 2026-05-27 — FT141–FT165: Xion extended helper wave (25 trials)
 
-Continuous wave of 25 field trials extending the Xion helper library. All PRs #576–#600. FT112 (LeaderBoard) closed as conflicting with existing FT61 Leaderboard class.
+Continuous wave of 25 Field Trials extending the Xion helper library. All PRs #576–#600. FT112 (LeaderBoard) closed as conflicting with existing FT61 Leaderboard class.
 
 **FT141 — ConfigStore**: `ConfigStore` global app key-value config with namespace support. PR #576.
 **FT142 — CacheEntry**: `CacheEntry` DB-backed TTL cache; zero extra infrastructure fallback. PR #577.
@@ -259,7 +259,7 @@ Continuous wave of 25 field trials extending the Xion helper library. All PRs #5
 
 ### 2026-05-27 — FT78–FT140: Xion helper wave (63 trials)
 
-Continuous single-day wave of 63 field trials covering social, content, security, analytics, and infrastructure helpers. All PRs #512–#574 merged.
+Continuous single-day wave of 63 Field Trials covering social, content, security, analytics, and infrastructure helpers. All PRs #512–#574 merged.
 
 **FT78 — NewsletterSubscription**: `NewsletterSubscription` double opt-in mailing list subscribe/confirm/unsubscribe. PR #512.
 **FT79 — BlockList**: `BlockList` directional user block with bidirectional query. PR #513.
@@ -351,7 +351,7 @@ Continuous single-day wave of 63 field trials covering social, content, security
 
 ### 2026-05-27 — FT51–FT62: Extended patterns wave (12 trials)
 
-Second wave of field trials covering security, social, and content management patterns.
+Second wave of Field Trials covering security, social, and content management patterns.
 
 **FT51 — i18n**: `I18n` static message catalog; `{name}` placeholders; locale fallback. PR #485.
 **FT52 — Event Dispatcher**: `EventDispatcher` in-process pub-sub; listen/emit/removeListener. PR #486.
@@ -368,14 +368,14 @@ Second wave of field trials covering security, social, and content management pa
 
 ### 2026-05-27 — FT25–FT50: NENE2 parity wave + extended patterns (26 trials)
 
-Single-day wave of 26 field trials covering NENE2-equivalent patterns plus additional production-readiness helpers. All PRs #458–#483 merged.
+Single-day wave of 26 Field Trials covering NENE2-equivalent patterns plus additional production-readiness helpers. All PRs #458–#483 merged.
 
 **FT25 — Cursor pagination**: `Cursor` + `CursorPage`; base64url token; keyset SQL (created_at, id). PR #458.
 **FT26 — Soft delete**: `DataMapperBase::SOFT_DELETE`; softDelete/restore/findTrashed/purge; deleted_at auto-filter. PR #459.
 **FT27 — Optimistic locking / ETag**: `OptimisticLock`; parseIfMatch/requireVersion/conflict; 412/428. PR #460.
 **FT28 — Rate limiting**: `RateLimiter` + Redis storage; fixed-window INCR+EXPIRE; X-RateLimit-* headers; 429. PR #461.
 **FT29 — State machine**: `WorkflowDefinition`; code-driven transition map; assertTransition → 409. PR #462.
-**FT30 — JWT HS256**: `JwtCodec`; pure PHP HMAC-SHA256; issue/decode/require; alg:none defence. PR #463.
+**FT30 — JWT HS256**: `JwtCodec`; pure PHP HMAC-SHA256; issue/decode/require; alg:none defense. PR #463.
 **FT31 — RBAC**: `RoleGuard`; JWT claims-based require/requireAny/has; 401 vs 403. PR #464.
 **FT32 — Password reset**: `PasswordResetToken`; random_bytes + SHA-256; isExpired/expiresAt. PR #465.
 **FT33 — Audit log**: `AuditLogger`; append-only audit_log; PDO injection; silent on PDOException. PR #466.
@@ -410,7 +410,7 @@ Single-day wave of trial-driven improvements across the framework, documentation
 
 **FT6 (cli-tooling — installer scripts):** report PR #293; follow-ups #294–#298 → PR #299 (`composer setup` shortcut), #300 (`--env=PATH` strict), #301 (`initSQLite.php` `--yes` / `--help`), #302 (schema 3-way parity docs), #303 (canonical / legacy CLI docs + new `docs/development/cli.md`). All Issues closed.
 
-**Process import:** PR #291 added `docs/review/` self-review checklists (8 files: REST controller, HTML controller, database, OpenAPI contract, docs/ADR, release/CI, field-trial report, README index) adapted from sibling NENE2's pattern. Referenced from `docs/workflow.md` and `docs/CONTRIBUTING.md`.
+**Process import:** PR #291 added `docs/review/` self-review checklists (8 files: REST controller, HTML controller, database, OpenAPI contract, docs/ADR, release/CI, Field Trial report, README index) adapted from sibling NENE2's pattern. Referenced from `docs/workflow.md` and `docs/CONTRIBUTING.md`.
 
 **Stale Issue cleanup:** #234 (FT2 trial Issue, historically open), #145 (AI-readable reference implementation goal), #165 (reviewable Controller-Service-Mapper proof) — closed with explanatory comments. The goals these Issues encoded were effectively delivered through the FT3–FT6 tutorial additions, the `docs/review/` checklists, ADR-0003, and ADR-0004.
 

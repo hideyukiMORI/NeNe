@@ -162,11 +162,11 @@ The `expires` parameter is a Unix timestamp (seconds since epoch). The compariso
 
 HMAC-SHA256 is used. The payload is `path?sorted_query_params` where parameters are sorted by key. Sorting ensures that parameter order does not affect validity.
 
-## Related files
+## Related
 
 - `class/kit/SignedUrl.php` — implementation.
 - `tests/Unit/Kit/SignedUrlTest.php` — unit tests.
 - `config/error_codes.php` — `SIGNED-URL-EXPIRED` (410) and `SIGNED-URL-INVALID` (403).
 - `docs/development/error-codes.md` — error code catalog.
 - `docs/development/invitation-tokens.md` — related pattern for invitation tokens.
-- `docs/field-trials/2026-05-field-trial-42.md` — FT42 field trial report.
+- `docs/field-trials/2026-05-field-trial-42.md` — FT42 Field Trial report.

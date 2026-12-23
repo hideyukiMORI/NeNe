@@ -216,7 +216,7 @@ public function transitionPostRest(): array
 }
 ```
 
-## Key design decisions
+## Design decisions
 
 | Decision | Recommendation |
 |---|---|

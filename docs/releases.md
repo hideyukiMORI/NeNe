@@ -6,10 +6,10 @@ This file records human-readable release notes for NeNe framework tags.
 
 Status: release tag.
 
-`v0.3.0` is the **Xion helper-library and field-trial release**. It keeps the
+`v0.3.0` is the **Xion helper-library and Field Trial release**. It keeps the
 renovated legacy framework shape and routing conventions from `v0.2.0`
-unchanged, while consolidating ~9 months of Phase 7 field-trial work: a large
-catalogue of small, single-purpose, fully-tested DB-backed helper classes
+unchanged, while consolidating ~9 months of Phase 7 Field Trial work: a large
+catalog of small, single-purpose, fully-tested DB-backed helper classes
 under `class/xion/`, the developer tooling that makes them cheap to produce and
 review, and the architectural decisions recorded along the way.
 
@@ -18,14 +18,14 @@ breaking changes to the public routing, controller, or REST conventions.
 
 ### Highlights
 
-- **Xion helper catalogue (FT1–FT287).** ~200 new `Nene\Xion\*` helper classes
-  added through the field-trial loop, spanning auth/sessions, access control &
+- **Xion helper catalog (FT1–FT287).** ~200 new `Nene\Xion\*` helper classes
+  added through the Field Trial loop, spanning auth/sessions, access control &
   security, content/CMS, users/profiles, notifications, files/media, commerce &
   billing, analytics & audit, social/community, API/integration, tasks/workflows,
   and infrastructure. Every helper follows the same conventions: optional `?PDO`
   constructor injection, cross-driver SQL (MySQL + SQLite), integer-cent money,
   half-open date ranges, and an `asOf` seam for deterministic tests. See
-  `class/xion/INDEX.md` for the full grouped catalogue.
+  `class/xion/INDEX.md` for the full grouped catalog.
 - **Developer tooling.** `composer make:xion` scaffolding (with auto-INDEX
   registration), `composer xion:index` description refresh, `composer ft:done`
   three-file completion updater, `composer precommit` (format → analyze → test),
@@ -42,7 +42,7 @@ breaking changes to the public routing, controller, or REST conventions.
   (`RequestId` + `X-Request-ID`, structured JSON logs, Server-Timing), security
   headers (`ResponseDecorator`), agent Bearer auth (`BearerAuth`), operator-applied
   schema diff (`composer schema:diff`), and email sending (`Mailer` + `MailMessage`).
-- **Documentation.** 96 field-trial reports under `docs/field-trials/`, the field
+- **Documentation.** 96 Field Trial reports under `docs/field-trials/`, the field
   trial candidates backlog, AI self-review checklists, and the operator-console
   top-page reskin.
 - Updated the runtime `VERSION` constant to `0.3.0`.
@@ -57,7 +57,7 @@ breaking changes to the public routing, controller, or REST conventions.
 
 - The `class/xion/` namespace had grown large and mixed framework-core concerns
   with application-domain helpers. This was resolved immediately after `v0.3.0`
-  by **ADR-0014**, which split the helpers into the opt-in `Nene\Kit` catalogue
+  by **ADR-0014**, which split the helpers into the opt-in `Nene\Kit` catalog
   (`class/kit/`), leaving `Nene\Xion` as the small framework core. See
   `docs/adr/0014-xion-core-vs-kit-helper-boundary.md`.
 
