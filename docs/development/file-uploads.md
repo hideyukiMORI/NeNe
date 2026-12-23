@@ -31,11 +31,12 @@ Audience: anyone authoring an endpoint that receives a file. Trial sources: FT12
 | `FileUpload::load(string $field, ?array $files = null): ?self` | Load the field; return `null` if absent (`UPLOAD_ERR_NO_FILE`). |
 | `->validateSize(int $maxBytes): static` | Throw 413 (`UPLOAD-TOO-LARGE`) if `size > $maxBytes`. |
 | `->validateMime(string[] $allowed): static` | Throw 415 (`UPLOAD-MIME-REJECTED`) if detected MIME is not in `$allowed`. |
-| `->moveTo(string $destDir, ?string $filename = null): string` | Move to `$destDir`; generate random hex filename by default. Returns full destination path. |
+| `->moveTo(string $destDir, ?string $filename = null): string` | Move to `$destDir`; generate random hex filename by default, with the extension taken from the detected MIME type. Returns full destination path; throws `\RuntimeException` if the move fails. |
+| `->extension(): string` | Extension for the detected MIME type (`jpg`, `png`, `pdf`, …), or `''` when the type has no known extension. |
 | `->originalName(): string` | Client-supplied filename (basename only, path stripped). |
 | `->tmpPath(): string` | PHP tmp path. |
 | `->size(): int` | Reported file size in bytes. |
-| `->mimeType(): string` | `finfo`-detected MIME type (client-supplied `$_FILES[]['type']` is never used). |
+| `->mimeType(): string` | `finfo`-detected MIME type (client-supplied `$_FILES[]['type']` is never used; a file `finfo` cannot identify is reported as `application/octet-stream`). |
 
 ### Controller pattern
 
@@ -55,7 +56,7 @@ class AvatarController extends ControllerBase
             throw new \RuntimeException('Could not create upload directory.');
         }
 
-        $path = $upload->moveTo($dir); // random hex filename, original extension kept
+        $path = $upload->moveTo($dir); // random hex filename, extension from the detected MIME type
 
         return $this->API_RESPONSE->success([
             'avatar' => [
@@ -80,13 +81,13 @@ The destination directory must exist before calling `moveTo()`. Recommended prac
 
 ### Generating safe filenames
 
-`moveTo()` generates a `bin2hex(random_bytes(16))` filename by default, appending the original extension extracted from `originalName()`. This:
+`moveTo()` generates a `bin2hex(random_bytes(16))` filename by default, appending the extension that matches the detected MIME type (`image/png` → `.png`). MIME types without a known extension are stored without one. This:
 
 - Prevents collisions (128 bits of entropy).
 - Avoids path-traversal attacks (the client filename is never used verbatim).
-- Preserves the extension for readability without trusting the MIME type the client claims.
+- Never trusts the client's filename for the extension: a PNG uploaded as `x.php` is stored as `<hex>.png`.
 
-Pass a `$filename` override only in tests or when the destination filename is determined by a preceding database insert.
+Pass a `$filename` override only in tests or when the destination filename is determined by a preceding database insert. The override must be a name the server chose, never the client's filename; only its basename is used.
 
 ## Receiving a file
 

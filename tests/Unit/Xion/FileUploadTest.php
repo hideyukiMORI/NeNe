@@ -153,6 +153,62 @@ final class FileUploadTest extends TestCase
     }
 
     // -----------------------------------------------------------------------
+    // moveTo()
+    // -----------------------------------------------------------------------
+
+    public function testMoveToDerivesExtensionFromDetectedMime(): void
+    {
+        // JPEG bytes uploaded under a .php name must not keep the .php extension.
+        $upload = FileUpload::require('photo', $this->fakeFiles('shell.php'));
+        $dir    = sys_get_temp_dir();
+        $path   = $upload->moveTo($dir);
+        try {
+            self::assertMatchesRegularExpression('/^[a-f0-9]{32}\.jpg$/', basename($path));
+            self::assertFileExists($path);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function testMoveToWritesNoExtensionForUnknownMime(): void
+    {
+        file_put_contents($this->tmpFile, random_bytes(64) . "\x00\x01\x02");
+        $upload = FileUpload::require('photo', $this->fakeFiles('page.html'));
+        self::assertSame('', $upload->extension());
+        $path = $upload->moveTo(sys_get_temp_dir());
+        try {
+            self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', basename($path));
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function testMoveToUsesOnlyTheBasenameOfAnOverride(): void
+    {
+        $upload = FileUpload::require('photo', $this->fakeFiles('a.jpg'));
+        $path   = $upload->moveTo(sys_get_temp_dir(), '../escape-' . bin2hex(random_bytes(4)) . '.jpg');
+        try {
+            self::assertSame(rtrim(sys_get_temp_dir(), '/'), dirname($path));
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function testMoveToThrowsWhenTheMoveFails(): void
+    {
+        $upload = FileUpload::require('photo', $this->fakeFiles('a.jpg'));
+        $this->expectException(\RuntimeException::class);
+        $upload->moveTo(sys_get_temp_dir() . '/no-such-dir-' . bin2hex(random_bytes(4)));
+    }
+
+    public function testClientSuppliedTypeIsNeverUsed(): void
+    {
+        $files                  = $this->fakeFiles('a.jpg');
+        $files['photo']['type'] = 'image/png';
+        self::assertSame('image/jpeg', FileUpload::require('photo', $files)->mimeType());
+    }
+
+    // -----------------------------------------------------------------------
     // Accessors
     // -----------------------------------------------------------------------
 
