@@ -139,6 +139,42 @@ final class CommentThreadTest extends TestCase
         $this->assertNull($this->ct->find($reply));
     }
 
+    public function testRemoveDeletesRepliesAtEveryDepth(): void
+    {
+        $top        = $this->ct->add('post', '1', 'user-1', 'Top');
+        $reply      = $this->ct->add('post', '1', 'user-2', 'Reply', $top);
+        $grandchild = $this->ct->add('post', '1', 'user-3', 'Reply to reply', $reply);
+        $deeper     = $this->ct->add('post', '1', 'user-1', 'Third level', $grandchild);
+        $other      = $this->ct->add('post', '1', 'user-4', 'Another thread');
+        $otherReply = $this->ct->add('post', '1', 'user-5', 'Its reply', $other);
+
+        $this->assertTrue($this->ct->remove($top));
+
+        foreach ([$top, $reply, $grandchild, $deeper] as $id) {
+            $this->assertNull($this->ct->find($id));
+        }
+        $this->assertNotNull($this->ct->find($other));
+        $this->assertNotNull($this->ct->find($otherReply));
+    }
+
+    public function testRemoveOfReplyKeepsItsParent(): void
+    {
+        $top   = $this->ct->add('post', '1', 'user-1', 'Top');
+        $reply = $this->ct->add('post', '1', 'user-2', 'Reply', $top);
+        $child = $this->ct->add('post', '1', 'user-3', 'Reply to reply', $reply);
+
+        $this->assertTrue($this->ct->remove($reply));
+
+        $this->assertNotNull($this->ct->find($top));
+        $this->assertNull($this->ct->find($reply));
+        $this->assertNull($this->ct->find($child));
+    }
+
+    public function testRemoveReturnsFalseForUnknownComment(): void
+    {
+        $this->assertFalse($this->ct->remove(9999));
+    }
+
     // ── list ──────────────────────────────────────────────────────────────────
 
     public function testListReturnsAllComments(): void

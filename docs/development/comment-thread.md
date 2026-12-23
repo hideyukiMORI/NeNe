@@ -29,7 +29,7 @@ This is the SQLite form. On MySQL, write `AUTO_INCREMENT` instead of `AUTOINCREM
 | `add(string $entityType, string $entityId, string $authorId, string $body, ?int $parentId = null): int` | Add a comment, or a reply when `$parentId` is given. Returns the new ID. |
 | `edit(int $commentId, string $authorId, string $newBody): bool` | Replace the body (author only). Returns false if the comment is missing, deleted, or by another author. |
 | `delete(int $commentId, string $authorId): bool` | Soft-delete a comment (author only). Returns false if the comment is missing, already deleted, or by another author. |
-| `remove(int $commentId): bool` | Delete the row and its direct replies. No author check. Returns true if the comment existed. |
+| `remove(int $commentId): bool` | Delete the row and every reply below it, at any depth. No author check. Returns true if the comment existed. |
 | `find(int $commentId): ?array` | Get one comment, including a soft-deleted one. Returns null if there is no such row. |
 | `list(string $entityType, string $entityId, bool $includeDeleted = true): array` | All comments for an entity as a flat list, `id` ascending. Pass `false` to leave out soft-deleted ones. |
 | `count(string $entityType, string $entityId): int` | Number of comments for an entity, replies included, soft-deleted ones excluded. |
@@ -117,7 +117,7 @@ This example prints plain text and shows two levels. The class stores the body a
 
 `list()`, `find()` and `replies()` still return the row. Check `deleted_at !== null` to show a placeholder.
 
-`remove()` deletes the row itself. It has no author check, so call it only after your own permission check. It also deletes direct replies, but not replies to those replies. If you allow deeper nesting, remove the deepest comments first.
+`remove()` deletes the row itself. It has no author check, so call it only after your own permission check. It also deletes every reply below the comment, at any depth.
 
 ## Key design points
 
