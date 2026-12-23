@@ -85,12 +85,8 @@ $item = $inv->find($token);
 if ($item === null) {
     http_response_code(404); exit;
 }
-if ($item['inviter_id'] !== (string)$actorId) {
-    http_response_code(403); exit; // exists but not your invite
-}
 if (!$inv->cancel($token, $actorId)) {
-    $expired = $item['expires_at'] <= gmdate('Y-m-d H:i:s'); // stored in UTC
-    http_response_code($expired ? 410 : 409); exit; // expired, or no longer pending
+    http_response_code(403); exit; // exists but not your invite
 }
 http_response_code(204);
 ```
