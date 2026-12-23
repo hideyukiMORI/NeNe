@@ -111,7 +111,7 @@ final class RoleGuard
     {
         throw new HttpTermination(
             JsonResponder::response(
-                ['Result' => false, 'Data' => [
+                ['Result' => true, 'Data' => [
                     'status'       => 'failure',
                     'errorCode'    => 'FORBIDDEN',
                     'errorMessage' => $message,

@@ -132,7 +132,7 @@ final readonly class SignedUrl
                 // Check if signature would have been valid (optional nicety — always 410 on expired)
                 throw new HttpTermination(
                     JsonResponder::response(
-                        ['Result' => false, 'Data' => ['status' => 'failure', 'errorCode' => 'SIGNED-URL-EXPIRED', 'errorMessage' => 'The signed URL has expired.']],
+                        ['Result' => true, 'Data' => ['status' => 'failure', 'errorCode' => 'SIGNED-URL-EXPIRED', 'errorMessage' => 'The signed URL has expired.']],
                         410
                     )
                 );
@@ -142,7 +142,7 @@ final readonly class SignedUrl
         if (!$this->verify($url, $now)) {
             throw new HttpTermination(
                 JsonResponder::response(
-                    ['Result' => false, 'Data' => ['status' => 'failure', 'errorCode' => 'SIGNED-URL-INVALID', 'errorMessage' => 'The signed URL is invalid.']],
+                    ['Result' => true, 'Data' => ['status' => 'failure', 'errorCode' => 'SIGNED-URL-INVALID', 'errorMessage' => 'The signed URL is invalid.']],
                     403
                 )
             );

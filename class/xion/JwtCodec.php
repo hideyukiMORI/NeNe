@@ -175,7 +175,7 @@ final readonly class JwtCodec
         header('WWW-Authenticate: Bearer');
         throw new HttpTermination(
             JsonResponder::response(
-                ['Result' => false, 'Data' => [
+                ['Result' => true, 'Data' => [
                     'status'       => 'failure',
                     'errorCode'    => 'JWT-INVALID',
                     'errorMessage' => $message,

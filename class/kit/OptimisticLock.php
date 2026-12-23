@@ -113,7 +113,7 @@ final class OptimisticLock
         if ($version === null) {
             throw new HttpTermination(
                 JsonResponder::response(
-                    ['Result' => false, 'Data' => [
+                    ['Result' => true, 'Data' => [
                         'status'       => 'failure',
                         'errorCode'    => 'PRECONDITION-REQUIRED',
                         'errorMessage' => 'If-Match header is required for this operation.',
@@ -137,7 +137,7 @@ final class OptimisticLock
     {
         throw new HttpTermination(
             JsonResponder::response(
-                ['Result' => false, 'Data' => [
+                ['Result' => true, 'Data' => [
                     'status'       => 'failure',
                     'errorCode'    => 'PRECONDITION-FAILED',
                     'errorMessage' => 'The resource was modified by another request. Fetch the latest version and retry.',
