@@ -30,3 +30,7 @@ via `ApiDeprecation::sendHeaders()` in `preAction()`.
 - Breaking changes require a new controller class (low coupling).
 - Clients get machine-readable deprecation signals.
 - Multiple versions can coexist indefinitely (each is its own route group).
+
+## Addendum 2026-12-23: How the decision maps to the dispatcher
+
+The decision above is unchanged. The reason given for it, "NeNe's explicit routing", does not describe how NeNe works: there is no route table. `Nene\Xion\Dispatcher` turns the first URL segment into a controller name and the second into an action name. The decision is therefore implemented as one controller class per version, `V1Controller` and `V2Controller`, so that `GET /v1/notes` calls `V1Controller::notesGetRest()`. A `routes.php` file and subfolders such as `class/controller/v1/` are not used. See `docs/development/api-versioning.md`.
