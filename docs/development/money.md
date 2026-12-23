@@ -21,7 +21,7 @@ In financial code this causes invisible rounding errors. For example,
 
 By storing amounts as plain `int` (smallest unit), all arithmetic uses exact
 integer operations. The only rounding decision is explicit, at the moment you
-call `round()`.
+pass a rounding mode to `multiply()`.
 
 ---
 
@@ -47,8 +47,8 @@ call `round()`.
 |---|---|
 | `add(Money $other): self` | Add. Throws on currency mismatch. |
 | `subtract(Money $other): self` | Subtract. Throws on currency mismatch. |
-| `multiply(float\|int $factor): self` | Multiply by scalar; truncates to `int`. |
-| `round(int $mode = PHP_ROUND_HALF_UP): self` | Round the current amount (chain after `multiply()`). |
+| `multiply(float\|int $factor, ?int $roundingMode = null): self` | Multiply by scalar. Truncates to `int` by default; pass a `PHP_ROUND_*` constant to round instead. |
+| `round(int $mode = PHP_ROUND_HALF_UP): self` | No-op on an integer amount, kept for compatibility. It does not round the result of `multiply()`. |
 | `abs(): self` | Absolute value. |
 | `negate(): self` | Flip sign. |
 
@@ -77,7 +77,7 @@ call `round()`.
 
 ```php
 $price = Money::of(1000, 'JPY');     // ¥1,000
-$tax   = $price->multiply(0.1)->round();  // ¥100  (not 99 — round() after multiply())
+$tax   = $price->multiply(0.1, PHP_ROUND_HALF_UP);  // ¥100  (¥999 would give ¥100, not ¥99)
 $total = $price->add($tax);          // ¥1,100
 echo $total->format();               // ¥1,100
 ```
@@ -86,7 +86,7 @@ echo $total->format();               // ¥1,100
 
 ```php
 $price    = Money::of(5000, 'JPY');
-$discount = $price->multiply(0.2)->round();  // ¥1,000 (20% off)
+$discount = $price->multiply(0.2, PHP_ROUND_HALF_UP);  // ¥1,000 (20% off)
 $final    = $price->subtract($discount);     // ¥4,000
 ```
 

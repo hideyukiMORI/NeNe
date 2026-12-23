@@ -17,7 +17,7 @@ namespace Nene\Func;
  *
  * Usage:
  *   $price    = Money::of(1000, 'JPY');
- *   $tax      = $price->multiply(0.1)->round();   // ¥100
+ *   $tax      = $price->multiply(0.1, PHP_ROUND_HALF_UP);   // ¥100
  *   $total    = $price->add($tax);                // ¥1100
  *   echo $total->amount();                        // 1100
  *   echo $total->format();                        // "¥1,100"
@@ -84,21 +84,33 @@ final readonly class Money
     /**
      * Multiply by a scalar factor.
      *
-     * Returns a new Money with the raw (non-rounded) result truncated to int.
-     * For control over rounding, use multiply() followed by round().
+     * Without a rounding mode the fractional part is dropped (truncated toward
+     * zero). Pass a mode to round the product instead:
+     *   Money::of(999)->multiply(0.1)                      // 99  (truncated)
+     *   Money::of(999)->multiply(0.1, PHP_ROUND_HALF_UP)   // 100 (rounded)
      *
-     * @param float|int $factor Multiplication factor (e.g. 1.1 for 10% markup).
+     * Rounding has to happen here: the result is already an integer, so a
+     * later round() cannot bring the dropped fraction back.
+     *
+     * @param float|int $factor       Multiplication factor (e.g. 1.1 for 10% markup).
+     * @param int|null  $roundingMode One of the PHP_ROUND_* constants, or null to truncate.
      */
-    public function multiply(float|int $factor): self
+    public function multiply(float|int $factor, ?int $roundingMode = null): self
     {
-        return new self((int) ($this->amount * $factor), $this->currency);
+        $product = $this->amount * $factor;
+        if ($roundingMode !== null) {
+            $product = round($product, 0, $roundingMode);
+        }
+
+        return new self((int) $product, $this->currency);
     }
 
     /**
-     * Round a multiply() result using PHP_ROUND_HALF_UP.
+     * Round the amount.
      *
-     * multiply() truncates; round() can be chained to get a properly rounded value:
-     *   Money::of(1000)->multiply(0.1)->round()  // 100 (not 99)
+     * Amounts are integers, so this is a no-op and is kept for backward
+     * compatibility only. It does NOT round the result of multiply(): pass the
+     * rounding mode to multiply() instead.
      */
     public function round(int $mode = PHP_ROUND_HALF_UP): self
     {
