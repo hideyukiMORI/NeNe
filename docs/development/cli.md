@@ -56,7 +56,7 @@ If you do invoke `cli/initSQLite.php` directly, the `--yes` and `--help` flags w
 | CI / Ansible / Docker provisioning | same as above; `--yes` is essential |
 | Existing scripts that already call `cli/initSQLite.php` | no change needed now; migrate to `setupDatabase.php` at the next maintenance window |
 | Fresh contributor running locally | `composer setup` (shortest) |
-| Reset and reinstall sample data | Re-running `setupDatabase.php` only fills in what is missing; it does not reset existing rows. For a clean slate, delete the SQLite file or run `docker compose down -v` to drop the MySQL volume, then run it again. |
+| Reset and reinstall sample data | Re-running `setupDatabase.php` only fills in what is missing; it does not reset existing rows. For a clean slate, delete the SQLite file or run `docker compose down -v` to drop the MySQL volume, then run `setupDatabase.php` again. |
 
 ## Schema source-of-truth (three sites)
 
