@@ -87,10 +87,10 @@ REST endpoints should make accepted HTTP methods explicit.
 When resolving a URL, the dispatcher (`class/xion/Dispatcher.php::resolveActionRoute`) looks for handler methods on the controller in the following order:
 
 1. `{action}{Verb}Rest` — e.g. `itemGetRest`, `itemPostRest` (method-specific REST)
-2. `{action}Rest` — legacy verb-agnostic REST handler
-3. `{action}Action` — server-rendered HTML handler
+2. `{action}Action` — server-rendered HTML handler
+3. `{action}Rest` — legacy verb-agnostic REST handler
 
-The first match wins. **There is no `Accept`-header content negotiation.** A request to `/foo/bar` with `GET` resolves to `barGetRest()` if it exists, regardless of whether the client asked for `text/html` or `application/json`.
+The first match wins. If no `{action}{Verb}Rest` matches the request method and both `{action}Action` and `{action}Rest` exist, the dispatcher returns HTTP 500 (`ROUTE-CONFLICT`). **There is no `Accept`-header content negotiation.** A request to `/foo/bar` with `GET` resolves to `barGetRest()` if it exists, regardless of whether the client asked for `text/html` or `application/json`.
 
 A few points worth flagging:
 

@@ -55,7 +55,7 @@ class WaitlistMapper extends \Nene\Xion\DataMapperBase
     /** @return array|null null = already in queue (409) */
     public function join(string $queue, int $userId, string $note = ''): ?array
     {
-        $joinedAt = (new \DateTime())->format('Y-m-d H:i:s');
+        $joinedAt = (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
         $stmt = $this->DB->prepare('
             INSERT INTO ' . static::TARGET_TABLE . ' (queue, user_id, status, note, joined_at)
             VALUES (:queue, :uid, :status, :note, :joined)

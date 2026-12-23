@@ -54,7 +54,7 @@ class UserSessionMapper extends \Nene\Xion\DataMapperBase
     public function create(int $userId, string $ip, string $userAgent): array
     {
         $token = bin2hex(random_bytes(32));
-        $now   = (new \DateTime())->format('Y-m-d H:i:s');
+        $now   = (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
 
         $stmt = $this->DB->prepare('
             INSERT INTO ' . static::TARGET_TABLE . ' (token, user_id, ip, user_agent, last_seen_at)
@@ -88,7 +88,7 @@ class UserSessionMapper extends \Nene\Xion\DataMapperBase
             SET last_seen_at = :now
             WHERE token = :token AND revoked_at IS NULL
         ');
-        $stmt->bindValue(':now',   (new \DateTime())->format('Y-m-d H:i:s'), PDO::PARAM_STR);
+        $stmt->bindValue(':now',   (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'), PDO::PARAM_STR);
         $stmt->bindValue(':token', $token, PDO::PARAM_STR);
         $this->execute($stmt);
         return $stmt->rowCount() > 0; // false → token not found or already revoked
@@ -102,7 +102,7 @@ class UserSessionMapper extends \Nene\Xion\DataMapperBase
             SET revoked_at = :now
             WHERE token = :token AND revoked_at IS NULL
         ');
-        $stmt->bindValue(':now',   (new \DateTime())->format('Y-m-d H:i:s'), PDO::PARAM_STR);
+        $stmt->bindValue(':now',   (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'), PDO::PARAM_STR);
         $stmt->bindValue(':token', $token, PDO::PARAM_STR);
         $this->execute($stmt);
         return $stmt->rowCount() > 0;
@@ -116,7 +116,7 @@ class UserSessionMapper extends \Nene\Xion\DataMapperBase
             SET revoked_at = :now
             WHERE user_id = :uid AND revoked_at IS NULL
         ');
-        $stmt->bindValue(':now', (new \DateTime())->format('Y-m-d H:i:s'), PDO::PARAM_STR);
+        $stmt->bindValue(':now', (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'), PDO::PARAM_STR);
         $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
         $this->execute($stmt);
         return $stmt->rowCount();

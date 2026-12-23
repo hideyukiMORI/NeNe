@@ -127,5 +127,5 @@ Protect the endpoint with authentication and record the action in the audit log.
 - `class/kit/CircuitBreaker.php` — implementation.
 - `tests/Unit/Kit/CircuitBreakerTest.php` — unit tests (SQLite `:memory:`).
 - `config/error_codes.php` — `CIRCUIT-OPEN` error code (HTTP 503).
-- NENE2 FT137 — Python-side circuit breaker trial that informed this design.
+- NENE2 `docs/howto/circuit-breaker.md` — the same pattern in the sibling framework.
 - `docs/field-trials/2026-05-field-trial-43.md` — trial report.
