@@ -140,7 +140,7 @@ To keep the worker running instead, replace `break;` with `sleep(1); continue;`.
 `claim()` runs two statements, without a transaction:
 
 1. `SELECT` the ID of the due `pending` job with the earliest `run_at`, then the lowest `id`.
-2. `UPDATE` that row to `running`, only if its status is still `pending`.
+2. `UPDATE` that row to `running`, only if it is still `pending` and still due.
 
 If two workers select the same job at the same moment, only the first `UPDATE` changes the row. The other worker gets `null`. This has two effects:
 
@@ -151,7 +151,6 @@ The class does not guarantee the following:
 
 - **A job runs only once.** A job can run again after `fail()` or `release()`. Write handlers so that running them twice is safe.
 - **Only the current owner can finish a job.** The table does not record which worker claimed a job. If you release a job while its first worker is still running, that worker can still call `complete()` or `fail()` on it, even after another worker has claimed it.
-- **The retry delay is always kept.** The `UPDATE` checks `status` but not `run_at`. Suppose worker B selects a job, and worker A then claims it and fails it before B's `UPDATE`. The job is `pending` again, so B claims it at once, without the delay.
 - **Jobs finish in order.** Jobs are claimed in order, but several workers run them at the same time.
 
 ## Retries
