@@ -95,7 +95,6 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 EnvLoader::loadIfExists(dirname(__DIR__) . '/.env');
 Initialize::init();
-date_default_timezone_set('Asia/Tokyo'); // must match htdocs/index.php
 
 // One handler per job type. A handler throws an exception to report a failure.
 $handlers = [
@@ -183,7 +182,7 @@ If a worker process dies, its job stays `running`. Nothing resets it automatical
 
 ```php
 // Choose a limit longer than your slowest job.
-$limit = (new \DateTimeImmutable())->modify('-30 minutes')->format('Y-m-d H:i:s');
+$limit = gmdate('Y-m-d H:i:s', time() - 30 * 60); // claimed_at is in UTC
 
 $stmt = $pdo->prepare(
     "SELECT id FROM job_queue WHERE status = 'running' AND claimed_at < :limit"
@@ -199,9 +198,9 @@ foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $jobId) {
 
 ## Time zone
 
-`run_at` and `claimed_at` are written in PHP's default time zone, not in UTC. `claim()` and `listPending()` compare `run_at` with the current time in that same zone. Use one time zone in every process that uses the queue. `htdocs/index.php` sets `Asia/Tokyo`. If a worker runs in UTC, it sees jobs enqueued from the web 9 hours late.
+Every date column (`run_at`, `claimed_at`, `done_at`, `created_at`) is written in UTC. `claim()`, `listPending()` and `purgeCompleted()` compare with the current time in UTC. PHP's default time zone does not affect the queue, so a web request and a worker can run with different time zones.
 
-`done_at` and `created_at` are written by the database with `CURRENT_TIMESTAMP`, which is UTC in SQLite. `purgeCompleted()` compares `done_at` with a time in PHP's zone, so its cutoff can be off by the difference between the two zones. With `Asia/Tokyo` and SQLite, rows are deleted up to 9 hours early.
+Convert the dates before you show them to a user. See [Timezone handling](./timezone-handling.md).
 
 ## Cleanup
 

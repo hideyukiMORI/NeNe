@@ -81,16 +81,17 @@ final class JobQueue
     {
         $type  = $this->validateType($type);
         $db    = $this->db();
-        $runAt = (new \DateTimeImmutable())->modify("+{$delaySeconds} seconds")->format('Y-m-d H:i:s');
+        $runAt = $this->utc($delaySeconds);
 
         $db->prepare(
-            'INSERT INTO job_queue (type, payload, max_attempts, run_at)
-             VALUES (:type, :payload, :max, :run_at)'
+            'INSERT INTO job_queue (type, payload, max_attempts, run_at, created_at)
+             VALUES (:type, :payload, :max, :run_at, :created_at)'
         )->execute([
             ':type'    => $type,
             ':payload' => json_encode($payload, JSON_THROW_ON_ERROR),
             ':max'     => $this->maxAttempts,
             ':run_at'  => $runAt,
+            ':created_at' => $this->utc(),
         ]);
         return (int)$db->lastInsertId();
     }
@@ -106,7 +107,7 @@ final class JobQueue
     public function claim(): ?array
     {
         $db  = $this->db();
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        $now = $this->utc();
 
         $stmt = $db->prepare(
             "SELECT id FROM job_queue
@@ -146,10 +147,10 @@ final class JobQueue
     {
         $stmt = $this->db()->prepare(
             "UPDATE job_queue
-             SET status = 'done', done_at = CURRENT_TIMESTAMP
+             SET status = 'done', done_at = :now
              WHERE id = :id AND status = 'running'"
         );
-        $stmt->execute([':id' => $jobId]);
+        $stmt->execute([':id' => $jobId, ':now' => $this->utc()]);
         return $stmt->rowCount() > 0;
     }
 
@@ -176,7 +177,7 @@ final class JobQueue
 
         if ((int)$row['attempts'] < (int)$row['max_attempts']) {
             $delay = (int)$row['attempts'] * 60;
-            $runAt = (new \DateTimeImmutable())->modify("+{$delay} seconds")->format('Y-m-d H:i:s');
+            $runAt = $this->utc($delay);
             $db->prepare(
                 "UPDATE job_queue
                  SET status = 'pending', error = :error, claimed_at = NULL, run_at = :run_at
@@ -185,9 +186,9 @@ final class JobQueue
         } else {
             $db->prepare(
                 "UPDATE job_queue
-                 SET status = 'failed', error = :error, done_at = CURRENT_TIMESTAMP
+                 SET status = 'failed', error = :error, done_at = :now
                  WHERE id = :id"
-            )->execute([':error' => $error, ':id' => $jobId]);
+            )->execute([':error' => $error, ':id' => $jobId, ':now' => $this->utc()]);
         }
 
         return true;
@@ -238,7 +239,7 @@ final class JobQueue
     public function listPending(int $limit = 20, ?string $type = null): array
     {
         $limit = max(1, $limit);
-        $now   = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        $now   = $this->utc();
 
         if ($type !== null) {
             $stmt = $this->db()->prepare(
@@ -293,7 +294,7 @@ final class JobQueue
      */
     public function purgeCompleted(int $days): int
     {
-        $cutoff = (new \DateTimeImmutable())->modify("-{$days} days")->format('Y-m-d H:i:s');
+        $cutoff = $this->utc(-$days * 86400);
         $stmt   = $this->db()->prepare(
             "DELETE FROM job_queue
              WHERE status IN ('done', 'failed') AND done_at < :cutoff"
@@ -303,6 +304,16 @@ final class JobQueue
     }
 
     // ── internal helpers ─────────────────────────────────────────────────────
+
+    /**
+     * Current time in UTC, shifted by $offsetSeconds, in the format of the
+     * date columns. Every date column holds UTC, so processes with different
+     * default time zones (web, cron, CLI workers) agree on when a job is due.
+     */
+    private function utc(int $offsetSeconds = 0): string
+    {
+        return gmdate('Y-m-d H:i:s', time() + $offsetSeconds);
+    }
 
     private function db(): PDO
     {

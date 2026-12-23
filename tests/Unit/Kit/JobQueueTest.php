@@ -150,6 +150,76 @@ final class JobQueueTest extends TestCase
         $this->assertSame(1, (int)($row['attempts'] ?? 0));
     }
 
+    public function testJobEnqueuedUnderTokyoIsDueForWorkerUnderUtc(): void
+    {
+        $zone = date_default_timezone_get();
+        try {
+            date_default_timezone_set('Asia/Tokyo');
+            $id = $this->jq->enqueue('task');
+
+            date_default_timezone_set('UTC');
+            $job = $this->jq->claim();
+            $this->assertSame($id, (int)($job['id'] ?? 0));
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testDelayedJobEnqueuedUnderUtcIsNotDueForWorkerUnderTokyo(): void
+    {
+        $zone = date_default_timezone_get();
+        try {
+            date_default_timezone_set('UTC');
+            $this->jq->enqueue('task', [], 3600);
+
+            date_default_timezone_set('Asia/Tokyo');
+            $this->assertNull($this->jq->claim());
+            $this->assertSame([], $this->jq->listPending());
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testEveryDateColumnIsWrittenInUtc(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+        try {
+            $before = gmdate('Y-m-d H:i:s');
+            $id     = $this->jq->enqueue('task');
+            $this->jq->claim();
+            $this->jq->complete($id);
+            $after = gmdate('Y-m-d H:i:s');
+
+            $row = $this->jq->find($id) ?? [];
+            foreach (['run_at', 'claimed_at', 'done_at', 'created_at'] as $column) {
+                $this->assertGreaterThanOrEqual($before, (string)($row[$column] ?? ''), $column);
+                $this->assertLessThanOrEqual($after, (string)($row[$column] ?? ''), $column);
+            }
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
+    public function testPurgeCompletedKeepsJobDoneJustInsideTheWindowUnderTokyo(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+        try {
+            $id = $this->jq->enqueue('task');
+            $this->jq->claim();
+            $this->jq->complete($id);
+            // Done 6 days and 20 hours ago (UTC): inside a 7-day window.
+            $doneAt = gmdate('Y-m-d H:i:s', time() - (6 * 86400 + 20 * 3600));
+            $this->db->exec("UPDATE job_queue SET done_at = '{$doneAt}' WHERE id = {$id}");
+
+            $this->assertSame(0, $this->jq->purgeCompleted(7));
+            $this->assertNotNull($this->jq->find($id));
+        } finally {
+            date_default_timezone_set($zone);
+        }
+    }
+
     public function testCompleteMarksDone(): void
     {
         $this->jq->enqueue('task');
