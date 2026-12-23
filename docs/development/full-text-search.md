@@ -93,11 +93,13 @@ try {
 } catch (\PDOException $e) {
     if (str_contains($e->getMessage(), 'fts5:')) {
         // Invalid FTS5 query syntax — treat as a bad request
-        throw new \Nene\Xion\HttpException(400, 'SEARCH-INVALID-QUERY');
+        throw new \Nene\Xion\DomainException('SEARCH-INVALID-QUERY');
     }
     throw $e;
 }
 ```
+
+Register `SEARCH-INVALID-QUERY` in `config/error_codes.php` with `'httpStatus' => 400`; an unregistered code is returned as a 500.
 
 `SearchQuery::sanitizeFts()` strips double quotes before they reach PDO, so this catch is a last-resort safety net.
 

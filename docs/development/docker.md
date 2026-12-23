@@ -105,7 +105,7 @@ For production behind HTTPS, set:
 NENE_APP_ENV=production NENE_APP_DEBUG=0 NENE_SESSION_SECURE=1 docker compose up --build
 ```
 
-`Secure` is not enabled by default in local Docker because the sample app is served over plain `http://localhost:8080/`. Enabling it on plain HTTP prevents browsers from sending the session cookie.
+`Secure` is not enabled by default in local Docker because the sample app is served over plain `http://localhost:8080/`. Enabling it on plain HTTP prevents Safari from sending the session cookie even on `localhost`, and prevents every browser from sending it under any other host name.
 
 ## MySQL Development Database
 

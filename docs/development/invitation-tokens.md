@@ -93,7 +93,7 @@ class InvitationMapper extends \Nene\Xion\DataMapperBase
         ');
         $stmt->bindValue(':status',  'claimed',                                    PDO::PARAM_STR);
         $stmt->bindValue(':uid',     $claimedBy,                                   PDO::PARAM_INT);
-        $stmt->bindValue(':now',     (new \DateTime())->format('Y-m-d H:i:s'),     PDO::PARAM_STR);
+        $stmt->bindValue(':now',     (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'), PDO::PARAM_STR);
         $stmt->bindValue(':code',    $code,                                        PDO::PARAM_STR);
         $stmt->bindValue(':pending', 'pending',                                    PDO::PARAM_STR);
         $this->execute($stmt);
